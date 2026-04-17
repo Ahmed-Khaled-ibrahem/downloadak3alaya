@@ -3,13 +3,19 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app.dart';
 
 void main() {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+
+      // await Supabase.initialize(
+      //   url: SUPABASE_URL,
+      //   anonKey: SUPABASE_ANON_KEY,
+      // );
+
       // Initialize Easy Localization
       await EasyLocalization.ensureInitialized();
       // setting orientation
@@ -31,7 +37,7 @@ void main() {
         EasyLocalization(
           supportedLocales: const [Locale('en'), Locale('ar')],
           path: 'assets/translations',
-          fallbackLocale: const Locale('en'),
+          fallbackLocale: const Locale('ar'),
           child: const ProviderScope(child: App()),
         ),
       );

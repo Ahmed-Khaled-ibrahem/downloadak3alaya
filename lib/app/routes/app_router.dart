@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import '../../view/home/home_screen.dart';
+import '../../view/splash/splash_screen.dart';
 import '../wrapper/app_wrapper.dart';
 
 final _rootNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
@@ -20,11 +21,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => AppWrapper(child: child),
         routes: [
-          // GoRoute(
-          //   path: '/',
-          //   name: 'splash',
-          //   builder: (context, state) => const SplashScreen(),
-          // ),
+          GoRoute(
+            path: '/',
+            name: 'splash',
+            builder: (context, state) => const SplashScreen(),
+          ),
+          GoRoute(
+            path: '/home',
+            name: 'home',
+            builder: (context, state) => const HomeScreen(),
+          ),
         ],
       ),
     ],
