@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../login/login_dialog.dart';
+
+class NavBar extends StatelessWidget {
+  const NavBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isMobile = MediaQuery.of(context).size.width < 700;
+    final theme = Theme.of(context);
+
+    return StreamBuilder<AuthState>(
+      stream: Supabase.instance.client.auth.onAuthStateChange,
+      builder: (context, snapshot) {
+        final User? currentUser = Supabase.instance.client.auth.currentUser;
+        return _buildNavBar(context, isMobile, theme, currentUser);
+      },
+    );
+  }
+
+  Widget _buildNavBar(
+    BuildContext context,
+    bool isMobile,
+    ThemeData theme,
+    User? currentUser,
+  ) {
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 16 : 64,
+        vertical: 16,
+      ),
+      child: Row(
+        children: [
+          // Logo & Name
+          Row(
+            children: [
+              const Icon(Icons.movie_filter, color: Colors.red, size: 32),
+              const SizedBox(width: 8),
+              Text("downlodak3alaya", style: theme.textTheme.displayLarge),
+            ],
+          ),
+          const Spacer(),
+          ElevatedButton(
+            onPressed: () {
+              context.goNamed('admin');
+            },
+            child: Text("Admin"),
+          ),
+          // Cart Button
+          IconButton(
+            onPressed: () {},
+            icon: const Badge(
+              label: Text('2'),
+              child: Icon(Icons.shopping_cart_outlined),
+            ),
+          ),
+          const SizedBox(width: 16),
+          _buildProfileCard(context, isMobile, currentUser),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileCard(
+    BuildContext context,
+    bool isMobile,
+    User? currentUser,
+  ) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: InkWell(
+        onTap: () {
+          showGeneralDialog(
+            context: context,
+            barrierDismissible: true,
+            barrierLabel: '',
+            pageBuilder: (_, __, ___) {
+              return LoginDialog();
+            },
+          );
+        },
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 14,
+              backgroundColor: Colors.grey[800],
+              child: Icon(
+                currentUser != null ? Icons.person : Icons.person_outline,
+                size: 16,
+                color: Colors.white,
+              ),
+            ),
+            if (!isMobile) ...[
+              const SizedBox(width: 8),
+              Text(
+                currentUser != null ? "Hi, User" : "Login / Sign Up",
+                style: theme.textTheme.bodyLarge,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
