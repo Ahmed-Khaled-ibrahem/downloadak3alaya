@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../view/admin/items_admin_dashboard.dart';
 import '../../view/home/home_screen.dart';
 import '../../view/splash/splash_screen.dart';
 import '../wrapper/app_wrapper.dart';
@@ -30,6 +31,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/home',
             name: 'home',
             builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: '/admin',
+            name: 'admin',
+            builder: (context, state) => const ItemsAdminPage(),
           ),
         ],
       ),

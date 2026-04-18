@@ -1,5 +1,9 @@
+import 'package:downloadak3alaya/view/home/widgets/home_sections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../model/data_mockup/items.dart';
+import '../footer/footer.dart';
+import '../nav_bar/nav_bar.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -7,59 +11,35 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Home'),
-        actions: [IconButton(icon: const Icon(Icons.logout), onPressed: () {})],
-      ),
-
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Welcome 👋',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 10),
-
-            Text('ddd', style: Theme.of(context).textTheme.titleLarge),
-
-            const SizedBox(height: 5),
-
-            Text('email', style: Theme.of(context).textTheme.bodyMedium),
-
-            const SizedBox(height: 30),
-
-            const Divider(),
-
-            const SizedBox(height: 20),
-
-            // Example section
-            Text(
-              'Quick Actions',
-              style: Theme.of(context).textTheme.titleMedium,
+            // 1. Navigation Bar (Logo, Cart, Profile)
+            const NavBar(),
+            // 2. Hero Section
+            const HeroSection(),
+            const SizedBox(height: 48),
+            // 3. Category Cards
+            const CategorySection(),
+            const SizedBox(height: 64),
+            // 4. Recent Added Section (Horizontal List)
+            MovieHorizontalList(
+              title: "Recently Added",
+              movies: mockItems, // In real app, this would be a filtered list
             ),
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 64),
 
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {},
-                    child: const Text('View Products'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {},
-                    child: const Text('My Orders'),
-                  ),
-                ),
-              ],
+            // 5. Most Ordered Section (Horizontal List)
+            MovieHorizontalList(
+              title: "Most Ordered",
+              movies: mockItems.reversed.toList(),
             ),
+
+            const SizedBox(height: 80),
+
+            // 6. Website Footer
+            const WebsiteFooter(),
           ],
         ),
       ),

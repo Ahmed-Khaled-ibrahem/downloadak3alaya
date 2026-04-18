@@ -7,6 +7,7 @@ class ItemModel {
   final String subCategory;
   final int size;
   final String quality;
+  final double rate;
   final DateTime addedAt;
   final DateTime itemDate;
 
@@ -21,5 +22,75 @@ class ItemModel {
     required this.quality,
     required this.addedAt,
     required this.itemDate,
+    required this.rate,
   });
+
+  factory ItemModel.fromJson(Map<String, dynamic> j) => ItemModel(
+    id: j['id'] as String,
+    title: j['title'] as String? ?? '',
+    description: j['description'] as String? ?? '',
+    images: List<String>.from(j['images'] ?? []),
+    category: j['category'] as String? ?? '',
+    subCategory: j['sub_category'] as String? ?? '',
+    size: (j['size'] as num?)?.toInt() ?? 0,
+    quality: j['quality'] as String? ?? '',
+    rate: (j['rate'] as num?)?.toDouble() ?? 0.0,
+    addedAt: DateTime.parse(
+        j['added_at'] as String? ?? DateTime.now().toIso8601String()),
+    itemDate: DateTime.parse(
+        j['item_date'] as String? ?? DateTime.now().toIso8601String()),
+  );
+
+  Map<String, dynamic> toInsert() => {
+    'title': title,
+    'description': description,
+    'images': images,
+    'category': category,
+    'sub_category': subCategory,
+    'size': size,
+    'quality': quality,
+    'rate': rate,
+    'item_date': itemDate.toIso8601String(),
+  };
+
+  Map<String, dynamic> toUpdate() => {
+    'title': title,
+    'description': description,
+    'images': images,
+    'category': category,
+    'sub_category': subCategory,
+    'size': size,
+    'quality': quality,
+    'rate': rate,
+    'item_date': itemDate.toIso8601String(),
+  };
+
+  ItemModel copyWith({
+    String? id,
+    String? title,
+    String? description,
+    List<String>? images,
+    String? category,
+    String? subCategory,
+    int? size,
+    String? quality,
+    double? rate,
+    DateTime? addedAt,
+    DateTime? itemDate,
+  }) =>
+      ItemModel(
+        id: id ?? this.id,
+        title: title ?? this.title,
+        description: description ?? this.description,
+        images: images ?? this.images,
+        category: category ?? this.category,
+        subCategory: subCategory ?? this.subCategory,
+        size: size ?? this.size,
+        quality: quality ?? this.quality,
+        rate: rate ?? this.rate,
+        addedAt: addedAt ?? this.addedAt,
+        itemDate: itemDate ?? this.itemDate,
+      );
+
+
 }

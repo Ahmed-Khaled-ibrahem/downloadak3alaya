@@ -11,10 +11,10 @@ void main() {
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-      // await Supabase.initialize(
-      //   url: SUPABASE_URL,
-      //   anonKey: SUPABASE_ANON_KEY,
-      // );
+      await Supabase.initialize(
+        url: 'https://emhyndeyhocmnpjxewpf.supabase.co',
+        anonKey: 'sb_publishable_sNo4aKPpy4dBnaoqAs6DSg_16IFQXX2',
+      );
 
       // Initialize Easy Localization
       await EasyLocalization.ensureInitialized();

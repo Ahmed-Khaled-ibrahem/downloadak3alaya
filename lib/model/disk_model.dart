@@ -5,6 +5,7 @@ class DiskModel {
   final int maximumSize;
   final int realSize;
   final String image;
+  final String price;
 
   DiskModel({
     required this.id,
@@ -13,5 +14,6 @@ class DiskModel {
     required this.maximumSize,
     required this.realSize,
     required this.image,
+    required this.price,
   });
 }
