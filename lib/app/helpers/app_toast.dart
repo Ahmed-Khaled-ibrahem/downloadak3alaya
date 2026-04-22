@@ -51,9 +51,10 @@ class AppToast {
     toastification.dismissAll(delayForAnimation: false);
     toastification.show(
       type: type,
-      style: ToastificationStyle.flatColored,
+      applyBlurEffect: true,
+      style: ToastificationStyle.fillColored,
       autoCloseDuration: duration ?? _defaultDuration,
-      alignment: Alignment.topRight,
+      alignment: Alignment.bottomCenter,
       animationDuration: const Duration(milliseconds: 300),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       description: description != null
@@ -64,7 +65,7 @@ class AppToast {
       closeOnClick: false,
       pauseOnHover: true,
       dragToClose: true,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(30),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
     );
   }

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../app/helpers/app_toast.dart';
 import '../login/login_dialog.dart';
+import '../profile/profile_screen.dart';
 
-class NavBar extends StatelessWidget {
+class NavBar extends ConsumerWidget {
   const NavBar({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bool isMobile = MediaQuery.of(context).size.width < 700;
     final theme = Theme.of(context);
 
@@ -26,7 +28,6 @@ class NavBar extends StatelessWidget {
     ThemeData theme,
     User? currentUser,
   ) {
-
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 16 : 64,
@@ -45,7 +46,8 @@ class NavBar extends StatelessWidget {
           const Spacer(),
           ElevatedButton(
             onPressed: () {
-              context.goNamed('admin');
+              AppToast.success("Successfully Account Created");
+              // context.goNamed('admin');
             },
             child: Text("Admin"),
           ),
@@ -84,6 +86,9 @@ class NavBar extends StatelessWidget {
             barrierDismissible: true,
             barrierLabel: '',
             pageBuilder: (_, __, ___) {
+              if (currentUser != null) {
+                return ProfileScreen();
+              }
               return LoginDialog();
             },
           );
@@ -92,7 +97,9 @@ class NavBar extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 14,
-              backgroundColor: Colors.grey[800],
+              backgroundColor: currentUser != null
+                  ? Colors.redAccent
+                  : Colors.grey[800],
               child: Icon(
                 currentUser != null ? Icons.person : Icons.person_outline,
                 size: 16,
@@ -102,7 +109,9 @@ class NavBar extends StatelessWidget {
             if (!isMobile) ...[
               const SizedBox(width: 8),
               Text(
-                currentUser != null ? "Hi, User" : "Login / Sign Up",
+                currentUser != null
+                    ? "Hi, ${currentUser.email?.split('@').first}"
+                    : "Login / Sign Up",
                 style: theme.textTheme.bodyLarge,
               ),
             ],

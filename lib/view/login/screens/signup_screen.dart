@@ -1,5 +1,7 @@
 import 'package:downloadak3alaya/model/profile_model.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../app/helpers/validators.dart';
 import '../../../service/auth_service.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -61,7 +63,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
         );
       });
     } catch (e) {
-      setState(() => _error = e.toString());
+      print(e);
+      if (e is AuthException) {
+        setState(() => _error = e.message);
+      } else {
+        setState(() => _error = 'Something went wrong');
+      }
     } finally {
       setState(() => _loading = false);
     }
@@ -99,18 +106,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       labelText: 'Name',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (val) {
-                      if (val == null || val.isEmpty) {
-                        return 'Name is required';
-                      }
-                      if (val.length < 3) {
-                        return 'Name must be at least 3 characters long';
-                      }
-                      if (val.length > 30) {
-                        return 'Name must be at most 50 characters long';
-                      }
-                      return null;
-                    },
+                    validator: validateName,
                   ),
                   const SizedBox(height: 16),
 
@@ -121,21 +117,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       labelText: 'Email',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Email is required';
-                      }
-
-                      final emailRegex = RegExp(
-                        r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                      );
-
-                      if (!emailRegex.hasMatch(value)) {
-                        return 'Please enter a valid email address';
-                      }
-
-                      return null;
-                    },
+                    validator: validateEmail,
                   ),
                   const SizedBox(height: 16),
 
@@ -146,22 +128,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       labelText: 'Phone',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Phone number is required';
-                      }
-                      final phone = value.replaceAll(
-                        RegExp(r'[\s\-\(\)\+]'),
-                        '',
-                      );
-                      final egyptianRegex = RegExp(
-                        r'^(010|011|012|015)[0-9]{8}$',
-                      );
-                      if (!egyptianRegex.hasMatch(phone)) {
-                        return 'Enter a valid Egyptian phone number)';
-                      }
-                      return null;
-                    },
+                    validator: validateEgyptianPhone,
                   ),
                   const SizedBox(height: 16),
 
@@ -172,15 +139,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       labelText: 'Password',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (val) {
-                      if (val == null || val.isEmpty) {
-                        return 'Password is required';
-                      }
-                      if (val.length < 6) {
-                        return 'Password must be at least 6 characters long';
-                      }
-                      return null;
-                    },
+                    validator: validatePassword,
                   ),
 
                   const SizedBox(height: 16),
@@ -192,18 +151,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       labelText: 'Confirm Password',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (val) {
-                      if (val == null || val.isEmpty) {
-                        return 'Confirm Password is required';
-                      }
-                      if (val.length < 6) {
-                        return 'Password must be at least 6 characters long';
-                      }
-                      if (val != _passwordCtrl.text) {
-                        return 'Passwords do not match';
-                      }
-                      return null;
-                    },
+                    validator: (val) =>
+                        validateConfirmPassword(val, _passwordCtrl.text),
                   ),
                   const SizedBox(height: 8),
 

@@ -1,18 +1,24 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../app/helpers/app_toast.dart';
 import '../../../model/profile_model.dart';
+import '../../../providers/profile/profile_provider.dart';
 import '../../../service/auth_service.dart';
+import '../../../service/profile_Service.dart';
 
-class OtpScreen extends StatefulWidget {
+class OtpScreen extends ConsumerStatefulWidget {
   final ProfileModel profile;
 
   const OtpScreen({super.key, required this.profile});
 
   @override
-  State<OtpScreen> createState() => _OtpScreenState();
+  ConsumerState<OtpScreen> createState() => _OtpScreenState();
 }
 
-class _OtpScreenState extends State<OtpScreen> {
+class _OtpScreenState extends ConsumerState<OtpScreen> {
   static const int _otpLength = 6;
   static const int _resendCooldown = 60;
 
@@ -60,14 +66,21 @@ class _OtpScreenState extends State<OtpScreen> {
     });
 
     try {
-      print(widget.profile.email.trim());
-      print(_otpCtrl.text.trim());
-
       await _auth.verifyOtp(
         email: widget.profile.email,
         otpCode: _otpCtrl.text.trim(),
       );
       if (!mounted) return;
+      context.pop();
+
+      await ProfileService().updateProfile(
+        id: Supabase.instance.client.auth.currentUser!.id,
+        // email: widget.profile.email,
+        name: widget.profile.name,
+        phone: widget.profile.phone,
+      );
+      ref.refresh(profileProvider);
+      AppToast.success("Successfully Account Created");
     } catch (e) {
       print(e);
       setState(() => _error = 'Invalid code. Please try again.');

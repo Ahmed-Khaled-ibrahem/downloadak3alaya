@@ -2,9 +2,9 @@ enum UserRole { user, admin }
 
 class ProfileModel {
   final String id;
-  final String name;
+  final String? name;
   final String email;
-  final String phone;
+  final String? phone;
   final UserRole role;
 
   ProfileModel({

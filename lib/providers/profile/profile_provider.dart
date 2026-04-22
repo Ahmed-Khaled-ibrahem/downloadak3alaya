@@ -6,6 +6,7 @@ final profileProvider = FutureProvider<ProfileModel?>((ref) async {
   final user = Supabase.instance.client.auth.currentUser;
   if (user == null) return null;
 
+  print("### Getting profile");
   final response = await Supabase.instance.client
       .from('profiles')
       .select()

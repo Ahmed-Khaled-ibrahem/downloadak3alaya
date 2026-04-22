@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../app/helpers/validators.dart';
 import '../../../service/auth_service.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -33,14 +35,22 @@ class _SignInScreenState extends State<SignInScreen> {
     });
 
     try {
+      if (!mounted) return;
+      if( !_formKey.currentState!.validate()) {
+        return;
+      }
       await _auth.signIn(
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text.trim(),
       );
       if (!mounted) return;
-      context.go('/');
+      context.pop();
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (e is AuthException) {
+        setState(() => _error = e.message);
+      } else {
+        setState(() => _error = 'Something went wrong');
+      }
     } finally {
       setState(() => _loading = false);
     }
@@ -77,6 +87,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     labelText: 'Email',
                     border: OutlineInputBorder(),
                   ),
+                  validator: validateEmail,
                 ),
                 const SizedBox(height: 16),
 
@@ -87,6 +98,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     labelText: 'Password',
                     border: OutlineInputBorder(),
                   ),
+                  validator: validatePassword,
                 ),
                 const SizedBox(height: 8),
 

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../providers/profile/profile_provider.dart';
 
 class AppWrapper extends ConsumerStatefulWidget {
   const AppWrapper({super.key, required this.child});
@@ -11,6 +13,23 @@ class AppWrapper extends ConsumerStatefulWidget {
 }
 
 class AppWrapperState extends ConsumerState<AppWrapper> {
+  @override
+  void initState() {
+    super.initState();
+
+    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      final event = data.event;
+      final session = data.session;
+      print('Event: $event');
+      if (session != null) {
+        ref.refresh(profileProvider);
+        print('User logged in: ${session.user.email}');
+      } else {
+        print('User logged out');
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return widget.child;
