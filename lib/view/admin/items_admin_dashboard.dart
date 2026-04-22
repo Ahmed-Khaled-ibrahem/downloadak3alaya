@@ -108,7 +108,7 @@ class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
         existingItem: item,
         onSave: (updated) async {
           await ItemsRepository.updateItem(updated);
-          if (mounted) Navigator.pop(context);
+          if (mounted) context.pop();
           AppToast.info("item updated");
         },
       ),
@@ -138,7 +138,7 @@ class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
             child: const Text(
               'CANCEL',
               style: TextStyle(color: AdminColors.textSecondary),
@@ -154,7 +154,7 @@ class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
             ),
             onPressed: () async {
               await ItemsRepository.deleteItem(item.id);
-              if (mounted) Navigator.pop(context);
+              if (mounted) context.pop();
               AppToast.info("item deleted");
             },
             child: const Text('DELETE'),

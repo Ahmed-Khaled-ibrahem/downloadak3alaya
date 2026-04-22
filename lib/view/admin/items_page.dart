@@ -497,18 +497,19 @@ class _ItemGridCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    item.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'DM Sans',
-                      fontSize: 10,
-                      color: AdminColors.textSecondary,
-                      height: 1.3,
+                  Expanded(
+                    child: Text(
+                      item.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'DM Sans',
+                        fontSize: 10,
+                        color: AdminColors.textSecondary,
+                        height: 1.3,
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   Wrap(
                     spacing: 4,
                     runSpacing: 4,
@@ -809,7 +810,14 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                     _DField(
                       ctrl: _imagesCtrl,
                       label: 'Image URLs (comma-separated)',
+                      onChanged: (v) => setState(() {}),
                     ),
+                    if (_imagesCtrl.text.trim().isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _ImageLinkPreview(
+                        url: _imagesCtrl.text.split(',').first.trim(),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -1067,6 +1075,89 @@ class _DDropdown extends StatelessWidget {
       items: items
           .map((i) => DropdownMenuItem(value: i, child: Text(i)))
           .toList(),
+    );
+  }
+}
+
+class _ImageLinkPreview extends StatelessWidget {
+  final String url;
+
+  const _ImageLinkPreview({required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    if (url.isEmpty) return const SizedBox();
+
+    return Container(
+      height: 120,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AdminColors.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AdminColors.border),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Image.network(
+                url,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.broken_image_rounded,
+                          color: AdminColors.error,
+                          size: 32,
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Invalid or broken link',
+                          style: TextStyle(
+                            color: AdminColors.error,
+                            fontSize: 10,
+                            fontFamily: 'DM Sans',
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  );
+                },
+              ),
+            ),
+            Positioned(
+              top: 8,
+              left: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: const Text(
+                  'PREVIEW',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
