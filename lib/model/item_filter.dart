@@ -4,7 +4,7 @@ class ItemFilter {
   final String? quality;
   final double? minRate;
   final double? maxRate;
-  final String sortBy; // 'added_at' | 'rate' | 'size' | 'title'
+  final String sortBy;
   final bool sortAsc;
 
   const ItemFilter({
@@ -19,14 +19,21 @@ class ItemFilter {
 
   ItemFilter copyWith({
     String? search,
-    Object? category ,
-    Object? quality ,
-    Object? minRate ,
-    Object? maxRate ,
+    String? category,
+    String? quality,
+    double? minRate,
+    double? maxRate,
     String? sortBy,
     bool? sortAsc,
-
-  }) => ItemFilter(
-
-  );
+  }) {
+    return ItemFilter(
+      search: search ?? this.search,
+      category: category ?? this.category,
+      quality: quality ?? this.quality,
+      minRate: minRate ?? this.minRate,
+      maxRate: maxRate ?? this.maxRate,
+      sortBy: sortBy ?? this.sortBy,
+      sortAsc: sortAsc ?? this.sortAsc,
+    );
+  }
 }
