@@ -11,3 +11,13 @@ final itemsStreamProvider = StreamProvider<List<ItemModel>>((ref) {
 
   return stream.map((rows) => rows.map((r) => ItemModel.fromJson(r)).toList());
 });
+
+final mostOrderedStreamProvider = StreamProvider<List<ItemModel>>((ref) {
+  final stream = Supabase.instance.client
+      .from('items')
+      .stream(primaryKey: ['id'])
+      .order('rate', ascending: false)
+      .limit(10);
+
+  return stream.map((rows) => rows.map((r) => ItemModel.fromJson(r)).toList());
+});

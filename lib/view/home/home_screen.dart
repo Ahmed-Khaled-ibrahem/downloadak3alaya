@@ -1,7 +1,7 @@
 import 'package:downloadak3alaya/view/home/widgets/home_sections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../model/data_mockup/items.dart';
+import '../../providers/items/stream_items_provider.dart';
 import '../admin/admin_bar.dart';
 import '../footer/footer.dart';
 import '../nav_bar/nav_bar.dart';
@@ -11,31 +11,44 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final recentItems = ref.watch(itemsStreamProvider);
+    final mostOrderedItems = ref.watch(mostOrderedStreamProvider);
+
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
           children: [
-            AdminBar(),
+            const AdminBar(),
             // 1. Navigation Bar (Logo, Cart, Profile)
             const NavBar(),
             // 2. Hero Section
-            const HeroSection(),
+            recentItems.when(
+              data: (items) => HeroSection(
+                featuredItem: items.isNotEmpty ? items.first : null,
+              ),
+              loading: () => const HeroSection(),
+              error: (e, s) => const HeroSection(),
+            ),
             const SizedBox(height: 48),
             // 3. Category Cards
             const CategorySection(),
             const SizedBox(height: 64),
             // 4. Recent Added Section (Horizontal List)
-            MovieHorizontalList(
-              title: "Recently Added",
-              movies: mockItems, // In real app, this would be a filtered list
+            recentItems.when(
+              data: (items) =>
+                  MovieHorizontalList(title: "Recently Added", movies: items),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, s) => Center(child: Text("Error loading items: $e")),
             ),
 
             const SizedBox(height: 64),
 
             // 5. Most Ordered Section (Horizontal List)
-            MovieHorizontalList(
-              title: "Most Ordered",
-              movies: mockItems.reversed.toList(),
+            mostOrderedItems.when(
+              data: (items) =>
+                  MovieHorizontalList(title: "Most Ordered", movies: items),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, s) => Center(child: Text("Error loading items: $e")),
             ),
 
             const SizedBox(height: 80),

@@ -1,10 +1,10 @@
 import 'package:downloadak3alaya/model/item_model.dart';
 import 'package:flutter/material.dart';
 
-class MovieCard extends StatelessWidget {
-  final ItemModel movie;
+class ItemCard extends StatelessWidget {
+  final ItemModel item;
 
-  const MovieCard({super.key, required this.movie});
+  const ItemCard({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -20,13 +20,15 @@ class MovieCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Image.network(
-                    movie.images.first,
+                    item.image,
                     fit: BoxFit.cover,
-                    width: double.infinity,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      color: Colors.grey[900],
-                      child: const Icon(Icons.movie, size: 50),
-                    ),
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      return const Center(child: CircularProgressIndicator());
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(Icons.movie, size: 50);
+                    },
                   ),
                   Positioned(
                     top: 8,
@@ -42,7 +44,7 @@ class MovieCard extends StatelessWidget {
                           const Icon(Icons.star, color: Colors.amber, size: 12),
                           const SizedBox(width: 4),
                           Text(
-                            movie.rate.toString(),
+                            item.rate.toString(),
                             style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
                           ),
                         ],
@@ -55,13 +57,13 @@ class MovieCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            movie.title,
+            item.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
           Text(
-            "${movie.year} • ${movie.category == 'Series' ? 'Series' : 'Movie'}",
+            "${item.year} • ${item.category == 'Series' ? 'Series' : 'Movie'}",
             style: TextStyle(color: Colors.grey[400], fontSize: 12),
           ),
         ],

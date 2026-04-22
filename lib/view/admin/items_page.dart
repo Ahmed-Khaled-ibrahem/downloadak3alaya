@@ -448,13 +448,17 @@ class _ItemGridCard extends StatelessWidget {
                 ),
                 child: item.images.isNotEmpty
                     ? Image.network(
-                        item.images.first,
+                        item.image,
                         fit: BoxFit.cover,
-                        width: double.infinity,
-                        errorBuilder: (_, __, ___) => const Icon(
-                          Icons.broken_image_rounded,
-                          color: AdminColors.textDisabled,
-                        ),
+                        loadingBuilder: (context, child, progress) {
+                          if (progress == null) return child;
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        },
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(Icons.movie, size: 50);
+                        },
                       )
                     : const Center(
                         child: Icon(

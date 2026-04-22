@@ -1,14 +1,22 @@
 import 'package:downloadak3alaya/model/item_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'movie_card.dart';
 
 class HeroSection extends StatelessWidget {
-  const HeroSection({super.key});
+  final ItemModel? featuredItem;
+
+  const HeroSection({super.key, this.featuredItem});
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isMobile = size.width < 700;
+
+    final imageUrl =
+        "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=2050&auto=format&fit=crop";
+
+    final title = "Unlimited Movies,\nTV Shows & More";
 
     return Container(
       height: isMobile ? 400 : 600,
@@ -19,8 +27,8 @@ class HeroSection extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        image: const DecorationImage(
-          image: NetworkImage("https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=2050&auto=format&fit=crop"),
+        image: DecorationImage(
+          image: NetworkImage(imageUrl),
           fit: BoxFit.cover,
         ),
       ),
@@ -40,49 +48,74 @@ class HeroSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Featured Today",
-              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
-            ),
+            // Text(
+            //   featuredItem != null
+            //       ? "Featured: ${featuredItem!.category}"
+            //       : "Featured Today",
+            //   style: const TextStyle(
+            //     color: Colors.red,
+            //     fontWeight: FontWeight.bold,
+            //   ),
+            // ),
             const SizedBox(height: 8),
             Text(
-              "Unlimited Movies,\nTV Shows & More",
-              style: TextStyle(
-                fontSize: isMobile ? 32 : 56,
-                fontWeight: FontWeight.bold,
-                height: 1.1,
-              ),
-            ),
+                  title,
+                  style: TextStyle(
+                    fontSize: isMobile ? 32 : 56,
+                    fontWeight: FontWeight.bold,
+                    height: 1.1,
+                  ),
+                )
+                .animate()
+                .moveY(begin: 30, end: 0, duration: Duration(seconds: 1))
+                .fadeIn(),
             const SizedBox(height: 24),
-            Row(
-              children: [
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const Text("Watch Now", style: TextStyle(fontWeight: FontWeight.bold)),
-                ),
-                const SizedBox(width: 16),
-                OutlinedButton(
-                  onPressed: () {},
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const Text("Add to List"),
-                ),
-              ],
-            )
+            // Row(
+            //   children: [
+            //     ElevatedButton(
+            //       onPressed: () {},
+            //       style: ElevatedButton.styleFrom(
+            //         backgroundColor: Colors.red,
+            //         foregroundColor: Colors.white,
+            //         padding: const EdgeInsets.symmetric(
+            //           horizontal: 32,
+            //           vertical: 20,
+            //         ),
+            //         shape: RoundedRectangleBorder(
+            //           borderRadius: BorderRadius.circular(12),
+            //         ),
+            //       ),
+            //       child: const Text(
+            //         "Watch Now",
+            //         style: TextStyle(fontWeight: FontWeight.bold),
+            //       ),
+            //     ),
+            //     const SizedBox(width: 16),
+            //     OutlinedButton(
+            //       onPressed: () {},
+            //       style: OutlinedButton.styleFrom(
+            //         foregroundColor: Colors.white,
+            //         side: const BorderSide(color: Colors.white),
+            //         padding: const EdgeInsets.symmetric(
+            //           horizontal: 32,
+            //           vertical: 20,
+            //         ),
+            //         shape: RoundedRectangleBorder(
+            //           borderRadius: BorderRadius.circular(12),
+            //         ),
+            //       ),
+            //       child: const Text("Add to List"),
+            //     ),
+            //   ],
+            // ),
           ],
         ),
       ),
-    );
+    ).animate().moveY(
+        begin: 30,
+        end: 0,
+        duration: Duration(seconds: 1)
+    ).fadeIn();
   }
 }
 
@@ -131,9 +164,16 @@ class CategorySection extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(categories[index]["icon"], color: Colors.red, size: 30),
+                    Icon(
+                      categories[index]["icon"],
+                      color: Colors.red,
+                      size: 30,
+                    ),
                     const SizedBox(height: 8),
-                    Text(categories[index]["name"], style: const TextStyle(fontSize: 12)),
+                    Text(
+                      categories[index]["name"],
+                      style: const TextStyle(fontSize: 12),
+                    ),
                   ],
                 ),
               );
@@ -149,7 +189,11 @@ class MovieHorizontalList extends StatelessWidget {
   final String title;
   final List<ItemModel> movies;
 
-  const MovieHorizontalList({super.key, required this.title, required this.movies});
+  const MovieHorizontalList({
+    super.key,
+    required this.title,
+    required this.movies,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -165,11 +209,17 @@ class MovieHorizontalList extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               TextButton(
                 onPressed: () {},
-                child: const Text("See All", style: TextStyle(color: Colors.red)),
+                child: const Text(
+                  "See All",
+                  style: TextStyle(color: Colors.red),
+                ),
               ),
             ],
           ),
@@ -181,12 +231,10 @@ class MovieHorizontalList extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
             itemCount: movies.length,
-            itemBuilder: (context, index) => MovieCard(movie: movies[index]),
+            itemBuilder: (context, index) => ItemCard(item: movies[index]),
           ),
         ),
       ],
     );
   }
 }
-
-

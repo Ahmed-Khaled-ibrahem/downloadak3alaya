@@ -36,6 +36,10 @@ class ItemModel {
     required this.rate,
   });
 
+  String get image => images.isEmpty || images.first.isEmpty
+      ? "https://img.freepik.com/premium-vector/movie-poster-template_6237-428.jpg"
+      : images.first;
+
   factory ItemModel.fromJson(Map<String, dynamic> j) => ItemModel(
     id: j['id'] as String,
     title: j['title'] as String? ?? '',
