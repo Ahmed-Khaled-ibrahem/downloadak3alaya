@@ -51,15 +51,16 @@ class NavBar extends ConsumerWidget {
             },
             child: Text("Admin"),
           ),
-          // Cart Button
-          IconButton(
-            onPressed: () {},
-            icon: const Badge(
-              label: Text('2'),
-              child: Icon(Icons.shopping_cart_outlined),
+          // Favourites Button
+          if (currentUser != null)
+            IconButton(
+              onPressed: () {
+                context.goNamed('favourites');
+              },
+              icon: const Icon(Icons.favorite_outline, color: Colors.white),
+              tooltip: "My Favourites",
             ),
-          ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 8),
           _buildProfileCard(context, isMobile, currentUser),
         ],
       ),

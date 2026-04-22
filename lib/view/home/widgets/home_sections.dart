@@ -1,15 +1,18 @@
-import 'package:downloadak3alaya/model/item_model.dart';
+import 'package:downloadak3alaya/providers/items/filter_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../model/item_model.dart';
 import 'movie_card.dart';
 
-class HeroSection extends StatelessWidget {
+class HeroSection extends ConsumerWidget {
   final ItemModel? featuredItem;
 
   const HeroSection({super.key, this.featuredItem});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final size = MediaQuery.of(context).size;
     final isMobile = size.width < 700;
 
@@ -19,117 +22,95 @@ class HeroSection extends StatelessWidget {
     final title = "Unlimited Movies,\nTV Shows & More";
 
     return Container(
-      height: isMobile ? 400 : 600,
-      width: double.infinity,
-      margin: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16 : 64,
-        vertical: 24,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        image: DecorationImage(
-          image: NetworkImage(imageUrl),
-          fit: BoxFit.cover,
-        ),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: LinearGradient(
-            begin: Alignment.bottomRight,
-            colors: [
-              Colors.black.withOpacity(0.9),
-              Colors.black.withOpacity(0.3),
-            ],
+          height: isMobile ? 400 : 600,
+          width: double.infinity,
+          margin: EdgeInsets.symmetric(
+            horizontal: isMobile ? 16 : 64,
+            vertical: 24,
           ),
-        ),
-        padding: EdgeInsets.all(isMobile ? 24 : 64),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Text(
-            //   featuredItem != null
-            //       ? "Featured: ${featuredItem!.category}"
-            //       : "Featured Today",
-            //   style: const TextStyle(
-            //     color: Colors.red,
-            //     fontWeight: FontWeight.bold,
-            //   ),
-            // ),
-            const SizedBox(height: 8),
-            Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: isMobile ? 32 : 56,
-                    fontWeight: FontWeight.bold,
-                    height: 1.1,
-                  ),
-                )
-                .animate()
-                .moveY(begin: 30, end: 0, duration: Duration(seconds: 1))
-                .fadeIn(),
-            const SizedBox(height: 24),
-            // Row(
-            //   children: [
-            //     ElevatedButton(
-            //       onPressed: () {},
-            //       style: ElevatedButton.styleFrom(
-            //         backgroundColor: Colors.red,
-            //         foregroundColor: Colors.white,
-            //         padding: const EdgeInsets.symmetric(
-            //           horizontal: 32,
-            //           vertical: 20,
-            //         ),
-            //         shape: RoundedRectangleBorder(
-            //           borderRadius: BorderRadius.circular(12),
-            //         ),
-            //       ),
-            //       child: const Text(
-            //         "Watch Now",
-            //         style: TextStyle(fontWeight: FontWeight.bold),
-            //       ),
-            //     ),
-            //     const SizedBox(width: 16),
-            //     OutlinedButton(
-            //       onPressed: () {},
-            //       style: OutlinedButton.styleFrom(
-            //         foregroundColor: Colors.white,
-            //         side: const BorderSide(color: Colors.white),
-            //         padding: const EdgeInsets.symmetric(
-            //           horizontal: 32,
-            //           vertical: 20,
-            //         ),
-            //         shape: RoundedRectangleBorder(
-            //           borderRadius: BorderRadius.circular(12),
-            //         ),
-            //       ),
-            //       child: const Text("Add to List"),
-            //     ),
-            //   ],
-            // ),
-          ],
-        ),
-      ),
-    ).animate().moveY(
-        begin: 30,
-        end: 0,
-        duration: Duration(seconds: 1)
-    ).fadeIn();
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            image: DecorationImage(
+              image: NetworkImage(imageUrl),
+              fit: BoxFit.cover,
+            ),
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                begin: Alignment.bottomRight,
+                colors: [
+                  Colors.black.withOpacity(0.9),
+                  Colors.black.withOpacity(0.3),
+                ],
+              ),
+            ),
+            padding: EdgeInsets.all(isMobile ? 24 : 64),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: isMobile ? 32 : 56,
+                        fontWeight: FontWeight.bold,
+                        height: 1.1,
+                      ),
+                    )
+                    .animate()
+                    .moveY(begin: 30, end: 0, duration: Duration(seconds: 1))
+                    .fadeIn(),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    ElevatedButton(
+                      onPressed: () {
+                        ref.read(itemFilterProvider.notifier).reset();
+                        context.goNamed('find');
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 20,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        "Search",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        )
+        .animate()
+        .moveY(begin: 30, end: 0, duration: Duration(seconds: 1))
+        .fadeIn();
   }
 }
 
-class CategorySection extends StatelessWidget {
-  const CategorySection({super.key});
+class BrowseSection extends StatelessWidget {
+  final String title;
+  final List<String> items;
+  final IconData Function(String) iconMapper;
+  final void Function(String) onItemTap;
 
-  final List<Map<String, dynamic>> categories = const [
-    {"name": "Action", "icon": Icons.local_fire_department},
-    {"name": "Comedy", "icon": Icons.emoji_emotions},
-    {"name": "Drama", "icon": Icons.theater_comedy},
-    {"name": "Sci-Fi", "icon": Icons.rocket_launch},
-    {"name": "Horror", "icon": Icons.scuba_diving},
-    {"name": "Romance", "icon": Icons.favorite},
-  ];
+  const BrowseSection({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.iconMapper,
+    required this.onItemTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -140,9 +121,9 @@ class CategorySection extends StatelessWidget {
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
-          child: const Text(
-            "Browse by Category",
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
         ),
         const SizedBox(height: 16),
@@ -151,36 +132,105 @@ class CategorySection extends StatelessWidget {
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
-            itemCount: categories.length,
+            itemCount: items.length,
             itemBuilder: (context, index) {
-              return Container(
-                width: 120,
-                margin: const EdgeInsets.only(right: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white10),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      categories[index]["icon"],
-                      color: Colors.red,
-                      size: 30,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      categories[index]["name"],
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ],
+              final name = items[index];
+              return InkWell(
+                onTap: () => onItemTap(name),
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  width: 120,
+                  margin: const EdgeInsets.only(right: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.05),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white10),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        iconMapper(name),
+                        color: Colors.red,
+                        size: 30,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        name,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
           ),
         ),
       ],
+    );
+  }
+}
+
+class CategorySection extends ConsumerWidget {
+  const CategorySection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return BrowseSection(
+      title: "Browse by Category",
+      items: itemsCategories,
+      onItemTap: (category) {
+        ref.read(itemFilterProvider.notifier).reset();
+        ref.read(itemFilterProvider.notifier).setCategory(category);
+        context.goNamed('find');
+      },
+      iconMapper: (name) {
+        switch (name) {
+          case 'Movies':
+            return Icons.movie;
+          case 'Series':
+            return Icons.tv;
+          case 'Documentary':
+            return Icons.videocam;
+          case 'Animation':
+            return Icons.animation;
+          case 'Short':
+            return Icons.timer_outlined;
+          default:
+            return Icons.category;
+        }
+      },
+    );
+  }
+}
+
+class SubCategorySection extends ConsumerWidget {
+  const SubCategorySection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return BrowseSection(
+      title: "Browse by Sub Category",
+      items: itemsSubCategories,
+      onItemTap: (subCategory) {
+        ref.read(itemFilterProvider.notifier).reset();
+        ref.read(itemFilterProvider.notifier).setSubCategory(subCategory);
+        context.goNamed('find');
+      },
+      iconMapper: (name) {
+        switch (name) {
+          case 'Action':
+            return Icons.local_fire_department;
+          case 'Comedy':
+            return Icons.emoji_emotions;
+          case 'Animation':
+            return Icons.animation;
+          case 'more':
+            return Icons.more_horiz;
+          default:
+            return Icons.label;
+        }
+      },
     );
   }
 }

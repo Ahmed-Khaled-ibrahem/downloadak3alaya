@@ -1,4 +1,5 @@
 import 'package:downloadak3alaya/providers/items/stream_items_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../model/item_model.dart';
 import 'filter_provider.dart';
@@ -47,4 +48,71 @@ final filteredItemsProvider = Provider<AsyncValue<List<ItemModel>>>((ref) {
 
     return list;
   });
+});
+
+final paginatedFindProvider = FutureProvider<List<ItemModel>>((ref) async {
+  final filter = ref.watch(itemFilterProvider);
+  final client = Supabase.instance.client;
+
+  var query = client.from('items').select();
+
+  if (filter.search.isNotEmpty) {
+    query = query.or('title.ilike.%${filter.search}%,description.ilike.%${filter.search}%');
+  }
+
+  if (filter.category != null) {
+    query = query.eq('category', filter.category!);
+  }
+
+  if (filter.subCategory != null) {
+    query = query.eq('sub_category', filter.subCategory!);
+  }
+
+  if (filter.quality != null) {
+    query = query.eq('quality', filter.quality!);
+  }
+
+  if (filter.minRate != null) {
+    query = query.gte('rate', filter.minRate!);
+  }
+
+  if (filter.maxRate != null) {
+    query = query.lte('rate', filter.maxRate!);
+  }
+
+  // Pagination
+  final from = (filter.page - 1) * filter.pageSize;
+  final to = from + filter.pageSize - 1;
+
+  final response = await query
+      .order(filter.sortBy, ascending: filter.sortAsc)
+      .range(from, to);
+
+  return response.map((r) => ItemModel.fromJson(r)).toList();
+});
+
+final totalItemsCountProvider = FutureProvider<int>((ref) async {
+  final filter = ref.watch(itemFilterProvider);
+  final client = Supabase.instance.client;
+
+  var query = client.from('items').select('*');
+
+  if (filter.search.isNotEmpty) {
+    query = query.or('title.ilike.%${filter.search}%,description.ilike.%${filter.search}%');
+  }
+
+  if (filter.category != null) {
+    query = query.eq('category', filter.category!);
+  }
+
+  if (filter.subCategory != null) {
+    query = query.eq('sub_category', filter.subCategory!);
+  }
+
+  if (filter.quality != null) {
+    query = query.eq('quality', filter.quality!);
+  }
+
+  final response = await query.count(CountOption.exact);
+  return response.count;
 });

@@ -32,6 +32,9 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: 48),
             // 3. Category Cards
             const CategorySection(),
+            const SizedBox(height: 32),
+            // Sub Category Cards
+            const SubCategorySection(),
             const SizedBox(height: 64),
             // 4. Recent Added Section (Horizontal List)
             recentItems.when(
