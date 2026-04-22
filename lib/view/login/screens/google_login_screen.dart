@@ -44,6 +44,14 @@ class _GoogleLoginScreenState extends State<GoogleLoginScreen> {
                 });
           },
         ),
+        GoogleLoginButton(
+          onPressed: () async {
+            Supabase.instance.client.auth.signInWithPassword(
+              email: "ahmedkhaledibrahem@gmail.com",
+              password: "12345678",
+            );
+          },
+        ),
         const SizedBox(height: 16),
         Text('OR'),
         const SizedBox(height: 16),

@@ -61,7 +61,7 @@ class MovieCard extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
           Text(
-            "${movie.itemDate.year} • ${movie.category == 'Series' ? 'Series' : 'Movie'}",
+            "${movie.year} • ${movie.category == 'Series' ? 'Series' : 'Movie'}",
             style: TextStyle(color: Colors.grey[400], fontSize: 12),
           ),
         ],

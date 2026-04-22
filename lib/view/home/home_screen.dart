@@ -2,6 +2,7 @@ import 'package:downloadak3alaya/view/home/widgets/home_sections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../model/data_mockup/items.dart';
+import '../admin/admin_bar.dart';
 import '../footer/footer.dart';
 import '../nav_bar/nav_bar.dart';
 
@@ -14,6 +15,7 @@ class HomeScreen extends ConsumerWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
+            AdminBar(),
             // 1. Navigation Bar (Logo, Cart, Profile)
             const NavBar(),
             // 2. Hero Section

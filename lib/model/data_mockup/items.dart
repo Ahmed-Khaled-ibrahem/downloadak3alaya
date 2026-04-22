@@ -16,7 +16,7 @@ final List<ItemModel> mockItems = [
     quality: '1080p',
     rate: 8.8,
     addedAt: DateTime.now(),
-    itemDate: DateTime(2010, 7, 16),
+    year: "2010",
   ),
 
   ItemModel(
@@ -34,7 +34,7 @@ final List<ItemModel> mockItems = [
     quality: '1080p',
     rate: 9.5,
     addedAt: DateTime.now(),
-    itemDate: DateTime(2008, 1, 20),
+    year: "2010",
   ),
 
   ItemModel(
@@ -52,7 +52,7 @@ final List<ItemModel> mockItems = [
     quality: '4K',
     rate: 8.6,
     addedAt: DateTime.now(),
-    itemDate: DateTime(2014, 11, 7),
+    year: "2010",
   ),
 
   ItemModel(
@@ -69,7 +69,7 @@ final List<ItemModel> mockItems = [
     quality: '1080p',
     rate: 9.2,
     addedAt: DateTime.now(),
-    itemDate: DateTime(2011, 4, 17),
+    year: "2010",
   ),
 
   ItemModel(
@@ -87,7 +87,7 @@ final List<ItemModel> mockItems = [
     quality: '1080p',
     rate: 9.0,
     addedAt: DateTime.now(),
-    itemDate: DateTime(2008, 7, 18),
+    year: "2010",
   ),
 
   ItemModel(
@@ -105,6 +105,6 @@ final List<ItemModel> mockItems = [
     quality: '4K',
     rate: 8.7,
     addedAt: DateTime.now(),
-    itemDate: DateTime(2016, 7, 15),
+    year: "2010",
   ),
 ];

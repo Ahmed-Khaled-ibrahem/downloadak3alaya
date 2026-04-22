@@ -1,3 +1,14 @@
+const itemsCategories = [
+  'Movies',
+  'Series',
+  'Documentary',
+  'Animation',
+  'Short',
+];
+const itemsSubCategories = ['Comedy', 'Action', 'Animation', 'more'];
+const itemsQualities = ['HD', 'FHD', '4K', 'CAM', 'BluRay'];
+const sortOptions = ['added_at', 'rate', 'size', 'title'];
+
 class ItemModel {
   final String id;
   final String title;
@@ -9,7 +20,7 @@ class ItemModel {
   final String quality;
   final double rate;
   final DateTime addedAt;
-  final DateTime itemDate;
+  final String year;
 
   ItemModel({
     required this.id,
@@ -21,7 +32,7 @@ class ItemModel {
     required this.size,
     required this.quality,
     required this.addedAt,
-    required this.itemDate,
+    required this.year,
     required this.rate,
   });
 
@@ -36,9 +47,9 @@ class ItemModel {
     quality: j['quality'] as String? ?? '',
     rate: (j['rate'] as num?)?.toDouble() ?? 0.0,
     addedAt: DateTime.parse(
-        j['added_at'] as String? ?? DateTime.now().toIso8601String()),
-    itemDate: DateTime.parse(
-        j['item_date'] as String? ?? DateTime.now().toIso8601String()),
+      j['added_at'] as String? ?? DateTime.now().toIso8601String(),
+    ),
+    year: j['year'] as String? ?? '',
   );
 
   Map<String, dynamic> toInsert() => {
@@ -50,7 +61,7 @@ class ItemModel {
     'size': size,
     'quality': quality,
     'rate': rate,
-    'item_date': itemDate.toIso8601String(),
+    'year': year,
   };
 
   Map<String, dynamic> toUpdate() => {
@@ -62,7 +73,7 @@ class ItemModel {
     'size': size,
     'quality': quality,
     'rate': rate,
-    'item_date': itemDate.toIso8601String(),
+    'year': year,
   };
 
   ItemModel copyWith({
@@ -76,21 +87,18 @@ class ItemModel {
     String? quality,
     double? rate,
     DateTime? addedAt,
-    DateTime? itemDate,
-  }) =>
-      ItemModel(
-        id: id ?? this.id,
-        title: title ?? this.title,
-        description: description ?? this.description,
-        images: images ?? this.images,
-        category: category ?? this.category,
-        subCategory: subCategory ?? this.subCategory,
-        size: size ?? this.size,
-        quality: quality ?? this.quality,
-        rate: rate ?? this.rate,
-        addedAt: addedAt ?? this.addedAt,
-        itemDate: itemDate ?? this.itemDate,
-      );
-
-
+    String? year,
+  }) => ItemModel(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    images: images ?? this.images,
+    category: category ?? this.category,
+    subCategory: subCategory ?? this.subCategory,
+    size: size ?? this.size,
+    quality: quality ?? this.quality,
+    rate: rate ?? this.rate,
+    addedAt: addedAt ?? this.addedAt,
+    year: year ?? this.year,
+  );
 }

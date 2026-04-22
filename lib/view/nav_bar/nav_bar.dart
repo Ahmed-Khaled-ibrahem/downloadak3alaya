@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../app/helpers/app_toast.dart';
 import '../login/login_dialog.dart';
 import '../profile/profile_screen.dart';
 
@@ -46,8 +46,8 @@ class NavBar extends ConsumerWidget {
           const Spacer(),
           ElevatedButton(
             onPressed: () {
-              AppToast.success("Successfully Account Created");
-              // context.goNamed('admin');
+              // AppToast.success("Successfully Account Created");
+              context.goNamed('admin');
             },
             child: Text("Admin"),
           ),

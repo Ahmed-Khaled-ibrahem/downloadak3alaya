@@ -33,8 +33,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
-            path: '/admin',
-            name: 'admin',
+            path: '/admin_control',
+            name: 'admin_control',
             builder: (context, state) => const ItemsAdminPage(),
           ),
         ],
