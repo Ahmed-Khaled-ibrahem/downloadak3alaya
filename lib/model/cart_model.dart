@@ -1,9 +1,8 @@
 import 'disk_model.dart';
-import 'item_model.dart';
 
 class CartModel {
-  final List<ItemModel> items;
+  final List<String> itemsIds;
   final DiskModel? selectedDisk;
 
-  CartModel({required this.items, this.selectedDisk});
+  CartModel({required this.itemsIds, this.selectedDisk});
 }

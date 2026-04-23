@@ -20,7 +20,9 @@ class HomeScreen extends ConsumerWidget {
           children: [
             const AdminBar(),
             // 1. Navigation Bar (Logo, Cart, Profile)
-            const NavBar(),
+            const NavBar(
+              onlyLogo: false,
+            ),
             // 2. Hero Section
             recentItems.when(
               data: (items) => HeroSection(

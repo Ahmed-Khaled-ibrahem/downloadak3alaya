@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../const/items_categories.dart';
+import '../../const/items_qualities.dart';
+import '../../const/items_subcategories.dart';
 import '../../model/item_model.dart';
 import '../../providers/items/filter_provider.dart';
 import '../../providers/items/filtered_items_provider.dart';
@@ -21,7 +24,9 @@ class FindScreen extends ConsumerWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const NavBar(),
+            const NavBar(
+              onlyLogo: true,
+            ),
             Container(
               padding: EdgeInsets.symmetric(
                 horizontal: isMobile ? 16 : 64,

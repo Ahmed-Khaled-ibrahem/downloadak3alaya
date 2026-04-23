@@ -6,7 +6,9 @@ import '../login/login_dialog.dart';
 import '../profile/profile_screen.dart';
 
 class NavBar extends ConsumerWidget {
-  const NavBar({super.key});
+  const NavBar({super.key, required this.onlyLogo});
+
+  final bool onlyLogo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,25 +45,31 @@ class NavBar extends ConsumerWidget {
               Text("downlodak3alaya", style: theme.textTheme.displayLarge),
             ],
           ),
-          const Spacer(),
-          ElevatedButton(
-            onPressed: () {
-              // AppToast.success("Successfully Account Created");
-              context.goNamed('admin');
-            },
-            child: Text("Admin"),
-          ),
-          // Favourites Button
-          if (currentUser != null)
-            IconButton(
-              onPressed: () {
-                context.goNamed('favourites');
-              },
-              icon: const Icon(Icons.favorite_outline, color: Colors.white),
-              tooltip: "My Favourites",
+          if (!onlyLogo) Expanded(
+            child: Row(
+              children: [
+                const Spacer(),
+                ElevatedButton(
+                  onPressed: () {
+                    // AppToast.success("Successfully Account Created");
+                    context.goNamed('admin');
+                  },
+                  child: Text("Admin"),
+                ),
+                // Favourites Button
+                if (currentUser != null)
+                  IconButton(
+                    onPressed: () {
+                      context.goNamed('favourites');
+                    },
+                    icon: const Icon(Icons.favorite_outline, color: Colors.white),
+                    tooltip: "My Favourites",
+                  ),
+                const SizedBox(width: 8),
+                _buildProfileCard(context, isMobile, currentUser),
+              ],
             ),
-          const SizedBox(width: 8),
-          _buildProfileCard(context, isMobile, currentUser),
+          ),
         ],
       ),
     );

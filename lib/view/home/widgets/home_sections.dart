@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../const/items_categories.dart';
+import '../../../const/items_subcategories.dart';
 import '../../../model/item_model.dart';
 import 'movie_card.dart';
 
@@ -149,16 +151,9 @@ class BrowseSection extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        iconMapper(name),
-                        color: Colors.red,
-                        size: 30,
-                      ),
+                      Icon(iconMapper(name), color: Colors.red, size: 30),
                       const SizedBox(height: 8),
-                      Text(
-                        name,
-                        style: const TextStyle(fontSize: 12),
-                      ),
+                      Text(name, style: const TextStyle(fontSize: 12)),
                     ],
                   ),
                 ),

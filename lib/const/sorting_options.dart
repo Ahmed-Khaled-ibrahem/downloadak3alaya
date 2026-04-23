@@ -1,0 +1,1 @@
+const sortOptions = ['added_at', 'rate', 'size', 'title'];

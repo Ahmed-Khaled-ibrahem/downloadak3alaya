@@ -9,7 +9,6 @@ import '../../service/profile_Service.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
-
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
@@ -250,10 +249,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       children: [
         SizedBox(
           width: double.infinity,
-          child: TextButton.icon(
+          child: OutlinedButton.icon(
             onPressed: () => _toggleEdit(profile),
             icon: const Icon(Icons.edit),
             label: const Text('Edit Profile'),
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              context.pop();
+              context.goNamed('orders');
+            },
+            icon: const Icon(Icons.history),
+            label: const Text('Orders History'),
           ),
         ),
         const SizedBox(height: 16),

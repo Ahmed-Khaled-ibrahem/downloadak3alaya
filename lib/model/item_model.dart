@@ -1,14 +1,3 @@
-const itemsCategories = [
-  'Movies',
-  'Series',
-  'Documentary',
-  'Animation',
-  'Short',
-];
-const itemsSubCategories = ['Comedy', 'Action', 'Animation', 'more'];
-const itemsQualities = ['HD', 'FHD', '4K', 'CAM', 'BluRay'];
-const sortOptions = ['added_at', 'rate', 'size', 'title'];
-
 class ItemModel {
   final String id;
   final String title;

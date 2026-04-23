@@ -16,4 +16,16 @@ class DiskModel {
     required this.image,
     required this.price,
   });
+
+  factory DiskModel.fromJson(Map<String, dynamic> json) {
+    return DiskModel(
+      id: json['id'] as String,
+      arabicName: json['arabicName'] as String,
+      englishName: json['englishName'] as String,
+      maximumSize: json['maximumSize'] as int,
+      realSize: json['realSize'] as int,
+      image: json['image'] as String,
+      price: json['price'] as String,
+    );
+  }
 }

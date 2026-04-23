@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../const/items_categories.dart';
+import '../../const/items_qualities.dart';
+import '../../const/items_subcategories.dart';
+import '../../const/sorting_options.dart';
 import '../../model/item_model.dart';
 import '../../providers/items/filter_provider.dart';
 import '../../providers/items/filtered_items_provider.dart';
@@ -643,7 +647,7 @@ class ItemFormDialog extends StatefulWidget {
   final ItemModel? existingItem;
   final Future<void> Function(ItemModel) onSave;
 
-  const ItemFormDialog({this.existingItem, required this.onSave});
+  const ItemFormDialog({super.key, this.existingItem, required this.onSave});
 
   @override
   State<ItemFormDialog> createState() => _ItemFormDialogState();

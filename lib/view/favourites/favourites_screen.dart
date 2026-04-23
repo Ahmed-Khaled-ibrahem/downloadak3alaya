@@ -17,7 +17,9 @@ class FavouritesScreen extends ConsumerWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const NavBar(),
+            const NavBar(
+              onlyLogo: true,
+            ),
             Container(
               padding: EdgeInsets.symmetric(
                 horizontal: isMobile ? 16 : 64,

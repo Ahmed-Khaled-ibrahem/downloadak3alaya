@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../const/items_categories.dart';
+import '../../const/items_subcategories.dart';
 import '../../model/item_model.dart';
 
 class WebsiteFooter extends StatelessWidget {

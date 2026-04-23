@@ -5,6 +5,7 @@ import '../../view/admin/items_admin_dashboard.dart';
 import '../../view/find/find_screen.dart';
 import '../../view/home/home_screen.dart';
 import '../../view/favourites/favourites_screen.dart';
+import '../../view/orders/orders_history_screen.dart';
 import '../../view/splash/splash_screen.dart';
 import '../wrapper/app_wrapper.dart';
 
@@ -27,30 +28,79 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/',
             name: 'splash',
-            builder: (context, state) => const SplashScreen(),
+            pageBuilder: (context, state) =>
+                _fadePage(state: state, child: const SplashScreen()),
+            // builder: (context, state) => const SplashScreen(),
           ),
           GoRoute(
             path: '/home',
             name: 'home',
-            builder: (context, state) => const HomeScreen(),
+            pageBuilder: (context, state) =>
+                _fadePage(state: state, child: const HomeScreen()),
+            // builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
             path: '/admin_control',
             name: 'admin_control',
-            builder: (context, state) => const ItemsAdminPage(),
+            pageBuilder: (context, state) =>
+                _fadePage(state: state, child: const ItemsAdminPage()),
+            // builder: (context, state) => const ItemsAdminPage(),
           ),
           GoRoute(
             path: '/find',
             name: 'find',
-            builder: (context, state) => const FindScreen(),
+            pageBuilder: (context, state) =>
+                _fadePage(state: state, child: const FindScreen()),
+            // builder: (context, state) => const FindScreen(),
           ),
           GoRoute(
             path: '/favourites',
             name: 'favourites',
-            builder: (context, state) => const FavouritesScreen(),
+            pageBuilder: (context, state) =>
+                _fadePage(state: state, child: const FavouritesScreen()),
+            // builder: (context, state) => const FavouritesScreen(),
+          ),
+          GoRoute(
+            path: '/orders',
+            name: 'orders',
+            pageBuilder: (context, state) =>
+                _fadePage(state: state, child: const OrdersHistoryScreen()),
           ),
         ],
       ),
     ],
   );
 });
+
+// Define this once somewhere in your router file
+CustomTransitionPage<void> _fadePage({
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 400),
+    reverseTransitionDuration: const Duration(milliseconds: 400),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.8, end: 1.0).animate(curved),
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.1),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        ),
+      );
+    },
+  );
+}

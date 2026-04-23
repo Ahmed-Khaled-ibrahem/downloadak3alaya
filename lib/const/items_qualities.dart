@@ -1,0 +1,1 @@
+const itemsQualities = ['HD', 'FHD', '4K', 'CAM', 'BluRay'];
