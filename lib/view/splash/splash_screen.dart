@@ -1,4 +1,3 @@
-import 'package:downloadak3alaya/app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -30,7 +29,8 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Padding(padding: const EdgeInsets.all(20), child: Text('DA')),
         ).animate().slideY(duration: Duration(seconds: 2)).fadeIn(),
       ),
-      backgroundColor: AppTheme.lightTheme.primaryColor,
+
+      backgroundColor: Colors.deepPurpleAccent,
     );
   }
 }
