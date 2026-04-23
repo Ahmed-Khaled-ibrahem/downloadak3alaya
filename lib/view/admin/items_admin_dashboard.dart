@@ -7,6 +7,7 @@ import '../../model/item_model.dart';
 import '../../providers/items/filter_provider.dart';
 import '../../repo/items_repo.dart';
 import 'colors.dart';
+import 'global_page.dart';
 import 'items_page.dart';
 
 class ItemsAdminPage extends ConsumerStatefulWidget {
@@ -24,7 +25,7 @@ class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 2, vsync: this);
+    _tab = TabController(length: 3, vsync: this);
     _searchCtrl.addListener(
       () => ref.read(itemFilterProvider.notifier).setSearch(_searchCtrl.text),
     );
@@ -53,6 +54,7 @@ class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
                 children: [
                   StatsTab(),
                   ItemsTab(onEdit: _showEditDialog, onDelete: _confirmDelete),
+                  const GlobalTab(),
                 ],
               ),
             ),
@@ -83,6 +85,7 @@ class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
             text: 'STATISTICS',
           ),
           Tab(icon: Icon(Icons.inventory_2_rounded, size: 18), text: 'ITEMS'),
+          Tab(icon: Icon(Icons.settings_rounded, size: 18), text: 'GLOBAL'),
         ],
       ),
     );
