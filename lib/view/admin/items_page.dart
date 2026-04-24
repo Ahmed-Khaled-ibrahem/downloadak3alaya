@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../app/helpers/app_toast.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_qualities.dart';
 import '../../const/items_subcategories.dart';
@@ -7,30 +9,52 @@ import '../../const/sorting_options.dart';
 import '../../model/item_model.dart';
 import '../../providers/items/filter_provider.dart';
 import '../../providers/items/filtered_items_provider.dart';
+import '../../repo/items_repo.dart';
 import 'colors.dart';
 
-class ItemsTab extends ConsumerWidget {
+class ItemsTab extends ConsumerStatefulWidget {
+  const ItemsTab({super.key, required this.onEdit, required this.onDelete});
+
   final void Function(ItemModel) onEdit;
   final void Function(ItemModel) onDelete;
 
-  const ItemsTab({super.key, required this.onEdit, required this.onDelete});
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Column(
-      children: [
-        _FilterBar(),
-        Expanded(
-          child: _ItemsList(onEdit: onEdit, onDelete: onDelete),
-        ),
-      ],
+  ItemsTabState createState() => ItemsTabState();
+}
+
+class ItemsTabState extends ConsumerState<ItemsTab> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: FloatingActionButton(
+        onPressed: showAddDialog,
+        child: const Icon(Icons.add),
+      ),
+      body: Column(
+        children: [
+          _FilterBar(),
+          Expanded(
+            child: _ItemsList(onEdit: widget.onEdit, onDelete: widget.onDelete),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void showAddDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => ItemFormDialog(
+        onSave: (item) async {
+          await ItemsRepository.addItem(item);
+          if (mounted) context.pop();
+          AppToast.success('Item added successfully');
+        },
+      ),
     );
   }
 }
-
-// ──────────────────────────────────────────────
-//  FILTER BAR
-// ──────────────────────────────────────────────
 
 class _FilterBar extends ConsumerStatefulWidget {
   @override

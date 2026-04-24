@@ -43,7 +43,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/admin_control',
             name: 'admin_control',
             pageBuilder: (context, state) =>
-                _fadePage(state: state, child: const ItemsAdminPage()),
+                _fadePage(state: state, child: const AdminPage()),
             // builder: (context, state) => const ItemsAdminPage(),
           ),
           GoRoute(

@@ -49,13 +49,6 @@ class NavBar extends ConsumerWidget {
             child: Row(
               children: [
                 const Spacer(),
-                ElevatedButton(
-                  onPressed: () {
-                    // AppToast.success("Successfully Account Created");
-                    context.goNamed('admin');
-                  },
-                  child: Text("Admin"),
-                ),
                 // Favourites Button
                 if (currentUser != null)
                   IconButton(

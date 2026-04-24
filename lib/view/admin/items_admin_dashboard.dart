@@ -10,14 +10,14 @@ import 'colors.dart';
 import 'global_page.dart';
 import 'items_page.dart';
 
-class ItemsAdminPage extends ConsumerStatefulWidget {
-  const ItemsAdminPage({super.key});
+class AdminPage extends ConsumerStatefulWidget {
+  const AdminPage({super.key});
 
   @override
-  ConsumerState<ItemsAdminPage> createState() => _ItemsAdminPageState();
+  ConsumerState<AdminPage> createState() => _AdminPageState();
 }
 
-class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
+class _AdminPageState extends ConsumerState<AdminPage>
     with SingleTickerProviderStateMixin {
   late TabController _tab;
   final _searchCtrl = TextEditingController();
@@ -45,7 +45,7 @@ class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
       body: SafeArea(
         child: Column(
           children: [
-            _Header(onAdd: _showAddDialog),
+            _Header(),
             _buildTabBar(),
             Expanded(
               child: TabBarView(
@@ -87,19 +87,6 @@ class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
           Tab(icon: Icon(Icons.inventory_2_rounded, size: 18), text: 'ITEMS'),
           Tab(icon: Icon(Icons.settings_rounded, size: 18), text: 'GLOBAL'),
         ],
-      ),
-    );
-  }
-
-  void _showAddDialog() {
-    showDialog(
-      context: context,
-      builder: (_) => ItemFormDialog(
-        onSave: (item) async {
-          await ItemsRepository.addItem(item);
-          if (mounted) context.pop();
-          AppToast.success('Item added successfully');
-        },
       ),
     );
   }
@@ -168,14 +155,7 @@ class _ItemsAdminPageState extends ConsumerState<ItemsAdminPage>
   }
 }
 
-// ──────────────────────────────────────────────
-//  HEADER
-// ──────────────────────────────────────────────
 class _Header extends StatelessWidget {
-  final VoidCallback onAdd;
-
-  const _Header({required this.onAdd});
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -214,7 +194,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'ITEMS ADMIN',
+                'ADMIN CONTROL',
                 style: TextStyle(
                   fontFamily: 'Bebas Neue',
                   fontSize: 20,
@@ -233,57 +213,7 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
-          const Spacer(),
-          _GradientButton(
-            icon: Icons.add_rounded,
-            label: 'ADD ITEM',
-            onTap: onAdd,
-          ),
         ],
-      ),
-    );
-  }
-}
-
-// ──────────────────────────────────────────────
-//  GRADIENT BUTTON
-// ──────────────────────────────────────────────
-class _GradientButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _GradientButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        decoration: BoxDecoration(
-          gradient: AdminColors.primaryGrad,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.white, size: 16),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Bebas Neue',
-                fontSize: 14,
-                color: Colors.white,
-                letterSpacing: 1,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app.dart';
 
 void main() {
+
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
