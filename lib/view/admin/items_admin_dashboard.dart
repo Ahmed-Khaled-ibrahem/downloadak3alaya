@@ -10,6 +10,7 @@ import 'colors.dart';
 import 'global_page.dart';
 import 'items_page.dart';
 
+import 'disks_admin_tab.dart';
 import 'earnings_admin_tab.dart';
 import 'orders_admin_tab.dart';
 
@@ -28,7 +29,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 5, vsync: this);
+    _tab = TabController(length: 6, vsync: this);
     _searchCtrl.addListener(
       () => ref.read(itemFilterProvider.notifier).setSearch(_searchCtrl.text),
     );
@@ -58,6 +59,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
                   StatsTab(),
                   const OrdersTab(),
                   const EarningsTab(),
+                  const DisksTab(),
                   ItemsTab(onEdit: _showEditDialog, onDelete: _confirmDelete),
                   const GlobalTab(),
                 ],
@@ -74,6 +76,8 @@ class _AdminPageState extends ConsumerState<AdminPage>
       color: AdminColors.surface,
       child: TabBar(
         controller: _tab,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
         indicatorColor: AdminColors.primary,
         indicatorWeight: 3,
         labelColor: AdminColors.primary,
@@ -85,12 +89,10 @@ class _AdminPageState extends ConsumerState<AdminPage>
           letterSpacing: 0.8,
         ),
         tabs: const [
-          Tab(
-            icon: Icon(Icons.bar_chart_rounded, size: 18),
-            text: 'STATS',
-          ),
+          Tab(icon: Icon(Icons.bar_chart_rounded, size: 18), text: 'STATS'),
           Tab(icon: Icon(Icons.shopping_bag_rounded, size: 18), text: 'ORDERS'),
           Tab(icon: Icon(Icons.savings_rounded, size: 18), text: 'EARNINGS'),
+          Tab(icon: Icon(Icons.disc_full_rounded, size: 18), text: 'DISKS'),
           Tab(icon: Icon(Icons.inventory_2_rounded, size: 18), text: 'ITEMS'),
           Tab(icon: Icon(Icons.settings_rounded, size: 18), text: 'GLOBAL'),
         ],
