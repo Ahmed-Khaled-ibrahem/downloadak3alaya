@@ -1,6 +1,3 @@
-// ──────────────────────────────────────────────
-//  STATS TAB
-// ──────────────────────────────────────────────
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -172,14 +169,18 @@ class _KpiCard extends StatelessWidget {
                 ),
                 child: Icon(icon, color: color, size: 16),
               ),
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'DM Sans',
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  color: AdminColors.textDisabled,
-                  letterSpacing: 0.8,
+              Expanded(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontFamily: 'DM Sans',
+                    fontSize: 9,
+                    overflow: TextOverflow.ellipsis,
+                    fontWeight: FontWeight.w600,
+                    color: AdminColors.textDisabled,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
             ],
@@ -263,12 +264,12 @@ class _BarChartCard extends StatelessWidget {
               .take(6)
               .map(
                 (e) => _BarRow(
-              label: e.key,
-              value: e.value,
-              max: maxVal,
-              color: color,
-            ),
-          ),
+                  label: e.key,
+                  value: e.value,
+                  max: maxVal,
+                  color: color,
+                ),
+              ),
         ],
       ),
     );
