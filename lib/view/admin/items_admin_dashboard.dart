@@ -10,6 +10,8 @@ import 'colors.dart';
 import 'global_page.dart';
 import 'items_page.dart';
 
+import 'orders_admin_tab.dart';
+
 class AdminPage extends ConsumerStatefulWidget {
   const AdminPage({super.key});
 
@@ -25,7 +27,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 3, vsync: this);
+    _tab = TabController(length: 4, vsync: this);
     _searchCtrl.addListener(
       () => ref.read(itemFilterProvider.notifier).setSearch(_searchCtrl.text),
     );
@@ -53,6 +55,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   StatsTab(),
+                  const OrdersTab(),
                   ItemsTab(onEdit: _showEditDialog, onDelete: _confirmDelete),
                   const GlobalTab(),
                 ],
@@ -84,6 +87,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
             icon: Icon(Icons.bar_chart_rounded, size: 18),
             text: 'STATISTICS',
           ),
+          Tab(icon: Icon(Icons.shopping_bag_rounded, size: 18), text: 'ORDERS'),
           Tab(icon: Icon(Icons.inventory_2_rounded, size: 18), text: 'ITEMS'),
           Tab(icon: Icon(Icons.settings_rounded, size: 18), text: 'GLOBAL'),
         ],
