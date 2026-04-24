@@ -51,7 +51,6 @@ class _OrdersHistoryScreenState extends ConsumerState<OrdersHistoryScreen> {
       AppToast.success('Test order created successfully');
     } catch (e) {
       AppToast.error('Failed to create test order: $e');
-      print(e);
     } finally {
       if (mounted) {
         setState(() => _isAddingTestOrder = false);
@@ -85,7 +84,15 @@ class _OrdersHistoryScreenState extends ConsumerState<OrdersHistoryScreen> {
           ordersAsync.when(
             data: (orders) {
               if (orders.isEmpty) {
-                return SliverToBoxAdapter(child: _buildEmptyState(context));
+                return SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Column(
+                    children: [
+                      Expanded(child: _buildEmptyState(context)),
+                      const WebsiteFooter(),
+                    ],
+                  ),
+                );
               }
 
               return SliverList(
@@ -104,14 +111,29 @@ class _OrdersHistoryScreenState extends ConsumerState<OrdersHistoryScreen> {
                 }, childCount: orders.length),
               );
             },
-            loading: () => const SliverToBoxAdapter(
+            loading: () => const SliverFillRemaining(
+              hasScrollBody: false,
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (error, _) =>
-                SliverToBoxAdapter(child: Center(child: Text('Error: $error'))),
+            error: (error, _) => SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
+                children: [
+                  Expanded(child: Center(child: Text('Error: $error'))),
+                  const WebsiteFooter(),
+                ],
+              ),
+            ),
           ),
 
-          const SliverToBoxAdapter(child: WebsiteFooter()),
+          // 👇 THIS is the magic
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [WebsiteFooter()],
+            ),
+          ),
         ],
       ),
     );

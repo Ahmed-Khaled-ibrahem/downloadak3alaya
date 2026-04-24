@@ -42,8 +42,14 @@ class OrdersRepository {
 
     if (date != null) {
       final start = DateTime(date.year, date.month, date.day).toIso8601String();
-      final end = DateTime(date.year, date.month, date.day, 23, 59, 59)
-          .toIso8601String();
+      final end = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        23,
+        59,
+        59,
+      ).toIso8601String();
       query = query.gte('createdAt', start).lte('createdAt', end);
     }
 

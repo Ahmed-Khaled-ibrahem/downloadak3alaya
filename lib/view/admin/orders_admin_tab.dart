@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../app/helpers/app_toast.dart';
 import '../../model/order_model.dart';
 import '../../providers/orders/admin_orders_provider.dart';
 import '../../repo/orders_repo.dart';
@@ -139,8 +140,11 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            icon: const Icon(Icons.calendar_today,
-                size: 16, color: AdminColors.textSecondary),
+            icon: const Icon(
+              Icons.calendar_today,
+              size: 16,
+              color: AdminColors.textSecondary,
+            ),
             onPressed: () async {
               final date = await showDatePicker(
                 context: context,
@@ -171,12 +175,17 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
           if (filter.date != null) ...[
             Text(
               DateFormat('MMM dd').format(filter.date!),
-              style:
-                  const TextStyle(color: AdminColors.textPrimary, fontSize: 13),
+              style: const TextStyle(
+                color: AdminColors.textPrimary,
+                fontSize: 13,
+              ),
             ),
             IconButton(
-              icon: const Icon(Icons.close,
-                  size: 14, color: AdminColors.textDisabled),
+              icon: const Icon(
+                Icons.close,
+                size: 14,
+                color: AdminColors.textDisabled,
+              ),
               onPressed: () {
                 ref.read(adminOrderFilterProvider.notifier).setDate(null);
               },
@@ -248,7 +257,12 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
   void _showOrderDetails(OrderModel order) {
     showDialog(
       context: context,
-      builder: (context) => OrderDetailsDialog(order: order),
+      builder: (context) => OrderDetailsDialog(
+        order: order,
+        onStatusChange: (status) async {
+          await _updateStatus(order.id, status);
+        },
+      ),
     );
   }
 
@@ -256,15 +270,9 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
     try {
       await OrdersRepository.updateOrderStatus(orderId, status);
       ref.invalidate(adminOrdersProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Order #$orderId status updated to ${status.name}'),
-        ),
-      );
+      AppToast.info('Order #$orderId status updated to ${status.name}');
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed to update status: $e')));
+      AppToast.error("Failed to update status");
     }
   }
 }
