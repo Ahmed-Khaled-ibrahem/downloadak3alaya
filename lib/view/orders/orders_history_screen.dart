@@ -51,6 +51,7 @@ class _OrdersHistoryScreenState extends ConsumerState<OrdersHistoryScreen> {
       AppToast.success('Test order created successfully');
     } catch (e) {
       AppToast.error('Failed to create test order: $e');
+      print(e);
     } finally {
       if (mounted) {
         setState(() => _isAddingTestOrder = false);

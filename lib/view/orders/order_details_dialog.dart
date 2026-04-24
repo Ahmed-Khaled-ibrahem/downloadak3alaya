@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../model/item_model.dart';
 import '../../model/order_model.dart';
+import '../../model/profile_model.dart';
 import '../../providers/items/stream_items_provider.dart';
+import '../../repo/profiles_repo.dart';
 
 class OrderDetailsDialog extends ConsumerStatefulWidget {
   final OrderModel order;
@@ -23,11 +26,41 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
   final _dateFormat = DateFormat('MMM dd, yyyy HH:mm');
   late OrderStatus _currentStatus;
   bool _updating = false;
+  ProfileModel? _clientProfile;
+  bool _loadingProfile = false;
 
   @override
   void initState() {
     super.initState();
     _currentStatus = widget.order.status;
+    _loadClientProfile();
+  }
+
+  Future<void> _loadClientProfile() async {
+    setState(() => _loadingProfile = true);
+    try {
+      final profile = await ProfilesRepository.fetchProfileById(widget.order.clientId);
+      if (mounted) setState(() => _clientProfile = profile);
+    } finally {
+      if (mounted) setState(() => _loadingProfile = false);
+    }
+  }
+
+  Future<void> _openWhatsApp() async {
+    final phone = _clientProfile?.phone;
+    if (phone == null || phone.isEmpty) return;
+
+    // Remove any non-digit characters and ensure it starts with country code
+    var cleanPhone = phone.replaceAll(RegExp(r'[^\d+]'), '');
+    if (!cleanPhone.startsWith('+')) {
+      // Assume Egyptian number if no country code
+      cleanPhone = '+20$cleanPhone';
+    }
+
+    final uri = Uri.parse('https://wa.me/$cleanPhone');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
   Future<void> _changeStatus(OrderStatus newStatus) async {
@@ -97,6 +130,11 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                     if (widget.order.diskOrdered ||
                         widget.order.deliveryOrdered)
                       _buildServicesSection(),
+
+                    if (widget.onStatusChange != null) ...[
+                      _buildClientInfoSection(),
+                      const SizedBox(height: 20),
+                    ],
 
                     const Text(
                       'Items',
@@ -308,6 +346,72 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
           ],
         ),
         const SizedBox(height: 20),
+      ],
+    );
+  }
+
+  Widget _buildClientInfoSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Client Information',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        const SizedBox(height: 12),
+        if (_loadingProfile)
+          const SizedBox(
+            height: 40,
+            child: Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          )
+        else if (_clientProfile?.phone != null)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.grey[100],
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey[300]!),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.phone, size: 18, color: Colors.grey),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _clientProfile!.phone!,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: _openWhatsApp,
+                  icon: Image.asset(
+                    'assets/images/whatsapp.png',
+                    width: 28,
+                    height: 28,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.chat,
+                      color: Color(0xFF25D366),
+                    ),
+                  ),
+                  tooltip: 'Open WhatsApp',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
+            ),
+          )
+        else
+          Text(
+            'No phone number available',
+            style: TextStyle(color: Colors.grey[600], fontSize: 14),
+          ),
       ],
     );
   }
