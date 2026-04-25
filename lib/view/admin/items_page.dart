@@ -835,16 +835,24 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                     const SizedBox(height: 12),
                     _DField(ctrl: _descCtrl, label: 'Description', maxLines: 3),
                     const SizedBox(height: 12),
-                    _DField(
-                      ctrl: _imagesCtrl,
-                      label: 'Image URLs (comma-separated)',
-                      onChanged: (v) => setState(() {}),
-                    ),
-                    if (_imagesCtrl.text.trim().isNotEmpty) ...[
+                    if (_category == 'Collections') ...[
                       const SizedBox(height: 12),
-                      _ImageLinkPreview(
-                        url: _imagesCtrl.text.split(',').first.trim(),
+                      _CollectionImageManager(
+                        imagesCtrl: _imagesCtrl,
+                        onChanged: () => setState(() {}),
                       ),
+                    ] else ...[
+                      _DField(
+                        ctrl: _imagesCtrl,
+                        label: 'Image URLs (comma-separated)',
+                        onChanged: (v) => setState(() {}),
+                      ),
+                      if (_imagesCtrl.text.trim().isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        _ImageLinkPreview(
+                          url: _imagesCtrl.text.split(',').first.trim(),
+                        ),
+                      ],
                     ],
                     const SizedBox(height: 12),
                     Row(
@@ -1184,6 +1192,216 @@ class _ImageLinkPreview extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+class _CollectionImageManager extends StatelessWidget {
+  final TextEditingController imagesCtrl;
+  final VoidCallback onChanged;
+
+  const _CollectionImageManager({
+    required this.imagesCtrl,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final urls = imagesCtrl.text
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'COLLECTION IMAGES',
+          style: TextStyle(
+            fontFamily: 'DM Sans',
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+            color: AdminColors.textSecondary,
+            letterSpacing: 1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          height: 160,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: AdminColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AdminColors.border, width: 1),
+          ),
+          child: urls.isEmpty
+              ? _buildEmpty(context)
+              : GridView.builder(
+                  padding: const EdgeInsets.all(8),
+                  scrollDirection: Axis.horizontal,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 1,
+                    mainAxisSpacing: 8,
+                    childAspectRatio: 1.4,
+                  ),
+                  itemCount: urls.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == urls.length) {
+                      return _AddImageCard(onAdd: _addImage);
+                    }
+                    return _ImagePreviewCard(
+                      url: urls[index],
+                      onRemove: () => _removeImage(index),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmpty(BuildContext context) {
+    return InkWell(
+      onTap: () => _addImage(context),
+      borderRadius: BorderRadius.circular(12),
+      child: const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.add_photo_alternate_outlined,
+                color: AdminColors.textDisabled, size: 32),
+            SizedBox(height: 8),
+            Text(
+              'Add first image',
+              style: TextStyle(
+                  color: AdminColors.textDisabled,
+                  fontSize: 12,
+                  fontFamily: 'DM Sans'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _addImage(BuildContext context) async {
+    final ctrl = TextEditingController();
+    final url = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AdminColors.surfaceRaised,
+        title: const Text('Add Image URL',
+            style: TextStyle(fontFamily: 'Bebas Neue', letterSpacing: 1)),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          style: const TextStyle(color: AdminColors.textPrimary, fontSize: 13),
+          decoration: const InputDecoration(
+            hintText: 'Paste image URL here...',
+            hintStyle: TextStyle(color: AdminColors.textDisabled),
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('CANCEL')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, ctrl.text.trim()),
+            child: const Text('ADD'),
+          ),
+        ],
+      ),
+    );
+
+    if (url != null && url.isNotEmpty) {
+      final current = imagesCtrl.text.trim();
+      if (current.isEmpty) {
+        imagesCtrl.text = url;
+      } else {
+        imagesCtrl.text = '$current, $url';
+      }
+      onChanged();
+    }
+  }
+
+  void _removeImage(int index) {
+    final urls = imagesCtrl.text
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    urls.removeAt(index);
+    imagesCtrl.text = urls.join(', ');
+    onChanged();
+  }
+}
+
+class _ImagePreviewCard extends StatelessWidget {
+  final String url;
+  final VoidCallback onRemove;
+
+  const _ImagePreviewCard({required this.url, required this.onRemove});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AdminColors.border),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Image.network(
+                url,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+              ),
+            ),
+            Positioned(
+              top: 4,
+              right: 4,
+              child: GestureDetector(
+                onTap: onRemove,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.6),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.close, color: Colors.white, size: 14),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AddImageCard extends StatelessWidget {
+  final void Function(BuildContext) onAdd;
+
+  const _AddImageCard({required this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => onAdd(context),
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AdminColors.border, style: BorderStyle.none),
+          color: AdminColors.surfaceRaised,
+        ),
+        child: const Center(
+          child: Icon(Icons.add_rounded, color: AdminColors.primary, size: 28),
         ),
       ),
     );

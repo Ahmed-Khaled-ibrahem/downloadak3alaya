@@ -14,7 +14,6 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final recentItems = ref.watch(itemsStreamProvider);
     final mostOrderedItems = ref.watch(mostOrderedStreamProvider);
-
     return Scaffold(
       body: Stack(
         children: [
@@ -50,14 +49,26 @@ class HomeScreen extends ConsumerWidget {
                 ),
 
                 const SizedBox(height: 64),
-
-                // 5. Most Ordered Section (Horizontal List)
                 mostOrderedItems.when(
                   data: (items) =>
-                      MovieHorizontalList(title: "Most Ordered", movies: items),
+                      MovieHorizontalList(title: "Best Choices", movies: items),
                   loading: () => const Center(child: CircularProgressIndicator()),
                   error: (e, s) => Center(child: Text("Error loading items: $e")),
                 ),
+
+                const SizedBox(height: 64),
+                ref.watch(frequentItemsStreamProvider).when(
+                      data: (items) => items.isEmpty
+                          ? const SizedBox()
+                          : MovieHorizontalList(
+                              title: "Frequent Ordered",
+                              movies: items,
+                            ),
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (e, s) =>
+                          Center(child: Text("Error loading items: $e")),
+                    ),
 
                 const SizedBox(height: 80),
 

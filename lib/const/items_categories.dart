@@ -3,5 +3,6 @@ const itemsCategories = [
   'Series',
   'Documentary',
   'Animation',
+  'Collections',
   'Short',
 ];

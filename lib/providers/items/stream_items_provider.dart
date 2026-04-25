@@ -21,3 +21,16 @@ final mostOrderedStreamProvider = StreamProvider<List<ItemModel>>((ref) {
 
   return stream.map((rows) => rows.map((r) => ItemModel.fromJson(r)).toList());
 });
+
+final frequentItemsStreamProvider = StreamProvider<List<ItemModel>>((ref) {
+  return Supabase.instance.client
+      .from('frequent_items')
+      .stream(primaryKey: ['id'])
+      .asyncMap((event) async {
+    if (event.isEmpty) return [];
+    final ids = event.map((e) => e['id'] as String).toList();
+    final res =
+        await Supabase.instance.client.from('items').select().inFilter('id', ids);
+    return (res as List).map((e) => ItemModel.fromJson(e)).toList();
+  });
+});
