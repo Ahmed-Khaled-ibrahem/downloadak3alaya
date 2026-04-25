@@ -229,6 +229,7 @@ class AppTheme {
       AppColors.darkTextSecondary,
     ),
     fontFamily: 'DM Sans',
+    fontFamilyFallback: ['NotoArabic'],
 
     // ── AppBar ──────────────────────────────────────────────
     appBarTheme: const AppBarTheme(
@@ -545,7 +546,7 @@ class AppTheme {
       AppColors.lightTextSecondary,
     ),
     fontFamily: 'DM Sans',
-
+    fontFamilyFallback: ['NotoArabic'],
     // ── AppBar ──────────────────────────────────────────────
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.lightSurface,
