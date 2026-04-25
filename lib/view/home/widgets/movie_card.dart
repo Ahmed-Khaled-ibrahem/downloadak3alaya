@@ -2,6 +2,7 @@ import 'package:downloadak3alaya/model/item_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../providers/cart/cart_provider.dart';
 import '../../../providers/favourites/favourites_provider.dart';
 import 'item_details_dialog.dart';
 import '../../login/login_dialog.dart';
@@ -23,6 +24,8 @@ class _ItemCardState extends ConsumerState<ItemCard> {
     final favouritesAsync = ref.watch(favouritesProvider);
     final isFavourite =
         favouritesAsync.value?.contains(widget.item.id) ?? false;
+    final cart = ref.watch(cartProvider);
+    final isInCart = cart.items.any((item) => item.id == widget.item.id);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -137,6 +140,42 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                               ref
                                   .read(favouritesProvider.notifier)
                                   .toggleFavourite(widget.item.id);
+                            },
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 4,
+                          right: 4,
+                          child: IconButton(
+                            icon: Icon(
+                              isInCart
+                                  ? Icons.shopping_cart
+                                  : Icons.shopping_cart_outlined,
+                              color: isInCart ? Colors.green : Colors.white,
+                              size: 20,
+                            ),
+                            onPressed: () {
+                              final user =
+                                  Supabase.instance.client.auth.currentUser;
+                              if (user == null) {
+                                showGeneralDialog(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  barrierLabel: '',
+                                  pageBuilder: (_, __, ___) =>
+                                      const LoginDialog(),
+                                );
+                                return;
+                              }
+                              if (isInCart) {
+                                ref
+                                    .read(cartProvider.notifier)
+                                    .removeItem(widget.item.id);
+                              } else {
+                                ref
+                                    .read(cartProvider.notifier)
+                                    .addItem(widget.item);
+                              }
                             },
                           ),
                         ),

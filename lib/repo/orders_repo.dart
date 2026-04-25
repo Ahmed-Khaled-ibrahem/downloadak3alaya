@@ -72,4 +72,29 @@ class OrdersRepository {
         })
         .eq('id', orderId);
   }
+
+  static Future<OrderModel> createOrder(OrderModel order) async {
+    final cartData = {
+      'itemsIds': order.itemsIds,
+      'selectedDisk': order.selectedDisk?.toJson(),
+    };
+
+    final response = await Supabase.instance.client
+        .from('orders')
+        .insert({
+          'clientId': order.clientId,
+          'cart': cartData,
+          'diskOrdered': order.diskOrdered,
+          'deliveryOrdered': order.deliveryOrdered,
+          'paymentMethod': order.paymentMethod,
+          'status': order.status.name,
+          'total': order.total,
+          'discount': order.discount,
+          'createdAt': order.createdAt.toIso8601String(),
+        })
+        .select()
+        .single();
+
+    return OrderModel.fromJson(response as Map<String, dynamic>);
+  }
 }

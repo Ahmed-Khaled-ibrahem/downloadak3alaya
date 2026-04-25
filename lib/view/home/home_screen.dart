@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/items/stream_items_provider.dart';
 import '../admin/admin_bar.dart';
+import '../cart/floating_cart_button.dart';
 import '../footer/footer.dart';
 import '../nav_bar/nav_bar.dart';
 
@@ -15,53 +16,59 @@ class HomeScreen extends ConsumerWidget {
     final mostOrderedItems = ref.watch(mostOrderedStreamProvider);
 
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const AdminBar(),
-            // 1. Navigation Bar (Logo, Cart, Profile)
-            const NavBar(
-              onlyLogo: false,
-            ),
-            // 2. Hero Section
-            recentItems.when(
-              data: (items) => HeroSection(
-                featuredItem: items.isNotEmpty ? items.first : null,
-              ),
-              loading: () => const HeroSection(),
-              error: (e, s) => const HeroSection(),
-            ),
-            const SizedBox(height: 48),
-            // 3. Category Cards
-            const CategorySection(),
-            const SizedBox(height: 32),
-            // Sub Category Cards
-            const SubCategorySection(),
-            const SizedBox(height: 64),
-            // 4. Recent Added Section (Horizontal List)
-            recentItems.when(
-              data: (items) =>
-                  MovieHorizontalList(title: "Recently Added", movies: items),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, s) => Center(child: Text("Error loading items: $e")),
-            ),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                const AdminBar(),
+                // 1. Navigation Bar (Logo, Cart, Profile)
+                const NavBar(
+                  onlyLogo: false,
+                ),
+                // 2. Hero Section
+                recentItems.when(
+                  data: (items) => HeroSection(
+                    featuredItem: items.isNotEmpty ? items.first : null,
+                  ),
+                  loading: () => const HeroSection(),
+                  error: (e, s) => const HeroSection(),
+                ),
+                const SizedBox(height: 48),
+                // 3. Category Cards
+                const CategorySection(),
+                const SizedBox(height: 32),
+                // Sub Category Cards
+                const SubCategorySection(),
+                const SizedBox(height: 64),
+                // 4. Recent Added Section (Horizontal List)
+                recentItems.when(
+                  data: (items) =>
+                      MovieHorizontalList(title: "Recently Added", movies: items),
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (e, s) => Center(child: Text("Error loading items: $e")),
+                ),
 
-            const SizedBox(height: 64),
+                const SizedBox(height: 64),
 
-            // 5. Most Ordered Section (Horizontal List)
-            mostOrderedItems.when(
-              data: (items) =>
-                  MovieHorizontalList(title: "Most Ordered", movies: items),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, s) => Center(child: Text("Error loading items: $e")),
+                // 5. Most Ordered Section (Horizontal List)
+                mostOrderedItems.when(
+                  data: (items) =>
+                      MovieHorizontalList(title: "Most Ordered", movies: items),
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (e, s) => Center(child: Text("Error loading items: $e")),
+                ),
+
+                const SizedBox(height: 80),
+
+                // 6. Website Footer
+                const WebsiteFooter(),
+              ],
             ),
-
-            const SizedBox(height: 80),
-
-            // 6. Website Footer
-            const WebsiteFooter(),
-          ],
-        ),
+          ),
+          // Floating Cart Button
+          const FloatingCartButton(),
+        ],
       ),
     );
   }

@@ -1,14 +1,20 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../model/item_model.dart';
+import '../../../providers/cart/cart_provider.dart';
+import '../../login/login_dialog.dart';
 
-class ItemDetailsDialog extends StatelessWidget {
+class ItemDetailsDialog extends ConsumerWidget {
   final ItemModel item;
 
   const ItemDetailsDialog({super.key, required this.item});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cart = ref.watch(cartProvider);
+    final isInCart = cart.items.any((i) => i.id == item.id);
     final size = MediaQuery.of(context).size;
     final isMobile = size.width < 700;
 
@@ -170,11 +176,27 @@ class ItemDetailsDialog extends StatelessWidget {
                           children: [
                             Expanded(
                               child: ElevatedButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.play_arrow),
-                                label: const Text("Watch Now"),
+                                onPressed: () {
+                                  final user = Supabase.instance.client.auth.currentUser;
+                                  if (user == null) {
+                                    showGeneralDialog(
+                                      context: context,
+                                      barrierDismissible: true,
+                                      barrierLabel: '',
+                                      pageBuilder: (_, __, ___) => const LoginDialog(),
+                                    );
+                                    return;
+                                  }
+                                  if (isInCart) {
+                                    ref.read(cartProvider.notifier).removeItem(item.id);
+                                  } else {
+                                    ref.read(cartProvider.notifier).addItem(item);
+                                  }
+                                },
+                                icon: Icon(isInCart ? Icons.remove_shopping_cart : Icons.add_shopping_cart),
+                                label: Text(isInCart ? "Remove from Cart" : "Add to Cart"),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red,
+                                  backgroundColor: isInCart ? Colors.orange : Colors.red,
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(vertical: 20),
                                   shape: RoundedRectangleBorder(
@@ -186,9 +208,9 @@ class ItemDetailsDialog extends StatelessWidget {
                             const SizedBox(width: 16),
                             Expanded(
                               child: OutlinedButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.download),
-                                label: const Text("Download"),
+                                onPressed: () => Navigator.pop(context),
+                                icon: const Icon(Icons.close),
+                                label: const Text("Close"),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
                                   side: const BorderSide(color: Colors.white24),

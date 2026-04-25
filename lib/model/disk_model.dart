@@ -39,6 +39,7 @@ class DiskModel {
   }
 
   Map<String, dynamic> toJson() => {
+        'id': id,
         'arabicName': arabicName,
         'englishName': englishName,
         'maximumSize': maximumSize,
@@ -74,5 +75,9 @@ class DiskModel {
       status: status ?? this.status,
       condition: condition ?? this.condition,
     );
+  }
+
+  bool isSuitableForCart(double totalSize) {
+    return realSize <= totalSize;
   }
 }

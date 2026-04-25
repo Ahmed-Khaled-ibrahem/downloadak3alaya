@@ -6,6 +6,7 @@ import '../../const/items_subcategories.dart';
 import '../../model/item_model.dart';
 import '../../providers/items/filter_provider.dart';
 import '../../providers/items/filtered_items_provider.dart';
+import '../cart/floating_cart_button.dart';
 import '../footer/footer.dart';
 import '../nav_bar/nav_bar.dart';
 import '../home/widgets/movie_card.dart';
@@ -21,52 +22,58 @@ class FindScreen extends ConsumerWidget {
     final isMobile = MediaQuery.of(context).size.width < 700;
 
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const NavBar(
-              onlyLogo: true,
-            ),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? 16 : 64,
-                vertical: 24,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Find Your Favorite Content",
-                    style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                          fontSize: isMobile ? 28 : 40,
-                          fontWeight: FontWeight.bold,
-                        ),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                const NavBar(
+                  onlyLogo: true,
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 16 : 64,
+                    vertical: 24,
                   ),
-                  const SizedBox(height: 32),
-                  _buildFilters(context, ref, filter, isMobile),
-                  const SizedBox(height: 48),
-                  itemsAsync.when(
-                    data: (items) => _buildResultsGrid(context, items, isMobile),
-                    loading: () => const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(64.0),
-                        child: CircularProgressIndicator(color: Colors.red),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Find Your Favorite Content",
+                        style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                              fontSize: isMobile ? 28 : 40,
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
-                    ),
-                    error: (e, s) => Center(child: Text("Error: $e")),
+                      const SizedBox(height: 32),
+                      _buildFilters(context, ref, filter, isMobile),
+                      const SizedBox(height: 48),
+                      itemsAsync.when(
+                        data: (items) => _buildResultsGrid(context, items, isMobile),
+                        loading: () => const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(64.0),
+                            child: CircularProgressIndicator(color: Colors.red),
+                          ),
+                        ),
+                        error: (e, s) => Center(child: Text("Error: $e")),
+                      ),
+                      const SizedBox(height: 48),
+                      countAsync.when(
+                        data: (count) => _buildPagination(context, ref, filter, count),
+                        loading: () => const SizedBox(),
+                        error: (e, s) => const SizedBox(),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 48),
-                  countAsync.when(
-                    data: (count) => _buildPagination(context, ref, filter, count),
-                    loading: () => const SizedBox(),
-                    error: (e, s) => const SizedBox(),
-                  ),
-                ],
-              ),
+                ),
+                const WebsiteFooter(),
+              ],
             ),
-            const WebsiteFooter(),
-          ],
-        ),
+          ),
+          // Floating Cart Button
+          const FloatingCartButton(),
+        ],
       ),
     );
   }

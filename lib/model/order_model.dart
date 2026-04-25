@@ -1,4 +1,3 @@
-import 'package:downloadak3alaya/model/cart_model.dart';
 import 'disk_model.dart';
 
 enum OrderStatus { pending, completed, cancelled }
@@ -8,7 +7,8 @@ enum PaymentMethod { cash, wallet, instaPay }
 class OrderModel {
   final int id;
   final String clientId;
-  final CartModel cart;
+  final List<String> itemsIds;
+  final DiskModel? selectedDisk;
   final DateTime createdAt;
   final DateTime? updatedAt;
   final bool diskOrdered;
@@ -21,7 +21,8 @@ class OrderModel {
   OrderModel({
     required this.id,
     required this.clientId,
-    required this.cart,
+    required this.itemsIds,
+    required this.selectedDisk,
     required this.createdAt,
     this.updatedAt,
     required this.diskOrdered,
@@ -38,12 +39,10 @@ class OrderModel {
     return OrderModel(
       id: json['id'] as int,
       clientId: json['clientId'] as String,
-      cart: CartModel(
-        itemsIds: (cartData['itemsIds'] as List<dynamic>?)?.cast<String>() ?? [],
-        selectedDisk: cartData['selectedDisk'] != null
-            ? DiskModel.fromJson(cartData['selectedDisk'] as Map<String, dynamic>)
-            : null,
-      ),
+      itemsIds: (cartData['itemsIds'] as List<dynamic>?)?.cast<String>() ?? [],
+      selectedDisk: cartData['selectedDisk'] != null
+          ? DiskModel.fromJson(cartData['selectedDisk'] as Map<String, dynamic>)
+          : null,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: json['updatedAt'] != null
           ? DateTime.parse(json['updatedAt'] as String)

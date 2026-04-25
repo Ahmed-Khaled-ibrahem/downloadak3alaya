@@ -35,6 +35,10 @@ flutter:
     - assets/images/
 
   fonts:
+    - family: NotoArabic
+      fonts:
+      - asset: assets/fonts/NotoSansArabic-Regular.ttf
+
     - family: Bebas Neue
       fonts:
         - asset: assets/fonts/BebasNeue-Regular.ttf

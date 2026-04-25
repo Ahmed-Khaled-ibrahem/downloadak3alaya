@@ -45,6 +45,20 @@ class ItemModel {
     year: j['year'] as String? ?? '',
   );
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'images': images,
+    'category': category,
+    'sub_category': subCategory,
+    'size': size,
+    'quality': quality,
+    'rate': rate,
+    'added_at': addedAt.toIso8601String(),
+    'year': year,
+  };
+
   Map<String, dynamic> toInsert() => {
     'title': title,
     'description': description,

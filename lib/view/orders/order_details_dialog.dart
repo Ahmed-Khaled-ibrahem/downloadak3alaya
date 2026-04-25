@@ -147,7 +147,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                       data: (allItems) {
                         final orderItems = allItems
                             .where((item) =>
-                                widget.order.cart.itemsIds.contains(item.id))
+                                widget.order.itemsIds.contains(item.id))
                             .toList();
                         if (orderItems.isEmpty) {
                           return const Text('Items no longer available');
@@ -447,8 +447,8 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         _buildSummaryRow(
             'Payment Method', widget.order.paymentMethodLabel),
         if (widget.order.diskOrdered &&
-            widget.order.cart.selectedDisk != null)
-          _buildSummaryRow('Disk', widget.order.cart.selectedDisk!.englishName),
+            widget.order.selectedDisk != null)
+          _buildSummaryRow('Disk', widget.order.selectedDisk!.englishName),
         const Divider(height: 16),
         _buildSummaryRow(
           'Subtotal',
