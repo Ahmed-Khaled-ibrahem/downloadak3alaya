@@ -20,21 +20,22 @@ class DisksTab extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AdminColors.primary,
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text('ADD DISK',
-            style: TextStyle(
-                color: Colors.white,
-                fontFamily: 'Bebas Neue',
-                letterSpacing: 1.2)),
+        label: const Text(
+          'ADD DISK',
+          style: TextStyle(
+            color: Colors.white,
+            fontFamily: 'Bebas Neue',
+            letterSpacing: 1.2,
+          ),
+        ),
         onPressed: () => _showDiskForm(context, ref, null),
       ),
       body: disksAsync.when(
         data: (disks) => disks.isEmpty
             ? _buildEmpty()
             : GridView.builder(
-                padding:
-                    const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                gridDelegate:
-                    const SliverGridDelegateWithMaxCrossAxisExtent(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 280,
                   childAspectRatio: 0.72,
                   crossAxisSpacing: 12,
@@ -48,10 +49,13 @@ class DisksTab extends ConsumerWidget {
                 ),
               ),
         loading: () => const Center(
-            child: CircularProgressIndicator(color: AdminColors.primary)),
+          child: CircularProgressIndicator(color: AdminColors.primary),
+        ),
         error: (e, _) => Center(
-          child: Text('Error: $e',
-              style: const TextStyle(color: AdminColors.error)),
+          child: Text(
+            'Error: $e',
+            style: const TextStyle(color: AdminColors.error),
+          ),
         ),
       ),
     );
@@ -62,23 +66,27 @@ class DisksTab extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.disc_full_rounded,
-              size: 72, color: AdminColors.textDisabled.withOpacity(0.4)),
+          Icon(
+            Icons.disc_full_rounded,
+            size: 72,
+            color: AdminColors.textDisabled.withOpacity(0.4),
+          ),
           const SizedBox(height: 16),
-          const Text('No disks yet',
-              style:
-                  TextStyle(color: AdminColors.textSecondary, fontSize: 16)),
+          const Text(
+            'No disks yet',
+            style: TextStyle(color: AdminColors.textSecondary, fontSize: 16),
+          ),
           const SizedBox(height: 8),
-          const Text('Tap + to add a disk',
-              style:
-                  TextStyle(color: AdminColors.textDisabled, fontSize: 13)),
+          const Text(
+            'Tap + to add a disk',
+            style: TextStyle(color: AdminColors.textDisabled, fontSize: 13),
+          ),
         ],
       ),
     );
   }
 
-  void _showDiskForm(
-      BuildContext context, WidgetRef ref, DiskModel? existing) {
+  void _showDiskForm(BuildContext context, WidgetRef ref, DiskModel? existing) {
     showDialog(
       context: context,
       builder: (_) => DiskFormDialog(
@@ -100,30 +108,38 @@ class DisksTab extends ConsumerWidget {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: AdminColors.surfaceRaised,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Disk',
-            style: TextStyle(
-                color: AdminColors.textPrimary,
-                fontFamily: 'DM Sans',
-                fontWeight: FontWeight.w700)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Delete Disk',
+          style: TextStyle(
+            color: AdminColors.textPrimary,
+            fontFamily: 'DM Sans',
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         content: Text(
           'Remove "${disk.englishName}"?\nThis cannot be undone.',
           style: const TextStyle(
-              color: AdminColors.textSecondary, fontFamily: 'DM Sans'),
+            color: AdminColors.textSecondary,
+            fontFamily: 'DM Sans',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('CANCEL',
-                style: TextStyle(color: AdminColors.textSecondary)),
+            child: const Text(
+              'CANCEL',
+              style: TextStyle(color: AdminColors.textSecondary),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: AdminColors.error,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8))),
+              backgroundColor: AdminColors.error,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
             onPressed: () async {
               await DisksRepository.delete(disk.id);
               ref.invalidate(disksAdminProvider);
@@ -145,8 +161,11 @@ class _DiskCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  const _DiskCard(
-      {required this.disk, required this.onEdit, required this.onDelete});
+  const _DiskCard({
+    required this.disk,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -162,13 +181,16 @@ class _DiskCard extends StatelessWidget {
           // Image
           Expanded(
             child: ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
               child: disk.image.isNotEmpty
-                  ? Image.network(disk.image,
+                  ? Image.network(
+                      disk.image,
                       width: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _placeholder())
+                      errorBuilder: (_, __, ___) => _placeholder(),
+                    )
                   : _placeholder(),
             ),
           ),
@@ -184,10 +206,11 @@ class _DiskCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      color: AdminColors.textPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      fontFamily: 'DM Sans'),
+                    color: AdminColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    fontFamily: 'DM Sans',
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -195,9 +218,10 @@ class _DiskCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      color: AdminColors.textSecondary,
-                      fontSize: 12,
-                      fontFamily: 'DM Sans'),
+                    color: AdminColors.textSecondary,
+                    fontSize: 12,
+                    fontFamily: 'DM Sans',
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Row(
@@ -214,15 +238,18 @@ class _DiskCard extends StatelessWidget {
                     Text(
                       '${disk.realSize}/${disk.maximumSize} GB',
                       style: const TextStyle(
-                          color: AdminColors.textDisabled, fontSize: 11),
+                        color: AdminColors.textDisabled,
+                        fontSize: 11,
+                      ),
                     ),
                     Text(
                       '${disk.price.toStringAsFixed(0)} EGP',
                       style: const TextStyle(
-                          color: AdminColors.accent,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          fontFamily: 'Bebas Neue'),
+                        color: AdminColors.accent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        fontFamily: 'Bebas Neue',
+                      ),
                     ),
                   ],
                 ),
@@ -239,11 +266,11 @@ class _DiskCard extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: onEdit,
                     icon: const Icon(Icons.edit_rounded, size: 14),
-                    label: const Text('Edit',
-                        style: TextStyle(fontSize: 12)),
+                    label: const Text('Edit', style: TextStyle(fontSize: 12)),
                     style: TextButton.styleFrom(
-                        foregroundColor: AdminColors.info,
-                        padding: const EdgeInsets.symmetric(vertical: 6)),
+                      foregroundColor: AdminColors.info,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -251,11 +278,11 @@ class _DiskCard extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: onDelete,
                     icon: const Icon(Icons.delete_outline_rounded, size: 14),
-                    label: const Text('Delete',
-                        style: TextStyle(fontSize: 12)),
+                    label: const Text('Delete', style: TextStyle(fontSize: 12)),
                     style: TextButton.styleFrom(
-                        foregroundColor: AdminColors.error,
-                        padding: const EdgeInsets.symmetric(vertical: 6)),
+                      foregroundColor: AdminColors.error,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                    ),
                   ),
                 ),
               ],
@@ -270,8 +297,11 @@ class _DiskCard extends StatelessWidget {
     return Container(
       color: AdminColors.surfaceRaised,
       child: const Center(
-        child:
-            Icon(Icons.disc_full_rounded, size: 48, color: AdminColors.border),
+        child: Icon(
+          Icons.disc_full_rounded,
+          size: 48,
+          color: AdminColors.border,
+        ),
       ),
     );
   }
@@ -286,7 +316,11 @@ class _DiskCard extends StatelessWidget {
       ),
       child: Text(
         label.toUpperCase(),
-        style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.bold),
+        style: TextStyle(
+          color: color,
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -352,13 +386,10 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
     final d = widget.existing;
     _arabicName = TextEditingController(text: d?.arabicName ?? '');
     _englishName = TextEditingController(text: d?.englishName ?? '');
-    _maxSize =
-        TextEditingController(text: d != null ? '${d.maximumSize}' : '');
-    _realSize =
-        TextEditingController(text: d != null ? '${d.realSize}' : '');
+    _maxSize = TextEditingController(text: d != null ? '${d.maximumSize}' : '');
+    _realSize = TextEditingController(text: d != null ? '${d.realSize}' : '');
     _image = TextEditingController(text: d?.image ?? '');
-    _price =
-        TextEditingController(text: d != null ? '${d.price}' : '');
+    _price = TextEditingController(text: d != null ? '${d.price}' : '');
     _description = TextEditingController(text: d?.description ?? '');
     _status = d?.status ?? 'new';
     _condition = d?.condition ?? 'good';
@@ -398,8 +429,9 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Error: $e'),
-              backgroundColor: AdminColors.error),
+            content: Text('Error: $e'),
+            backgroundColor: AdminColors.error,
+          ),
         );
       }
     } finally {
@@ -422,8 +454,7 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
               padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
               decoration: const BoxDecoration(
                 color: AdminColors.surface,
-                borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(16)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
               ),
               child: Row(
                 children: [
@@ -433,23 +464,29 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                       color: AdminColors.primary.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.disc_full_rounded,
-                        color: AdminColors.primary, size: 18),
+                    child: const Icon(
+                      Icons.disc_full_rounded,
+                      color: AdminColors.primary,
+                      size: 18,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Text(
                     isEdit ? 'EDIT DISK' : 'ADD NEW DISK',
                     style: const TextStyle(
-                        color: AdminColors.textPrimary,
-                        fontFamily: 'Bebas Neue',
-                        fontSize: 20,
-                        letterSpacing: 1.5),
+                      color: AdminColors.textPrimary,
+                      fontFamily: 'Bebas Neue',
+                      fontSize: 20,
+                      letterSpacing: 1.5,
+                    ),
                   ),
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close,
-                        color: AdminColors.textSecondary),
+                    icon: const Icon(
+                      Icons.close,
+                      color: AdminColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -469,21 +506,41 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                       ]),
                       const SizedBox(height: 14),
                       _row([
-                        _field(_maxSize, 'Max Size (GB)',
-                            numeric: true, required: true),
-                        _field(_realSize, 'Real Size (GB)',
-                            numeric: true, required: true),
+                        _field(
+                          _maxSize,
+                          'Max Size (GB)',
+                          numeric: true,
+                          required: true,
+                        ),
+                        _field(
+                          _realSize,
+                          'Real Size (GB)',
+                          numeric: true,
+                          required: true,
+                        ),
                       ]),
                       const SizedBox(height: 14),
                       _row([
-                        _field(_price, 'Price (EGP)',
-                            numeric: true, required: true),
-                        _dropdownField('Status', _status, _statuses,
-                            (v) => setState(() => _status = v!)),
+                        _field(
+                          _price,
+                          'Price (EGP)',
+                          numeric: true,
+                          required: true,
+                        ),
+                        _dropdownField(
+                          'Status',
+                          _status,
+                          _statuses,
+                          (v) => setState(() => _status = v!),
+                        ),
                       ]),
                       const SizedBox(height: 14),
-                      _dropdownField('Condition', _condition, _conditions,
-                          (v) => setState(() => _condition = v!)),
+                      _dropdownField(
+                        'Condition',
+                        _condition,
+                        _conditions,
+                        (v) => setState(() => _condition = v!),
+                      ),
                       const SizedBox(height: 14),
                       _field(_image, 'Image URL'),
                       if (_image.text.isNotEmpty) ...[
@@ -499,8 +556,10 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                               height: 80,
                               color: AdminColors.surface,
                               child: const Center(
-                                child: Icon(Icons.broken_image,
-                                    color: AdminColors.textDisabled),
+                                child: Icon(
+                                  Icons.broken_image,
+                                  color: AdminColors.textDisabled,
+                                ),
                               ),
                             ),
                           ),
@@ -519,8 +578,9 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               decoration: const BoxDecoration(
                 color: AdminColors.surface,
-                borderRadius:
-                    BorderRadius.vertical(bottom: Radius.circular(16)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(16),
+                ),
               ),
               child: SizedBox(
                 width: double.infinity,
@@ -531,7 +591,8 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     elevation: 0,
                   ),
                   child: _saving
@@ -539,13 +600,17 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : Text(
                           isEdit ? 'SAVE CHANGES' : 'ADD DISK',
                           style: const TextStyle(
-                              fontFamily: 'Bebas Neue',
-                              fontSize: 16,
-                              letterSpacing: 1.5),
+                            fontFamily: 'Bebas Neue',
+                            fontSize: 16,
+                            letterSpacing: 1.5,
+                          ),
                         ),
                 ),
               ),
@@ -559,11 +624,14 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
   Widget _row(List<Widget> children) {
     return Row(
       children: children
-          .map((w) => Expanded(
+          .map(
+            (w) => Expanded(
               child: Padding(
-                  padding: EdgeInsets.only(
-                      left: children.indexOf(w) > 0 ? 8 : 0),
-                  child: w)))
+                padding: EdgeInsets.only(left: children.indexOf(w) > 0 ? 8 : 0),
+                child: w,
+              ),
+            ),
+          )
           .toList(),
     );
   }
@@ -584,7 +652,9 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(
-            color: AdminColors.textSecondary, fontSize: 12),
+          color: AdminColors.textSecondary,
+          fontSize: 12,
+        ),
         filled: true,
         fillColor: AdminColors.surface,
         border: OutlineInputBorder(
@@ -597,11 +667,12 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide:
-              const BorderSide(color: AdminColors.primary, width: 2),
+          borderSide: const BorderSide(color: AdminColors.primary, width: 2),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
       ),
       validator: required
           ? (v) => (v == null || v.trim().isEmpty) ? 'Required' : null
@@ -609,17 +680,23 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
     );
   }
 
-  Widget _dropdownField(String label, String value, List<String> options,
-      ValueChanged<String?> onChanged) {
+  Widget _dropdownField(
+    String label,
+    String value,
+    List<String> options,
+    ValueChanged<String?> onChanged,
+  ) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       onChanged: onChanged,
       dropdownColor: AdminColors.surfaceRaised,
       style: const TextStyle(color: AdminColors.textPrimary, fontSize: 13),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(
-            color: AdminColors.textSecondary, fontSize: 12),
+          color: AdminColors.textSecondary,
+          fontSize: 12,
+        ),
         filled: true,
         fillColor: AdminColors.surface,
         border: OutlineInputBorder(
@@ -632,17 +709,23 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide:
-              const BorderSide(color: AdminColors.primary, width: 2),
+          borderSide: const BorderSide(color: AdminColors.primary, width: 2),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
       ),
       items: options
-          .map((o) => DropdownMenuItem(
+          .map(
+            (o) => DropdownMenuItem(
               value: o,
-              child: Text(o,
-                  style: const TextStyle(color: AdminColors.textPrimary))))
+              child: Text(
+                o,
+                style: const TextStyle(color: AdminColors.textPrimary),
+              ),
+            ),
+          )
           .toList(),
     );
   }

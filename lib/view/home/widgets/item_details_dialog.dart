@@ -109,16 +109,25 @@ class ItemDetailsDialog extends ConsumerWidget {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.amber.withOpacity(0.2),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.amber.withOpacity(0.5)),
+                                border: Border.all(
+                                  color: Colors.amber.withOpacity(0.5),
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.star, color: Colors.amber, size: 20),
+                                  const Icon(
+                                    Icons.star,
+                                    color: Colors.amber,
+                                    size: 20,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     item.rate.toString(),
@@ -143,7 +152,7 @@ class ItemDetailsDialog extends ConsumerWidget {
                             _buildMetaTag(item.category, Colors.red),
                             _buildMetaTag(item.subCategory, Colors.blue),
                             _buildMetaTag(item.quality, Colors.green),
-                            _buildMetaTag("${item.year}", Colors.orange),
+                            _buildMetaTag(item.year, Colors.orange),
                             _buildMetaTag("${item.size} MB", Colors.purple),
                           ],
                         ),
@@ -160,9 +169,9 @@ class ItemDetailsDialog extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          item.description.isNotEmpty 
-                            ? item.description 
-                            : "No description available for this content.",
+                          item.description.isNotEmpty
+                              ? item.description
+                              : "No description available for this content.",
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.white.withOpacity(0.8),
@@ -177,28 +186,44 @@ class ItemDetailsDialog extends ConsumerWidget {
                             Expanded(
                               child: ElevatedButton.icon(
                                 onPressed: () {
-                                  final user = Supabase.instance.client.auth.currentUser;
+                                  final user =
+                                      Supabase.instance.client.auth.currentUser;
                                   if (user == null) {
                                     showGeneralDialog(
                                       context: context,
                                       barrierDismissible: true,
                                       barrierLabel: '',
-                                      pageBuilder: (_, __, ___) => const LoginDialog(),
+                                      pageBuilder: (_, __, ___) =>
+                                          const LoginDialog(),
                                     );
                                     return;
                                   }
                                   if (isInCart) {
-                                    ref.read(cartProvider.notifier).removeItem(item.id);
+                                    ref
+                                        .read(cartProvider.notifier)
+                                        .removeItem(item.id);
                                   } else {
-                                    ref.read(cartProvider.notifier).addItem(item);
+                                    ref
+                                        .read(cartProvider.notifier)
+                                        .addItem(item);
                                   }
                                 },
-                                icon: Icon(isInCart ? Icons.remove_shopping_cart : Icons.add_shopping_cart),
-                                label: Text(isInCart ? "Remove from Cart" : "Add to Cart"),
+                                icon: Icon(
+                                  isInCart
+                                      ? Icons.remove_shopping_cart
+                                      : Icons.add_shopping_cart,
+                                ),
+                                label: Text(
+                                  isInCart ? "Remove from Cart" : "Add to Cart",
+                                ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: isInCart ? Colors.orange : Colors.red,
+                                  backgroundColor: isInCart
+                                      ? Colors.orange
+                                      : Colors.red,
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 20),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 20,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -214,7 +239,9 @@ class ItemDetailsDialog extends ConsumerWidget {
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
                                   side: const BorderSide(color: Colors.white24),
-                                  padding: const EdgeInsets.symmetric(vertical: 20),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 20,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -246,7 +273,11 @@ class ItemDetailsDialog extends ConsumerWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

@@ -3,23 +3,55 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:video_player/video_player.dart';
 import '../../../const/items_categories.dart';
 import '../../../const/items_subcategories.dart';
 import '../../../model/item_model.dart';
 import 'movie_card.dart';
 
-class HeroSection extends ConsumerWidget {
-  final ItemModel? featuredItem;
-
+class HeroSection extends ConsumerStatefulWidget {
   const HeroSection({super.key, this.featuredItem});
 
+  final ItemModel? featuredItem;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  HeroSectionState createState() => HeroSectionState();
+}
+
+class HeroSectionState extends ConsumerState<HeroSection> {
+  late VideoPlayerController _controller;
+
+  String _getVideoPath() {
+    final hour = DateTime.now().hour;
+    if (hour >= 6 && hour < 12) return 'assets/video/1.mp4';
+    if (hour >= 12 && hour < 15) return 'assets/video/2.mp4';
+    if (hour >= 15 && hour < 18) return 'assets/video/3.mp4';
+    if (hour >= 18 && hour < 21) return 'assets/video/4.mp4';
+    return 'assets/video/5.mp4';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.asset(_getVideoPath())
+      ..initialize().then((_) {
+        setState(() {});
+      });
+    _controller.setVolume(0.0);
+    _controller.setLooping(true);
+    _controller.play();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isMobile = size.width < 700;
-
-    final imageUrl =
-        "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=2050&auto=format&fit=crop";
 
     final title = "Unlimited Movies,\nTV Shows & More";
 
@@ -32,70 +64,99 @@ class HeroSection extends ConsumerWidget {
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            image: DecorationImage(
-              image: NetworkImage(imageUrl),
-              fit: BoxFit.cover,
-            ),
+            color: Colors.black,
           ),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              gradient: LinearGradient(
-                begin: Alignment.bottomRight,
-                colors: [
-                  Colors.black.withOpacity(0.9),
-                  Colors.black.withOpacity(0.3),
-                ],
-              ),
-            ),
-            padding: EdgeInsets.all(isMobile ? 24 : 64),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.start,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Stack(
               children: [
-                Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: isMobile ? 32 : 56,
-                        fontWeight: FontWeight.bold,
-                        height: 1.1,
-                      ),
-                    )
-                    .animate()
-                    .moveY(begin: 30, end: 0, duration: Duration(seconds: 1))
-                    .fadeIn(),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    ElevatedButton(
-                      onPressed: () {
-                        ref.read(itemFilterProvider.notifier).reset();
-                        context.goNamed('find');
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 32,
-                          vertical: 20,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        "Search",
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                // 1. Video Background
+                if (_controller.value.isInitialized)
+                  Positioned.fill(
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      clipBehavior: Clip.hardEdge,
+                      child: SizedBox(
+                        width: _controller.value.size.width,
+                        height: _controller.value.size.height,
+                        child: VideoPlayer(_controller),
                       ),
                     ),
-                  ],
+                  ),
+
+                // 2. Gradient Overlay
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomRight,
+                      end: Alignment.topLeft,
+                      colors: [
+                        Colors.black.withOpacity(0.9),
+                        Colors.black.withOpacity(0.4),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+
+                // 3. Content
+                Padding(
+                  padding: EdgeInsets.all(isMobile ? 24 : 64),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: isMobile ? 32 : 56,
+                              fontWeight: FontWeight.bold,
+                              height: 1.1,
+                              color: Colors.white,
+                            ),
+                          )
+                          .animate()
+                          .moveY(
+                            begin: 30,
+                            end: 0,
+                            duration: const Duration(seconds: 1),
+                          )
+                          .fadeIn(),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          ElevatedButton(
+                            onPressed: () {
+                              ref.read(itemFilterProvider.notifier).reset();
+                              context.goNamed('find');
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 32,
+                                vertical: 20,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Text(
+                              "Search",
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
         )
         .animate()
-        .moveY(begin: 30, end: 0, duration: Duration(seconds: 1))
+        .moveY(begin: 30, end: 0, duration: const Duration(seconds: 1))
         .fadeIn();
   }
 }

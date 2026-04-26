@@ -922,12 +922,14 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                             label: 'Year',
                             keyboardType: TextInputType.number,
                             validator: (v) {
-                              if (v == null || v.trim().isEmpty)
+                              if (v == null || v.trim().isEmpty) {
                                 return 'Year is required';
+                              }
                               final year = int.tryParse(v);
                               if (year == null) return 'Invalid year';
-                              if (year < 1900 || year > 2100)
+                              if (year < 1900 || year > 2100) {
                                 return '1900-2100';
+                              }
                               return null;
                             },
                           ),
@@ -1074,7 +1076,7 @@ class _DDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       onChanged: onChanged,
       dropdownColor: AdminColors.surfaceRaised,
       style: const TextStyle(
@@ -1197,6 +1199,7 @@ class _ImageLinkPreview extends StatelessWidget {
     );
   }
 }
+
 class _CollectionImageManager extends StatelessWidget {
   final TextEditingController imagesCtrl;
   final VoidCallback onChanged;
@@ -1270,15 +1273,19 @@ class _CollectionImageManager extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.add_photo_alternate_outlined,
-                color: AdminColors.textDisabled, size: 32),
+            Icon(
+              Icons.add_photo_alternate_outlined,
+              color: AdminColors.textDisabled,
+              size: 32,
+            ),
             SizedBox(height: 8),
             Text(
               'Add first image',
               style: TextStyle(
-                  color: AdminColors.textDisabled,
-                  fontSize: 12,
-                  fontFamily: 'DM Sans'),
+                color: AdminColors.textDisabled,
+                fontSize: 12,
+                fontFamily: 'DM Sans',
+              ),
             ),
           ],
         ),
@@ -1292,8 +1299,10 @@ class _CollectionImageManager extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AdminColors.surfaceRaised,
-        title: const Text('Add Image URL',
-            style: TextStyle(fontFamily: 'Bebas Neue', letterSpacing: 1)),
+        title: const Text(
+          'Add Image URL',
+          style: TextStyle(fontFamily: 'Bebas Neue', letterSpacing: 1),
+        ),
         content: TextField(
           controller: ctrl,
           autofocus: true,
@@ -1305,8 +1314,9 @@ class _CollectionImageManager extends StatelessWidget {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('CANCEL')),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('CANCEL'),
+          ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, ctrl.text.trim()),
             child: const Text('ADD'),
@@ -1397,7 +1407,10 @@ class _AddImageCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AdminColors.border, style: BorderStyle.none),
+          border: Border.all(
+            color: AdminColors.border,
+            style: BorderStyle.none,
+          ),
           color: AdminColors.surfaceRaised,
         ),
         child: const Center(

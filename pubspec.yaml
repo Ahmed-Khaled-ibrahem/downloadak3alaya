@@ -18,6 +18,7 @@ dependencies:
   flutter_animate: ^4.5.2
   intl: ^0.20.2
   url_launcher: ^6.3.1
+  video_player: ^2.11.1
 
 dev_dependencies:
   flutter_test:
@@ -33,6 +34,7 @@ flutter:
     - assets/translations/
     - assets/fonts/
     - assets/images/
+    - assets/video/
 
   fonts:
     - family: NotoArabic

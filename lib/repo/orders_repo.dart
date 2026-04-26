@@ -95,6 +95,6 @@ class OrdersRepository {
         .select()
         .single();
 
-    return OrderModel.fromJson(response as Map<String, dynamic>);
+    return OrderModel.fromJson(response);
   }
 }

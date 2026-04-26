@@ -113,7 +113,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                             context,
                             cart,
                             globals,
-                            profile!.phone!,
+                            profile.phone!,
                           );
                         },
                         loading: () => const Center(
@@ -288,8 +288,9 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     final double diskPrice = (cart.diskOrdered && cart.selectedDisk != null)
         ? cart.selectedDisk!.price
         : 0.0;
-    final double deliveryPrice =
-        cart.deliveryNeeded ? globals.priceForDelivery.toDouble() : 0.0;
+    final double deliveryPrice = cart.deliveryNeeded
+        ? globals.priceForDelivery.toDouble()
+        : 0.0;
 
     // Calculate items price
     final double totalSizeGB = cart.totalSize / 1024.0;
@@ -374,7 +375,10 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
               ],
               if (cart.selectedDisk != null && !cart.diskOrdered) ...[
                 const Divider(height: 16, color: Colors.white10),
-                _buildSummaryRow('Disk (Customer)', cart.selectedDisk!.englishName),
+                _buildSummaryRow(
+                  'Disk (Customer)',
+                  cart.selectedDisk!.englishName,
+                ),
                 _buildSummaryRow('Disk Price', '0 EGP'),
               ],
               if (cart.deliveryNeeded) ...[
@@ -502,7 +506,8 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
       final double diskPrice = (cart.diskOrdered && cart.selectedDisk != null)
           ? cart.selectedDisk!.price
           : 0.0;
-      final double totalPrice = itemsPriceAfterDiscount +
+      final double totalPrice =
+          itemsPriceAfterDiscount +
           diskPrice +
           (cart.deliveryNeeded ? globals.priceForDelivery.toDouble() : 0.0);
 

@@ -60,7 +60,7 @@ class FavouritesNotifier extends StateNotifier<AsyncValue<List<String>>> {
         'id': user?.id,
         'items': newList,
       });
-    } catch (e, st) {
+    } catch (e) {
       // Revert on failure
       state = AsyncValue.data(currentList);
       print("Error updating favourites: $e");

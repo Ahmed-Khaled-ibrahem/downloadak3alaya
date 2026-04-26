@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_subcategories.dart';
-import '../../model/item_model.dart';
 
 class WebsiteFooter extends StatelessWidget {
   const WebsiteFooter({super.key});
@@ -31,11 +30,18 @@ class WebsiteFooter extends StatelessWidget {
                   "Email",
                   "Address",
                 ]),
-                _buildFooterColumn("Information", ["FAQ", "Terms", "Privacy Policy"]),
+                _buildFooterColumn("Information", [
+                  "FAQ",
+                  "Terms",
+                  "Privacy Policy",
+                ]),
               ],
             )
           else
-            const Text("downlodak3alaya © 2024", style: TextStyle(color: Colors.grey)),
+            const Text(
+              "downlodak3alaya © 2024",
+              style: TextStyle(color: Colors.grey),
+            ),
           const SizedBox(height: 20),
 
           const Text(
@@ -51,12 +57,24 @@ class WebsiteFooter extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white)),
+        Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: Colors.white,
+          ),
+        ),
         const SizedBox(height: 16),
-        ...links.map((link) => Padding(
-          padding: const EdgeInsets.only(bottom: 8.0),
-          child: Text(link, style: const TextStyle(color: Colors.grey, fontSize: 14)),
-        )),
+        ...links.map(
+          (link) => Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Text(
+              link,
+              style: const TextStyle(color: Colors.grey, fontSize: 14),
+            ),
+          ),
+        ),
       ],
     );
   }
