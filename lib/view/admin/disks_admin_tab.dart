@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../model/disk_model.dart';
 import '../../providers/disks/disks_provider.dart';
 import '../../repo/disks_repo.dart';
@@ -126,7 +127,7 @@ class DisksTab extends ConsumerWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
             child: const Text(
               'CANCEL',
               style: TextStyle(color: AdminColors.textSecondary),
@@ -143,7 +144,7 @@ class DisksTab extends ConsumerWidget {
             onPressed: () async {
               await DisksRepository.delete(disk.id);
               ref.invalidate(disksAdminProvider);
-              if (context.mounted) Navigator.pop(context);
+              if (context.mounted) context.pop();
             },
             child: const Text('DELETE'),
           ),
@@ -415,8 +416,8 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
         id: widget.existing?.id ?? 0,
         arabicName: _arabicName.text.trim(),
         englishName: _englishName.text.trim(),
-        maximumSize: int.tryParse(_maxSize.text.trim()) ?? 0,
-        realSize: int.tryParse(_realSize.text.trim()) ?? 0,
+        maximumSize: double.tryParse(_maxSize.text.trim()) ?? 0,
+        realSize: double.tryParse(_realSize.text.trim()) ?? 0,
         image: _image.text.trim(),
         price: double.tryParse(_price.text.trim()) ?? 0.0,
         description: _description.text.trim(),
@@ -424,7 +425,7 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
         condition: _condition,
       );
       await widget.onSave(disk);
-      if (mounted) Navigator.pop(context);
+      if (mounted) context.pop();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -482,7 +483,7 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                   ),
                   const Spacer(),
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => context.pop(),
                     icon: const Icon(
                       Icons.close,
                       color: AdminColors.textSecondary,

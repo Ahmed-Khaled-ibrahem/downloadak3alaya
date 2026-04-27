@@ -20,6 +20,10 @@ final filteredItemsProvider = Provider<AsyncValue<List<ItemModel>>>((ref) {
       if (filter.category != null && item.category != filter.category) {
         return false;
       }
+      if (filter.subCategory != null &&
+          !item.subCategory.split(',').contains(filter.subCategory)) {
+        return false;
+      }
       if (filter.quality != null && item.quality != filter.quality) {
         return false;
       }
@@ -65,7 +69,7 @@ final paginatedFindProvider = FutureProvider<List<ItemModel>>((ref) async {
   }
 
   if (filter.subCategory != null) {
-    query = query.eq('sub_category', filter.subCategory!);
+    query = query.ilike('sub_category', '%${filter.subCategory!}%');
   }
 
   if (filter.quality != null) {
@@ -106,7 +110,7 @@ final totalItemsCountProvider = FutureProvider<int>((ref) async {
   }
 
   if (filter.subCategory != null) {
-    query = query.eq('sub_category', filter.subCategory!);
+    query = query.ilike('sub_category', '%${filter.subCategory!}%');
   }
 
   if (filter.quality != null) {

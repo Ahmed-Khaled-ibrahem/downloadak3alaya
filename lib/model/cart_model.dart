@@ -53,13 +53,13 @@ class CartModel {
         'paymentMethod': paymentMethod,
       };
 
-  int get totalSize => items.fold(0, (sum, item) => sum + item.size);
+  double get totalSize => items.fold(0.0, (sum, item) => sum + item.size);
   int get itemCount => items.length;
 
-  Map<String, int> get categorySizes {
-    final Map<String, int> sizes = {};
+  Map<String, double> get categorySizes {
+    final Map<String, double> sizes = {};
     for (final item in items) {
-      sizes[item.category] = (sizes[item.category] ?? 0) + item.size;
+      sizes[item.category] = (sizes[item.category] ?? 0.0) + item.size;
     }
     return sizes;
   }

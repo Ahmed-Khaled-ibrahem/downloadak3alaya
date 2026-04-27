@@ -217,9 +217,8 @@ class CartDetailsScreen extends ConsumerWidget {
     );
   }
 
-  String _formatSize(int sizeInMB) {
-    if (sizeInMB < 1024) return '${sizeInMB}MB';
-    return '${(sizeInMB / 1024).toStringAsFixed(1)}GB';
+  String _formatSize(double sizeInGB) {
+    return '${sizeInGB.toStringAsFixed(1)} GB';
   }
 
   void _showClearConfirmation(BuildContext context, WidgetRef ref) {

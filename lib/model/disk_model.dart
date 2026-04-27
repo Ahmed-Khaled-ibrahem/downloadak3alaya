@@ -2,8 +2,8 @@ class DiskModel {
   final int id;
   final String arabicName;
   final String englishName;
-  final int maximumSize; // in MB
-  final int realSize; // in MB
+  final double maximumSize; // in GB
+  final double realSize; // in GB
   final String image;
   final double price;
   final String description;
@@ -28,8 +28,8 @@ class DiskModel {
       id: (json['id'] as num).toInt(),
       arabicName: json['arabicName'] as String? ?? '',
       englishName: json['englishName'] as String? ?? '',
-      maximumSize: (json['maximumSize'] as num?)?.toInt() ?? 0,
-      realSize: (json['realSize'] as num?)?.toInt() ?? 0,
+      maximumSize: (json['maximumSize'] as num?)?.toDouble() ?? 0.0,
+      realSize: (json['realSize'] as num?)?.toDouble() ?? 0.0,
       image: json['image'] as String? ?? '',
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
       description: json['description'] as String? ?? '',
@@ -55,8 +55,8 @@ class DiskModel {
     int? id,
     String? arabicName,
     String? englishName,
-    int? maximumSize,
-    int? realSize,
+    double? maximumSize,
+    double? realSize,
     String? image,
     double? price,
     String? description,
@@ -77,7 +77,7 @@ class DiskModel {
     );
   }
 
-  bool isSuitableForCart(double totalSize) {
-    return realSize <= totalSize;
+  bool isSuitableForCart(double cartTotalSizeGB) {
+    return realSize >= cartTotalSizeGB;
   }
 }

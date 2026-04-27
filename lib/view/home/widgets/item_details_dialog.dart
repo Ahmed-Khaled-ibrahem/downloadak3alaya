@@ -153,7 +153,11 @@ class ItemDetailsDialog extends ConsumerWidget {
                             _buildMetaTag(item.subCategory, Colors.blue),
                             _buildMetaTag(item.quality, Colors.green),
                             _buildMetaTag(item.year, Colors.orange),
-                            _buildMetaTag("${item.size} MB", Colors.purple),
+                            _buildMetaTag("${item.size} GB", Colors.purple),
+                            if (item.numberOfSessions != null)
+                              _buildMetaTag("${item.numberOfSessions} Sessions", Colors.pink),
+                            if (item.numberOfEpisodes != null)
+                              _buildMetaTag("${item.numberOfEpisodes} Episodes", Colors.cyan),
                           ],
                         ),
                         const SizedBox(height: 24),

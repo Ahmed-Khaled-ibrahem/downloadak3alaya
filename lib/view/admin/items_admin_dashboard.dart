@@ -30,10 +30,11 @@ class _AdminPageState extends ConsumerState<AdminPage>
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 7, vsync: this);
+    _tab = TabController(length: 7, vsync: this, initialIndex: 4);
     _searchCtrl.addListener(
       () => ref.read(itemFilterProvider.notifier).setSearch(_searchCtrl.text),
     );
+
   }
 
   @override

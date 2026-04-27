@@ -330,7 +330,7 @@ Widget _buildSummaryCards(
 
 // ── Category Sizes ─────────────────────────────────────────────────────────
 
-Widget _buildCategorySizes(Map<String, int> categorySizes) {
+Widget _buildCategorySizes(Map<String, double> categorySizes) {
   return Wrap(
     spacing: 6,
     runSpacing: 6,
@@ -482,7 +482,7 @@ void _openDiskSelectionDialog(
       disksAsync: disksAsync,
       cart: cart,
       onSelect: (disk) {
-        if (disk != null && disk.realSize > cart.totalSize) {
+        if (disk != null && disk.realSize < cart.totalSize) {
           _showError(
             context,
             'This disk is too small (${_formatSize(disk.realSize)}) for your items (${_formatSize(cart.totalSize)})',
@@ -615,7 +615,7 @@ Widget _buildConfirmButton(
       : 0.0;
 
   // Calculate items price
-  final double totalSizeGB = cart.totalSize / 1024.0;
+  final double totalSizeGB = cart.totalSize;
   final double itemsPriceBeforeDiscount =
       totalSizeGB * (globals.pricePerGiGa / 100.0);
   final double discount = itemsPriceBeforeDiscount * globals.discountPercentage;
@@ -746,8 +746,7 @@ Widget _buildPriceRow(
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
-String _formatSize(int mb) =>
-    mb < 1024 ? '$mb MB' : '${(mb / 1024).toStringAsFixed(1)} GB';
+String _formatSize(double gb) => '${gb.toStringAsFixed(1)} GB';
 
 void _showError(BuildContext context, String message) {
   AppToast.error(message);
@@ -853,8 +852,7 @@ class _DiskTile extends StatelessWidget {
     required this.onTap,
   });
 
-  String _fmt(int mb) =>
-      mb < 1024 ? '$mb MB' : '${(mb / 1024).toStringAsFixed(1)} GB';
+  String _fmt(double gb) => '${gb.toStringAsFixed(1)} GB';
 
   @override
   Widget build(BuildContext context) {

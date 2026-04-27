@@ -293,7 +293,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
         : 0.0;
 
     // Calculate items price
-    final double totalSizeGB = cart.totalSize / 1024.0;
+    final double totalSizeGB = cart.totalSize;
     final double itemsPriceBeforeDiscount =
         totalSizeGB * (globals.pricePerGiGa / 100.0);
     final double discount =
@@ -425,9 +425,8 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     );
   }
 
-  String _formatSize(int sizeInMB) {
-    if (sizeInMB < 1024) return '${sizeInMB}MB';
-    return '${(sizeInMB / 1024).toStringAsFixed(1)}GB';
+  String _formatSize(double sizeInGB) {
+    return '${sizeInGB.toStringAsFixed(1)} GB';
   }
 
   String _getPaymentLabel(String method) {
@@ -496,7 +495,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
       if (user == null) throw Exception('User not authenticated');
 
       // Calculate total with same logic
-      final double totalSizeGB = cart.totalSize / 1024.0;
+      final double totalSizeGB = cart.totalSize;
       final double itemsPriceBeforeDiscount =
           totalSizeGB * (globals.pricePerGiGa / 100.0);
       final double discount =

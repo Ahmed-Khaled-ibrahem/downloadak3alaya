@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -687,11 +688,14 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
   late final TextEditingController _sizeCtrl;
   late final TextEditingController _rateCtrl;
   late final TextEditingController _yearCtrl;
+  late final TextEditingController _sessionsCtrl;
+  late final TextEditingController _episodesCtrl;
 
   String _category = ItemsCategories.values.first.name;
-  String _subCategory = ItemsSubCategories.values.first.name;
+  List<String> _subCategories = [];
   String _quality = ItemQuality.values.first.name;
   bool _loading = false;
+  bool _isHoveringCollection = false;
 
   @override
   void initState() {
@@ -705,13 +709,23 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
       text: e?.rate.toStringAsFixed(1) ?? '0.0',
     );
     _yearCtrl = TextEditingController(text: e?.year ?? '');
+    _sessionsCtrl = TextEditingController(
+      text: e?.numberOfSessions?.toString() ?? '',
+    );
+    _episodesCtrl = TextEditingController(
+      text: e?.numberOfEpisodes?.toString() ?? '',
+    );
     if (e != null) {
       _category = e.category.isNotEmpty
           ? e.category
           : ItemsCategories.values.first.name;
-      _subCategory = e.subCategory.isNotEmpty
+      _subCategories = e.subCategory.isNotEmpty
           ? e.subCategory
-          : ItemsSubCategories.values.first.name;
+                .split(',')
+                .map((s) => s.trim())
+                .where((s) => s.isNotEmpty)
+                .toList()
+          : [ItemsSubCategories.values.first.name];
       _quality = e.quality.isNotEmpty
           ? e.quality
           : ItemQuality.values.first.name;
@@ -726,6 +740,8 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
     _sizeCtrl.dispose();
     _rateCtrl.dispose();
     _yearCtrl.dispose();
+    _sessionsCtrl.dispose();
+    _episodesCtrl.dispose();
     super.dispose();
   }
 
@@ -745,12 +761,14 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
         description: _descCtrl.text.trim(),
         images: images,
         category: _category,
-        subCategory: _subCategory,
-        size: int.tryParse(_sizeCtrl.text) ?? 0,
+        subCategory: _subCategories.join(','),
+        size: double.tryParse(_sizeCtrl.text) ?? 0.0,
         quality: _quality,
         rate: double.tryParse(_rateCtrl.text) ?? 0.0,
         addedAt: widget.existingItem?.addedAt ?? DateTime.now(),
         year: _yearCtrl.text.trim(),
+        numberOfSessions: int.tryParse(_sessionsCtrl.text),
+        numberOfEpisodes: int.tryParse(_episodesCtrl.text),
       );
 
       await widget.onSave(item);
@@ -829,22 +847,29 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                 ],
               ),
             ),
+
             // Form body
             Expanded(
               child: Form(
                 key: _formKey,
                 child: ListView(
+                  physics: _isHoveringCollection
+                      ? const NeverScrollableScrollPhysics()
+                      : const BouncingScrollPhysics(),
                   padding: const EdgeInsets.all(20),
                   children: [
                     _DField(ctrl: _titleCtrl, label: 'Title', required: true),
                     const SizedBox(height: 12),
                     _DField(ctrl: _descCtrl, label: 'Description', maxLines: 3),
                     const SizedBox(height: 12),
-                    if (_category == 'Collections') ...[
+                    if (_category == ItemsCategories.collections.name) ...[
                       const SizedBox(height: 12),
                       _CollectionImageManager(
                         imagesCtrl: _imagesCtrl,
                         onChanged: () => setState(() {}),
+                        onHover: (hovering) {
+                          setState(() => _isHoveringCollection = hovering);
+                        },
                       ),
                     ] else ...[
                       _DField(
@@ -869,21 +894,18 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                             onChanged: (v) => setState(() => _category = v!),
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _SubCatDropdown(
-                            label: 'Sub-category',
-                            value: _subCategory,
-                            onChanged: (v) => setState(() => _subCategory = v!),
-                          ),
-                        ),
                       ],
+                    ),
+                    const SizedBox(height: 12),
+                    _MultiSubCatSelector(
+                      selected: _subCategories,
+                      onChanged: (v) => setState(() => _subCategories = v),
                     ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
-                          child: _SubCatDropdown(
+                          child: _QualityDropdown(
                             label: 'Quality',
                             value: _quality,
                             onChanged: (v) => setState(() => _quality = v!),
@@ -893,8 +915,10 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                         Expanded(
                           child: _DField(
                             ctrl: _sizeCtrl,
-                            label: 'Size (MB)',
-                            keyboardType: TextInputType.number,
+                            label: 'Size (GB)',
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
                           ),
                         ),
                       ],
@@ -932,8 +956,28 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                               if (year < 1900 || year > 2100) {
                                 return '1900-2100';
                               }
-                              return null;
+                            return null;
                             },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _DField(
+                            ctrl: _sessionsCtrl,
+                            label: 'Sessions',
+                            keyboardType: TextInputType.number,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _DField(
+                            ctrl: _episodesCtrl,
+                            label: 'Episodes',
+                            keyboardType: TextInputType.number,
                           ),
                         ),
                       ],
@@ -1117,11 +1161,11 @@ class _CatDropdown extends StatelessWidget {
   }
 }
 
-class _SubCatDropdown extends StatelessWidget {
+class _QualityDropdown extends StatelessWidget {
   final String label, value;
   final void Function(String?) onChanged;
 
-  const _SubCatDropdown({
+  const _QualityDropdown({
     required this.label,
     required this.value,
     required this.onChanged,
@@ -1164,9 +1208,77 @@ class _SubCatDropdown extends StatelessWidget {
           borderSide: const BorderSide(color: AdminColors.primary, width: 1.5),
         ),
       ),
-      items: ItemsSubCategories.values
+      items: ItemQuality.values
           .map((i) => DropdownMenuItem(value: i.name, child: Text(i.nameEn)))
           .toList(),
+    );
+  }
+}
+
+class _MultiSubCatSelector extends StatelessWidget {
+  final List<String> selected;
+  final void Function(List<String>) onChanged;
+
+  const _MultiSubCatSelector({required this.selected, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Sub-categories',
+          style: TextStyle(
+            color: AdminColors.textSecondary,
+            fontFamily: 'DM Sans',
+            fontSize: 12,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AdminColors.surface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AdminColors.border),
+          ),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: ItemsSubCategories.values.map((cat) {
+              final isSelected = selected.contains(cat.name);
+              return FilterChip(
+                label: Text(
+                  cat.nameEn,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: isSelected
+                        ? Colors.white
+                        : AdminColors.textSecondary,
+                  ),
+                ),
+                selected: isSelected,
+                onSelected: (val) {
+                  final newList = List<String>.from(selected);
+                  if (val) {
+                    newList.add(cat.name);
+                  } else {
+                    newList.remove(cat.name);
+                  }
+                  onChanged(newList);
+                },
+                selectedColor: AdminColors.primary,
+                backgroundColor: AdminColors.surfaceRaised,
+                checkmarkColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1254,18 +1366,34 @@ class _ImageLinkPreview extends StatelessWidget {
   }
 }
 
-class _CollectionImageManager extends StatelessWidget {
+class _CollectionImageManager extends StatefulWidget {
   final TextEditingController imagesCtrl;
   final VoidCallback onChanged;
+  final ValueChanged<bool> onHover;
 
   const _CollectionImageManager({
     required this.imagesCtrl,
     required this.onChanged,
+    required this.onHover,
   });
 
   @override
+  State<_CollectionImageManager> createState() =>
+      _CollectionImageManagerState();
+}
+
+class _CollectionImageManagerState extends State<_CollectionImageManager> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final urls = imagesCtrl.text
+    final urls = widget.imagesCtrl.text
         .split(',')
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
@@ -1295,24 +1423,49 @@ class _CollectionImageManager extends StatelessWidget {
           ),
           child: urls.isEmpty
               ? _buildEmpty(context)
-              : GridView.builder(
-                  padding: const EdgeInsets.all(8),
-                  scrollDirection: Axis.horizontal,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 1,
-                    mainAxisSpacing: 8,
-                    childAspectRatio: 1.4,
+              : MouseRegion(
+                  onEnter: (_) => widget.onHover(true),
+                  onExit: (_) => widget.onHover(false),
+                  child: Listener(
+                    onPointerSignal: (pointerSignal) {
+                      if (pointerSignal is PointerScrollEvent) {
+                        final newOffset =
+                            _scrollController.offset +
+                            pointerSignal.scrollDelta.dy;
+                        if (newOffset < 0) {
+                          _scrollController.jumpTo(0);
+                        } else if (newOffset >
+                            _scrollController.position.maxScrollExtent) {
+                          _scrollController.jumpTo(
+                            _scrollController.position.maxScrollExtent,
+                          );
+                        } else {
+                          _scrollController.jumpTo(newOffset);
+                        }
+                      }
+                    },
+                    child: GridView.builder(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.all(8),
+                      scrollDirection: Axis.horizontal,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 1,
+                            mainAxisSpacing: 8,
+                            childAspectRatio: 1.4,
+                          ),
+                      itemCount: urls.length + 1,
+                      itemBuilder: (context, index) {
+                        if (index == urls.length) {
+                          return _AddImageCard(onAdd: _addImage);
+                        }
+                        return _ImagePreviewCard(
+                          url: urls[index],
+                          onRemove: () => _removeImage(index),
+                        );
+                      },
+                    ),
                   ),
-                  itemCount: urls.length + 1,
-                  itemBuilder: (context, index) {
-                    if (index == urls.length) {
-                      return _AddImageCard(onAdd: _addImage);
-                    }
-                    return _ImagePreviewCard(
-                      url: urls[index],
-                      onRemove: () => _removeImage(index),
-                    );
-                  },
                 ),
         ),
       ],
@@ -1380,25 +1533,25 @@ class _CollectionImageManager extends StatelessWidget {
     );
 
     if (url != null && url.isNotEmpty) {
-      final current = imagesCtrl.text.trim();
+      final current = widget.imagesCtrl.text.trim();
       if (current.isEmpty) {
-        imagesCtrl.text = url;
+        widget.imagesCtrl.text = url;
       } else {
-        imagesCtrl.text = '$current, $url';
+        widget.imagesCtrl.text = '$current, $url';
       }
-      onChanged();
+      widget.onChanged();
     }
   }
 
   void _removeImage(int index) {
-    final urls = imagesCtrl.text
+    final urls = widget.imagesCtrl.text
         .split(',')
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
         .toList();
     urls.removeAt(index);
-    imagesCtrl.text = urls.join(', ');
-    onChanged();
+    widget.imagesCtrl.text = urls.join(', ');
+    widget.onChanged();
   }
 }
 

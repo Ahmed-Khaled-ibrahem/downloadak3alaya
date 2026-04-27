@@ -4,7 +4,7 @@ class Stats {
   final int total;
   final double avgRate;
   final double maxRate;
-  final int totalSize;
+  final double totalSize;
   final Map<String, int> byCategory;
   final Map<String, int> byQuality;
   final int addedThisMonth;
@@ -36,7 +36,7 @@ class Stats {
     final Map<String, int> byQ = {};
     double rateSum = 0;
     double maxR = 0;
-    int sizeSum = 0;
+    double sizeSum = 0;
     int thisMonth = 0;
 
     for (final i in items) {

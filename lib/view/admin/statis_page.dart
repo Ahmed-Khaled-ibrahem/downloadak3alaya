@@ -124,7 +124,7 @@ class StatsTab extends ConsumerWidget {
     );
   }
 
-  String _fmtSize(int s) {
+  String _fmtSize(double s) {
     if (s >= 1000000) return '${(s / 1000000).toStringAsFixed(1)}M';
     if (s >= 1000) return '${(s / 1000).toStringAsFixed(1)}K';
     return s.toString();
