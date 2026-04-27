@@ -37,16 +37,12 @@ class BaseStaticPage extends StatelessWidget {
                       Row(
                         children: [
                           IconButton(
-                            onPressed: () => context.pop(),
+                            onPressed: () => context.goNamed('home'),
                             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.red),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             title,
-                            style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
                           ),
                         ],
                       ),
@@ -167,7 +163,6 @@ class _Section extends StatelessWidget {
             text,
             style: TextStyle(
               fontSize: 16,
-              color: Colors.white.withOpacity(0.7),
               height: 1.6,
             ),
           ),

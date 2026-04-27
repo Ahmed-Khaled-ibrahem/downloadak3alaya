@@ -35,35 +35,57 @@ class NavBar extends ConsumerWidget {
         horizontal: isMobile ? 16 : 64,
         vertical: 16,
       ),
-      child: Row(
-        children: [
-          // Logo & Name
-          Row(
-            children: [
-              Image.asset('assets/images/logo.png', width: 50, height: 50),
-              const SizedBox(width: 8),
-              Text("downlodak3alaya", style: theme.textTheme.displayLarge),
-            ],
-          ),
-          if (!onlyLogo) Expanded(
-            child: Row(
-              children: [
-                const Spacer(),
-                // Favourites Button
-                if (currentUser != null)
-                  IconButton(
-                    onPressed: () {
-                      context.goNamed('favourites');
-                    },
-                    icon: const Icon(Icons.favorite_outline, color: Colors.white),
-                    tooltip: "My Favourites",
-                  ),
-                const SizedBox(width: 8),
-                _buildProfileCard(context, isMobile, currentUser),
-              ],
+      child: SizedBox(
+        width: MediaQuery.of(context).size.width,
+        child: Row(
+          mainAxisSize: MainAxisSize.max,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // Logo & Name
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: 50,
+                      height: 50,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      isMobile ? "" : "DOWNLOADAK 3ALAYA",
+                      style: TextStyle(
+                        fontSize: isMobile ? 14 : 30,
+                        fontWeight: FontWeight.w900,
+                        overflow: TextOverflow.ellipsis,
+                        color: Colors.black,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
+            if (!onlyLogo)
+              Row(
+                children: [
+                  // Favourites Button
+                  if (currentUser != null)
+                    IconButton(
+                      onPressed: () {
+                        context.goNamed('favourites');
+                      },
+                      icon: const Icon(Icons.favorite_outline),
+                      tooltip: "My Favourites",
+                    ),
+                  const SizedBox(width: 8),
+                  _buildProfileCard(context, isMobile, currentUser),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -102,10 +124,15 @@ class NavBar extends ConsumerWidget {
               backgroundColor: currentUser != null
                   ? Colors.redAccent
                   : Colors.grey[800],
-              child: Icon(
-                currentUser != null ? Icons.person : Icons.person_outline,
-                size: 16,
-                color: Colors.white,
+              child: Tooltip(
+                message: currentUser != null
+                    ? "Hi, ${currentUser.email?.split('@').first}"
+                    : "Login / Sign Up",
+                child: Icon(
+                  currentUser != null ? Icons.person : Icons.person_outline,
+                  size: 16,
+                  color: Colors.white,
+                ),
               ),
             ),
             if (!isMobile) ...[

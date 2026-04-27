@@ -18,13 +18,14 @@ class App extends ConsumerWidget {
     return ToastificationWrapper(
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        title: 'myApp',
+        title: 'Downloadak 3alaya',
         locale: context.locale,
         supportedLocales: context.supportedLocales,
         localizationsDelegates: context.localizationDelegates,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
-        themeMode: themeMode,
+        // themeMode: themeMode,
+        themeMode: ThemeMode.light,
         routerConfig: router,
       ),
     );
