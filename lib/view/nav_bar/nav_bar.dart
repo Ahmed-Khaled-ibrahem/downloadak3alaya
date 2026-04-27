@@ -40,7 +40,7 @@ class NavBar extends ConsumerWidget {
           // Logo & Name
           Row(
             children: [
-              const Icon(Icons.movie_filter, color: Colors.red, size: 32),
+              Image.asset('assets/images/logo.png', width: 50, height: 50),
               const SizedBox(width: 8),
               Text("downlodak3alaya", style: theme.textTheme.displayLarge),
             ],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_subcategories.dart';
 import '../../providers/items/filter_provider.dart';
@@ -8,11 +10,158 @@ import '../../providers/items/filter_provider.dart';
 class WebsiteFooter extends ConsumerWidget {
   const WebsiteFooter({super.key});
 
-  void _navigateToFind(WidgetRef ref, BuildContext context, {String? category, String? subCategory}) {
+  void _navigateToFind(
+    WidgetRef ref,
+    BuildContext context, {
+    String? category,
+    String? subCategory,
+  }) {
     ref.read(itemFilterProvider.notifier).reset();
-    if (category != null) ref.read(itemFilterProvider.notifier).setCategory(category);
-    if (subCategory != null) ref.read(itemFilterProvider.notifier).setSubCategory(subCategory);
+    if (category != null) {
+      ref.read(itemFilterProvider.notifier).setCategory(category);
+    }
+    if (subCategory != null) {
+      ref.read(itemFilterProvider.notifier).setSubCategory(subCategory);
+    }
     context.go('/find');
+  }
+
+  // Data definitions - extracted to avoid duplication
+  List<_FooterLink> _getContactLinks() => [
+    _FooterLink(
+      label: "Phone : +201288534459",
+      icon: Icons.chat_bubble_outline,
+    ),
+    _FooterLink(label: "info@downloadak3alaya.com", icon: Icons.email_outlined),
+    _FooterLink(
+      label: "Bab-Sharqy Alexandria - Egypt",
+      icon: Icons.location_on_outlined,
+    ),
+  ];
+
+  List<_FooterLink> _getInfoLinks(BuildContext context) => [
+    _FooterLink(label: "Privacy Policy", onTap: () => context.go('/privacy')),
+    _FooterLink(label: "Terms of Service", onTap: () => context.go('/terms')),
+    _FooterLink(label: "FAQ", onTap: () => context.go('/faq')),
+  ];
+
+  Widget _buildSocialMediaIcons() {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        IconButton(
+          onPressed: () {
+            launchUrl(Uri.parse('https://www.facebook.com/downloadak3alaya'));
+          },
+          icon: SvgPicture.asset('assets/svg/facebook.svg', width: 30),
+        ),
+        IconButton(
+          onPressed: () {
+            launchUrl(Uri.parse('https://wa.me/201288534459'));
+          },
+          icon: SvgPicture.asset('assets/svg/whatsapp.svg', width: 30),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLogoSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Image.asset('assets/images/logo.png', width: 100, height: 100),
+        const SizedBox(height: 16),
+        const Text(
+          "downloadak 3alaya",
+          style: TextStyle(
+            fontFamily: 'Bebas Neue',
+            fontSize: 32,
+            color: Colors.red,
+            letterSpacing: 1.5,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          "The ultimate destination for movie lovers. High quality content at your fingertips.",
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.white.withOpacity(0.5),
+            fontSize: 14,
+            height: 1.6,
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text('Made With ❤️ for Movies lovers'),
+      ],
+    );
+  }
+
+  Widget _buildCategoriesSection(WidgetRef ref, BuildContext context) {
+    return _buildFooterColumn(
+      "Categories",
+      ItemsCategories.values
+          .map(
+            (e) => _FooterLink(
+              label: e.nameEn,
+              onTap: () => _navigateToFind(ref, context, category: e.name),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Widget _buildGenresSection(WidgetRef ref, BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Genres",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 24),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: ItemsSubCategories.values
+              .map(
+                (e) => InkWell(
+                  onTap: () =>
+                      _navigateToFind(ref, context, subCategory: e.name),
+                  child: Text(
+                    e.nameEn,
+                    style: const TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
+                ),
+              )
+              .toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildContactSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFooterColumn("Contact Us", _getContactLinks()),
+        const SizedBox(height: 16),
+        const Text(
+          "Social Media",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: Colors.white,
+          ),
+        ),
+        _buildSocialMediaIcons(),
+      ],
+    );
   }
 
   @override
@@ -22,8 +171,8 @@ class WebsiteFooter extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24 : 64,
-        vertical: 64,
+        horizontal: isMobile ? 24 : 50,
+        vertical: 40,
       ),
       color: const Color(0xFF0A0A0A),
       child: Column(
@@ -33,152 +182,75 @@ class WebsiteFooter extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Logo and Tagline
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "downloadak3alaya",
-                      style: TextStyle(
-                        fontFamily: 'Bebas Neue',
-                        fontSize: 32,
-                        color: Colors.red,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      "The ultimate destination for movie lovers. High quality content at your fingertips.",
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.5),
-                        fontSize: 14,
-                        height: 1.6,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              Expanded(flex: 2, child: _buildLogoSection()),
               if (!isMobile) ...[
                 const SizedBox(width: 48),
                 // Categories
-                Expanded(
-                  child: _buildFooterColumn(
-                    "Categories",
-                    ItemsCategories.values.map((e) => _FooterLink(
-                          label: e.nameEn,
-                          onTap: () => _navigateToFind(ref, context, category: e.name),
-                        )).toList(),
-                  ),
-                ),
-                // Genres - Using Wrap to prevent it from being too high
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "Genres",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: ItemsSubCategories.values
-                            .map((e) => InkWell(
-                                  onTap: () => _navigateToFind(ref, context,
-                                      subCategory: e.name),
-                                  child: Text(
-                                    e.nameEn,
-                                    style: const TextStyle(
-                                        color: Colors.grey, fontSize: 14),
-                                  ),
-                                ))
-                            .toList(),
-                      ),
-                    ],
-                  ),
-                ),
+                Expanded(child: _buildCategoriesSection(ref, context)),
+                const SizedBox(width: 20),
+                // Genres
+                Expanded(flex: 2, child: _buildGenresSection(ref, context)),
+                const SizedBox(width: 20),
                 // Contact
-                Expanded(
-                  flex: 2,
-                  child: _buildFooterColumn(
-                    "Contact Us",
-                    [
-                      _FooterLink(
-                        label: "WhatsApp: +201288534459",
-                        icon: Icons.chat_bubble_outline,
-                      ),
-                      _FooterLink(
-                        label: "ahmedkhaledibrahem@gmail.com",
-                        icon: Icons.email_outlined,
-                      ),
-                      _FooterLink(
-                        label: "bab sharq alexandria - egypt",
-                        icon: Icons.location_on_outlined,
-                      ),
-                    ],
-                  ),
-                ),
+                Expanded(flex: 2, child: _buildContactSection(context)),
                 // Links
                 Expanded(
                   child: _buildFooterColumn(
                     "Information",
-                    [
-                      _FooterLink(label: "Privacy Policy", onTap: () => context.go('/privacy')),
-                      _FooterLink(label: "Terms of Service", onTap: () => context.go('/terms')),
-                      _FooterLink(label: "FAQ", onTap: () => context.go('/faq')),
-                    ],
+                    _getInfoLinks(context),
                   ),
                 ),
               ],
             ],
           ),
           if (isMobile) ...[
-            const SizedBox(height: 48),
-            // Mobile contact info
-            _buildFooterColumn(
-              "Contact Us",
-              [
-                _FooterLink(label: "WhatsApp: +201288534459", icon: Icons.chat_bubble_outline),
-                _FooterLink(label: "ahmedkhaledibrahem@gmail.com", icon: Icons.email_outlined),
-                _FooterLink(label: "bab sharq alexandria - egypt", icon: Icons.location_on_outlined),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildFooterColumn(
-                  "Information",
-                  [
-                    _FooterLink(label: "Privacy", onTap: () => context.go('/privacy')),
-                    _FooterLink(label: "Terms", onTap: () => context.go('/terms')),
-                    _FooterLink(label: "FAQ", onTap: () => context.go('/faq')),
+            SizedBox(
+              width: MediaQuery.of(context).size.width,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 48),
+                    // Mobile contact info - using reusable widget
+                    _buildFooterColumn("Contact Us", _getContactLinks()),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "Social Media",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                    _buildSocialMediaIcons(),
+                    const SizedBox(height: 25),
+                    _buildFooterColumn("Information", _getInfoLinks(context)),
                   ],
-                )
-
-              ],
+                ),
+              ),
             ),
           ],
-          const SizedBox(height: 64),
+          const SizedBox(height: 20),
           const Divider(color: Colors.white10),
-          const SizedBox(height: 32),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "© 2024 downloadak3alaya. All rights reserved.",
-                style: TextStyle(color: Colors.white.withOpacity(0.3), fontSize: 12),
+                "© 2026 downloadak3alaya. All rights reserved.",
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.3),
+                  fontSize: 12,
+                ),
               ),
               Text(
                 "V 1.0.1",
-                style: TextStyle(color: Colors.white.withOpacity(0.3), fontSize: 12),
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.3),
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
@@ -200,27 +272,29 @@ class WebsiteFooter extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 24),
-        ...links.map((link) => Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: InkWell(
-                onTap: link.onTap,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (link.icon != null) ...[
-                      Icon(link.icon, size: 14, color: Colors.grey),
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(
-                      child: Text(
-                        link.label,
-                        style: const TextStyle(color: Colors.grey, fontSize: 14),
-                      ),
-                    ),
+        ...links.map(
+          (link) => Padding(
+            padding: const EdgeInsets.only(bottom: 12.0),
+            child: InkWell(
+              onTap: link.onTap,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (link.icon != null) ...[
+                    Icon(link.icon, size: 14, color: Colors.grey),
+                    const SizedBox(width: 8),
                   ],
-                ),
+                  Flexible(
+                    child: Text(
+                      link.label,
+                      style: const TextStyle(color: Colors.grey, fontSize: 14),
+                    ),
+                  ),
+                ],
               ),
-            )),
+            ),
+          ),
+        ),
       ],
     );
   }
