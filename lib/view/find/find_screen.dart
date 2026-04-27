@@ -36,7 +36,7 @@ class FindScreen extends ConsumerWidget {
                     vertical: 24,
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         "Find Your Favorite Content",

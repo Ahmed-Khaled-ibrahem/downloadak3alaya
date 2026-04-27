@@ -2,6 +2,7 @@ import 'package:downloadak3alaya/providers/items/filter_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import '../../../const/items_categories.dart';
@@ -163,7 +164,7 @@ class HeroSectionState extends ConsumerState<HeroSection> {
 
 class BrowseSection extends StatelessWidget {
   final String title;
-  final IconData Function(ItemsSubCategories) iconMapper;
+  final String Function(ItemsSubCategories) iconMapper;
   final void Function(String) onItemTap;
 
   const BrowseSection({
@@ -179,6 +180,7 @@ class BrowseSection extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
@@ -200,8 +202,7 @@ class BrowseSection extends StatelessWidget {
                 onTap: () => onItemTap(sub.name),
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
-                  width: 120,
-                  margin: const EdgeInsets.only(right: 16),
+                  width: 110,
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.05),
                     borderRadius: BorderRadius.circular(16),
@@ -209,10 +210,23 @@ class BrowseSection extends StatelessWidget {
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Icon(iconMapper(sub), color: Colors.red, size: 30),
+                      SvgPicture.asset(
+                        iconMapper(sub),
+                        width: 30,
+                        height: 30,
+                        colorFilter: ColorFilter.mode(
+                          Colors.red,
+                          BlendMode.srcIn,
+                        ),
+                      ),
                       const SizedBox(height: 8),
-                      Text(sub.nameEn, style: const TextStyle(fontSize: 12)),
+                      Text(
+                        sub.nameEn,
+                        style: const TextStyle(fontSize: 12),
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ),
                 ),
@@ -227,7 +241,7 @@ class BrowseSection extends StatelessWidget {
 
 class BrowseCategorySection extends StatelessWidget {
   final String title;
-  final IconData Function(ItemsCategories) iconMapper;
+  final String Function(ItemsCategories) iconMapper;
   final void Function(String) onItemTap;
 
   const BrowseCategorySection({
@@ -240,7 +254,6 @@ class BrowseCategorySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = MediaQuery.of(context).size.width < 700;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -264,20 +277,30 @@ class BrowseCategorySection extends StatelessWidget {
                 onTap: () => onItemTap(cat.name),
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
-                  width: 120,
-                  margin: const EdgeInsets.only(right: 16),
+                  width: 150,
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.05),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.white10),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(iconMapper(cat), color: Colors.red, size: 30),
-                      const SizedBox(height: 8),
-                      Text(cat.nameEn, style: const TextStyle(fontSize: 12)),
-                    ],
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(
+                          iconMapper(cat),
+                          width: 40,
+                          height: 40,
+                          colorFilter: const ColorFilter.mode(
+                            Colors.red,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(cat.nameEn, style: const TextStyle(fontSize: 14)),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -304,23 +327,23 @@ class CategorySection extends ConsumerWidget {
       iconMapper: (cat) {
         switch (cat) {
           case ItemsCategories.arabicMovies:
-            return Icons.movie_creation_outlined;        // Film/movie feel
+            return 'assets/svg/arabic-movies.svg'; // Film/movie feel
           case ItemsCategories.arabicSeries:
-            return Icons.live_tv_outlined;               // TV series feel
+            return 'assets/svg/arabic-series.svg'; // TV series feel
           case ItemsCategories.cartoonMovies:
-            return Icons.animation_outlined;             // Animation/cartoon
+            return 'assets/svg/cartoon.svg'; // Animation/cartoon
           case ItemsCategories.collections:
-            return Icons.video_library_outlined;         // Library/collection
+            return 'assets/svg/collections.svg'; // Library/collection
           case ItemsCategories.englishMovies:
-            return Icons.local_movies_outlined;          // Cinema/movies
+            return 'assets/svg/english-movies.svg'; // Cinema/movies
           case ItemsCategories.englishSeries:
-            return Icons.tv_outlined;                    // TV series
+            return 'assets/svg/english-series.svg'; // TV series
           case ItemsCategories.hindiMovies:
-            return Icons.theaters_outlined;              // Theater/Bollywood feel
+            return 'assets/svg/hindi-movies.svg'; // Theater/Bollywood feel
           case ItemsCategories.plays:
-            return Icons.theater_comedy_outlined;        // Stage plays
+            return 'assets/svg/theater.svg'; // Stage plays
           case ItemsCategories.turkishSeries:
-            return Icons.personal_video_outlined;        // Foreign series feel
+            return 'assets/svg/turkish-series.svg'; // Foreign series feel
         }
       },
     );
@@ -333,7 +356,7 @@ class SubCategorySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return BrowseSection(
-      title: "Browse by Sub Category",
+      title: "Browse by Genre",
       onItemTap: (subCategory) {
         ref.read(itemFilterProvider.notifier).reset();
         ref.read(itemFilterProvider.notifier).setSubCategory(subCategory);
@@ -341,16 +364,32 @@ class SubCategorySection extends ConsumerWidget {
       },
       iconMapper: (name) {
         switch (name) {
-          case 'Action':
-            return Icons.local_fire_department;
-          case 'Comedy':
-            return Icons.emoji_emotions;
-          case 'Animation':
-            return Icons.animation;
-          case 'more':
-            return Icons.more_horiz;
-          default:
-            return Icons.label;
+          case ItemsSubCategories.drama:
+            return 'assets/svg/drama.svg';
+          case ItemsSubCategories.excitement:
+            return 'assets/svg/exci.svg';
+          case ItemsSubCategories.action:
+            return 'assets/svg/action.svg';
+          case ItemsSubCategories.crime:
+            return 'assets/svg/crime.svg';
+          case ItemsSubCategories.war:
+            return 'assets/svg/war.svg';
+          case ItemsSubCategories.scienceFiction:
+            return 'assets/svg/fantazy.svg';
+          case ItemsSubCategories.horror:
+            return 'assets/svg/horror.svg';
+          case ItemsSubCategories.romance:
+            return 'assets/svg/romance.svg';
+          case ItemsSubCategories.adventure:
+            return 'assets/svg/adventure.svg';
+          case ItemsSubCategories.comedy:
+            return 'assets/svg/comedy.svg';
+          case ItemsSubCategories.mystery:
+            return 'assets/svg/mystery.svg';
+          case ItemsSubCategories.dubbedInArabic:
+            return 'assets/svg/translate2.svg';
+          case ItemsSubCategories.dubbedInEgyptian:
+            return 'assets/svg/translated1.svg';
         }
       },
     );

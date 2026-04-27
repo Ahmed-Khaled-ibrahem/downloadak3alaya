@@ -48,10 +48,13 @@ class NavBar extends ConsumerWidget {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    Image.asset(
-                      'assets/images/logo.png',
-                      width: 50,
-                      height: 50,
+                    InkWell(
+                      onTap: () => context.goNamed('home'),
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        width: 50,
+                        height: 50,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Text(
