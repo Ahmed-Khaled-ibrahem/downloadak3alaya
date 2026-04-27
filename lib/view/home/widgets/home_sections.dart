@@ -163,14 +163,12 @@ class HeroSectionState extends ConsumerState<HeroSection> {
 
 class BrowseSection extends StatelessWidget {
   final String title;
-  final List<String> items;
-  final IconData Function(String) iconMapper;
+  final IconData Function(ItemsSubCategories) iconMapper;
   final void Function(String) onItemTap;
 
   const BrowseSection({
     super.key,
     required this.title,
-    required this.items,
     required this.iconMapper,
     required this.onItemTap,
   });
@@ -195,11 +193,11 @@ class BrowseSection extends StatelessWidget {
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
-            itemCount: items.length,
+            itemCount: ItemsSubCategories.values.length,
             itemBuilder: (context, index) {
-              final name = items[index];
+              final sub = ItemsSubCategories.values[index];
               return InkWell(
-                onTap: () => onItemTap(name),
+                onTap: () => onItemTap(sub.name),
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
                   width: 120,
@@ -212,9 +210,73 @@ class BrowseSection extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(iconMapper(name), color: Colors.red, size: 30),
+                      Icon(iconMapper(sub), color: Colors.red, size: 30),
                       const SizedBox(height: 8),
-                      Text(name, style: const TextStyle(fontSize: 12)),
+                      Text(sub.nameEn, style: const TextStyle(fontSize: 12)),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class BrowseCategorySection extends StatelessWidget {
+  final String title;
+  final IconData Function(ItemsCategories) iconMapper;
+  final void Function(String) onItemTap;
+
+  const BrowseCategorySection({
+    super.key,
+    required this.title,
+    required this.iconMapper,
+    required this.onItemTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = MediaQuery.of(context).size.width < 700;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 100,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
+            itemCount: ItemsCategories.values.length,
+            itemBuilder: (context, index) {
+              final cat = ItemsCategories.values[index];
+              return InkWell(
+                onTap: () => onItemTap(cat.name),
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  width: 120,
+                  margin: const EdgeInsets.only(right: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.05),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white10),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(iconMapper(cat), color: Colors.red, size: 30),
+                      const SizedBox(height: 8),
+                      Text(cat.nameEn, style: const TextStyle(fontSize: 12)),
                     ],
                   ),
                 ),
@@ -232,28 +294,33 @@ class CategorySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return BrowseSection(
+    return BrowseCategorySection(
       title: "Browse by Category",
-      items: itemsCategories,
       onItemTap: (category) {
         ref.read(itemFilterProvider.notifier).reset();
         ref.read(itemFilterProvider.notifier).setCategory(category);
         context.goNamed('find');
       },
-      iconMapper: (name) {
-        switch (name) {
-          case 'Movies':
-            return Icons.movie;
-          case 'Series':
-            return Icons.tv;
-          case 'Documentary':
-            return Icons.videocam;
-          case 'Animation':
-            return Icons.animation;
-          case 'Short':
-            return Icons.timer_outlined;
-          default:
-            return Icons.category;
+      iconMapper: (cat) {
+        switch (cat) {
+          case ItemsCategories.arabicMovies:
+            return Icons.movie_creation_outlined;        // Film/movie feel
+          case ItemsCategories.arabicSeries:
+            return Icons.live_tv_outlined;               // TV series feel
+          case ItemsCategories.cartoonMovies:
+            return Icons.animation_outlined;             // Animation/cartoon
+          case ItemsCategories.collections:
+            return Icons.video_library_outlined;         // Library/collection
+          case ItemsCategories.englishMovies:
+            return Icons.local_movies_outlined;          // Cinema/movies
+          case ItemsCategories.englishSeries:
+            return Icons.tv_outlined;                    // TV series
+          case ItemsCategories.hindiMovies:
+            return Icons.theaters_outlined;              // Theater/Bollywood feel
+          case ItemsCategories.plays:
+            return Icons.theater_comedy_outlined;        // Stage plays
+          case ItemsCategories.turkishSeries:
+            return Icons.personal_video_outlined;        // Foreign series feel
         }
       },
     );
@@ -267,7 +334,6 @@ class SubCategorySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return BrowseSection(
       title: "Browse by Sub Category",
-      items: itemsSubCategories,
       onItemTap: (subCategory) {
         ref.read(itemFilterProvider.notifier).reset();
         ref.read(itemFilterProvider.notifier).setSubCategory(subCategory);

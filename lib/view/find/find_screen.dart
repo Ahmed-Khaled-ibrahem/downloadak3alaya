@@ -117,23 +117,33 @@ class FindScreen extends ConsumerWidget {
             spacing: 16,
             runSpacing: 16,
             children: [
-              _buildDropdown(
+              _buildDropdown<String?>(
                 label: "Category",
                 value: itemFilter.category,
-                items: [null, ...itemsCategories],
+                items: [null, ...ItemsCategories.values.map((e) => e.name)],
                 onChanged: (v) => ref.read(itemFilterProvider.notifier).setCategory(v),
+                itemLabel: (v) => ItemsCategories.values
+                    .firstWhere((e) => e.name == v)
+                    .nameEn,
               ),
-              _buildDropdown(
+              _buildDropdown<String?>(
                 label: "Sub Category",
                 value: itemFilter.subCategory,
-                items: [null, ...itemsSubCategories],
-                onChanged: (v) => ref.read(itemFilterProvider.notifier).setSubCategory(v),
+                items: [null, ...ItemsSubCategories.values.map((e) => e.name)],
+                onChanged: (v) =>
+                    ref.read(itemFilterProvider.notifier).setSubCategory(v),
+                itemLabel: (v) => ItemsSubCategories.values
+                    .firstWhere((e) => e.name == v)
+                    .nameEn,
               ),
-              _buildDropdown(
+              _buildDropdown<String?>(
                 label: "Quality",
                 value: itemFilter.quality,
-                items: [null, ...itemsQualities],
+                items: [null, ...ItemQuality.values.map((e) => e.name)],
                 onChanged: (v) => ref.read(itemFilterProvider.notifier).setQuality(v),
+                itemLabel: (v) => ItemQuality.values
+                    .firstWhere((e) => e.name == v)
+                    .nameEn,
               ),
               _buildDropdown(
                 label: "Sort By",

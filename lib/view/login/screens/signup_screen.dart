@@ -45,11 +45,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
 
     try {
-      await _auth.signUp(
+      final res = await _auth.signUp(
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text.trim(),
       );
       if (!mounted) return;
+
+      if (res.user == null) {
+        setState(() => _error = 'Email already exists');
+        return;
+      }
 
       setState(() {
         widget.onSignUpClicked(

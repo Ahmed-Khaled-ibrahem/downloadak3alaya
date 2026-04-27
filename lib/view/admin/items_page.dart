@@ -168,14 +168,14 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                     ),
                   ),
                 ),
-                ...itemsCategories.map(
+                ...ItemsCategories.values.map(
                   (cat) => Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: _FilterChip(
-                      label: cat,
-                      selected: filter.category == cat,
+                      label: cat.nameEn,
+                      selected: filter.category == cat.name,
                       onTap: () => notifier.setCategory(
-                        filter.category == cat ? null : cat,
+                        filter.category == cat.name ? null : cat.name,
                       ),
                     ),
                   ),
@@ -193,14 +193,15 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                     ),
                   ),
                 ),
-                ...itemsQualities.map(
+                ...ItemQuality.values.map(
                   (q) => Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: _FilterChip(
-                      label: q,
-                      selected: filter.quality == q,
-                      onTap: () =>
-                          notifier.setQuality(filter.quality == q ? null : q),
+                      label: q.nameEn,
+                      selected: filter.quality == q.name,
+                      onTap: () => notifier.setQuality(
+                        filter.quality == q.name ? null : q.name,
+                      ),
                     ),
                   ),
                 ),
@@ -687,9 +688,9 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
   late final TextEditingController _rateCtrl;
   late final TextEditingController _yearCtrl;
 
-  String _category = itemsCategories.first;
-  String _subCategory = itemsSubCategories.first;
-  String _quality = itemsQualities.first;
+  String _category = ItemsCategories.values.first.name;
+  String _subCategory = ItemsSubCategories.values.first.name;
+  String _quality = ItemQuality.values.first.name;
   bool _loading = false;
 
   @override
@@ -705,11 +706,15 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
     );
     _yearCtrl = TextEditingController(text: e?.year ?? '');
     if (e != null) {
-      _category = e.category.isNotEmpty ? e.category : itemsCategories.first;
+      _category = e.category.isNotEmpty
+          ? e.category
+          : ItemsCategories.values.first.name;
       _subCategory = e.subCategory.isNotEmpty
           ? e.subCategory
-          : itemsSubCategories.first;
-      _quality = e.quality.isNotEmpty ? e.quality : itemsQualities.first;
+          : ItemsSubCategories.values.first.name;
+      _quality = e.quality.isNotEmpty
+          ? e.quality
+          : ItemQuality.values.first.name;
     }
   }
 
@@ -858,19 +863,17 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                     Row(
                       children: [
                         Expanded(
-                          child: _DDropdown(
+                          child: _CatDropdown(
                             label: 'Category',
                             value: _category,
-                            items: itemsCategories,
                             onChanged: (v) => setState(() => _category = v!),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _DDropdown(
+                          child: _SubCatDropdown(
                             label: 'Sub-category',
                             value: _subCategory,
-                            items: itemsSubCategories,
                             onChanged: (v) => setState(() => _subCategory = v!),
                           ),
                         ),
@@ -880,10 +883,9 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                     Row(
                       children: [
                         Expanded(
-                          child: _DDropdown(
+                          child: _SubCatDropdown(
                             label: 'Quality',
                             value: _quality,
-                            items: itemsQualities,
                             onChanged: (v) => setState(() => _quality = v!),
                           ),
                         ),
@@ -1061,15 +1063,13 @@ class _DField extends StatelessWidget {
   }
 }
 
-class _DDropdown extends StatelessWidget {
+class _CatDropdown extends StatelessWidget {
   final String label, value;
-  final List<String> items;
   final void Function(String?) onChanged;
 
-  const _DDropdown({
+  const _CatDropdown({
     required this.label,
     required this.value,
-    required this.items,
     required this.onChanged,
   });
 
@@ -1085,7 +1085,7 @@ class _DDropdown extends StatelessWidget {
         fontSize: 13,
       ),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: label.toString(),
         labelStyle: const TextStyle(
           color: AdminColors.textSecondary,
           fontFamily: 'DM Sans',
@@ -1110,8 +1110,62 @@ class _DDropdown extends StatelessWidget {
           borderSide: const BorderSide(color: AdminColors.primary, width: 1.5),
         ),
       ),
-      items: items
-          .map((i) => DropdownMenuItem(value: i, child: Text(i)))
+      items: ItemsCategories.values
+          .map((i) => DropdownMenuItem(value: i.name, child: Text(i.nameEn)))
+          .toList(),
+    );
+  }
+}
+
+class _SubCatDropdown extends StatelessWidget {
+  final String label, value;
+  final void Function(String?) onChanged;
+
+  const _SubCatDropdown({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      initialValue: value,
+      onChanged: onChanged,
+      dropdownColor: AdminColors.surfaceRaised,
+      style: const TextStyle(
+        color: AdminColors.textPrimary,
+        fontFamily: 'DM Sans',
+        fontSize: 13,
+      ),
+      decoration: InputDecoration(
+        labelText: label.toString(),
+        labelStyle: const TextStyle(
+          color: AdminColors.textSecondary,
+          fontFamily: 'DM Sans',
+          fontSize: 12,
+        ),
+        filled: true,
+        fillColor: AdminColors.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AdminColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AdminColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AdminColors.primary, width: 1.5),
+        ),
+      ),
+      items: ItemsSubCategories.values
+          .map((i) => DropdownMenuItem(value: i.name, child: Text(i.nameEn)))
           .toList(),
     );
   }

@@ -1,9 +1,9 @@
 # downloadak3alaya
 
-- login
-- add categories
-- add subcategories
-- add qualities
+- ## login
+- ## add categories
+- ## add subcategories
+- ## add qualities
 - add eposides count for item and sessions
 - in orders , list them in another page
 - remove instapay
@@ -18,3 +18,7 @@
 - ## hero section
 - mb to gb
 - arabic and english
+- see more buttons
+- items be in the first tab and make tables relatime
+- theme only light
+- add version number

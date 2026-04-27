@@ -22,19 +22,19 @@ class WebsiteFooter extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildFooterColumn("Categories", itemsCategories),
-                _buildFooterColumn("Sub Categories", itemsSubCategories),
-                _buildFooterColumn("Contact & Social", [
-                  "WhatsApp",
-                  "Facebook",
-                  "Email",
-                  "Address",
-                ]),
-                _buildFooterColumn("Information", [
-                  "FAQ",
-                  "Terms",
-                  "Privacy Policy",
-                ]),
+                _buildFooterColumn("Categories"),
+                // _buildFooterColumn("Sub Categories"),
+                // _buildFooterColumn("Contact & Social", [
+                //   "WhatsApp",
+                //   "Facebook",
+                //   "Email",
+                //   "Address",
+                // ]),
+                // _buildFooterColumn("Information", [
+                //   "FAQ",
+                //   "Terms",
+                //   "Privacy Policy",
+                // ]),
               ],
             )
           else
@@ -53,7 +53,7 @@ class WebsiteFooter extends StatelessWidget {
     );
   }
 
-  Widget _buildFooterColumn(String title, List<String> links) {
+  Widget _buildFooterColumn(String title) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -66,11 +66,11 @@ class WebsiteFooter extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        ...links.map(
+        ...ItemsCategories.values.map(
           (link) => Padding(
             padding: const EdgeInsets.only(bottom: 8.0),
             child: Text(
-              link,
+              link.nameEn,
               style: const TextStyle(color: Colors.grey, fontSize: 14),
             ),
           ),
