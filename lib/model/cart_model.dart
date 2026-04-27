@@ -6,7 +6,7 @@ class CartModel {
   final DiskModel? selectedDisk;
   final bool deliveryNeeded;
   final bool diskOrdered;
-  final String paymentMethod; // 'cash', 'wallet', 'instaPay'
+  final String paymentMethod; // 'cash', 'wallet'
   CartModel({
     required this.items,
     this.selectedDisk,

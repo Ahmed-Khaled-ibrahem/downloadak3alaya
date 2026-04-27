@@ -567,12 +567,6 @@ Widget _buildPaymentMethod(
       'icon': Icons.account_balance_wallet_rounded,
       'color': AppColors.info,
     },
-    {
-      'id': 'instaPay',
-      'label': 'InstaPay',
-      'icon': Icons.bolt_rounded,
-      'color': AppColors.accent,
-    },
   ];
 
   return Row(

@@ -7,6 +7,7 @@ import '../../view/home/home_screen.dart';
 import '../../view/favourites/favourites_screen.dart';
 import '../../view/orders/orders_history_screen.dart';
 import '../../view/splash/splash_screen.dart';
+import '../../view/static_pages/static_pages.dart';
 import '../wrapper/app_wrapper.dart';
 
 final _rootNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
@@ -65,6 +66,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: 'orders',
             pageBuilder: (context, state) =>
                 _fadePage(state: state, child: const OrdersHistoryScreen()),
+          ),
+          GoRoute(
+            path: '/privacy',
+            name: 'privacy',
+            pageBuilder: (context, state) =>
+                _fadePage(state: state, child: const PrivacyScreen()),
+          ),
+          GoRoute(
+            path: '/terms',
+            name: 'terms',
+            pageBuilder: (context, state) =>
+                _fadePage(state: state, child: const TermsScreen()),
+          ),
+          GoRoute(
+            path: '/faq',
+            name: 'faq',
+            pageBuilder: (context, state) =>
+                _fadePage(state: state, child: const FAQScreen()),
           ),
         ],
       ),

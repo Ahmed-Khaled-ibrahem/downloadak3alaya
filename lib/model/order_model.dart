@@ -2,7 +2,7 @@ import 'disk_model.dart';
 
 enum OrderStatus { pending, completed, cancelled }
 
-enum PaymentMethod { cash, wallet, instaPay }
+enum PaymentMethod { cash, wallet }
 
 class OrderModel {
   final int id;
@@ -81,8 +81,6 @@ class OrderModel {
 
   String get paymentMethodLabel {
     switch (paymentMethod) {
-      case 'instaPay':
-        return 'InstaPay';
       case 'wallet':
         return 'Wallet';
       case 'cash':

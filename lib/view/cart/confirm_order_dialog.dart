@@ -433,8 +433,6 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     switch (method) {
       case 'wallet':
         return 'Wallet';
-      case 'instaPay':
-        return 'InstaPay';
       case 'cash':
       default:
         return 'Cash';
