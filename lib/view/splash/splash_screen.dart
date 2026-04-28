@@ -140,6 +140,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
                   // app name / tagline (optional — remove if not needed)
                   Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       ShaderMask(
                         shaderCallback: (bounds) => const LinearGradient(
@@ -147,6 +148,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         ).createShader(bounds),
                         child: const Text(
                           'DOWNLOADAk 3ALAYA',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 28,
@@ -158,6 +160,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       const SizedBox(height: 6),
                       Text(
                         'Unlimited movies and series',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.45),
                           fontSize: 13,

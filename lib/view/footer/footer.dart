@@ -246,7 +246,7 @@ class WebsiteFooter extends ConsumerWidget {
                 ),
               ),
               Text(
-                "V 1.0.0",
+                "V 1.1.0",
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.3),
                   fontSize: 12,

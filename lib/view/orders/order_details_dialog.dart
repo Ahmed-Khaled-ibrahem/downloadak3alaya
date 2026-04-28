@@ -7,6 +7,7 @@ import '../../model/order_model.dart';
 import '../../model/profile_model.dart';
 import '../../providers/items/stream_items_provider.dart';
 import '../../repo/profiles_repo.dart';
+import 'order_items_screen.dart';
 
 class OrderDetailsDialog extends ConsumerStatefulWidget {
   final OrderModel order;
@@ -39,7 +40,9 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
   Future<void> _loadClientProfile() async {
     setState(() => _loadingProfile = true);
     try {
-      final profile = await ProfilesRepository.fetchProfileById(widget.order.clientId);
+      final profile = await ProfilesRepository.fetchProfileById(
+        widget.order.clientId,
+      );
       if (mounted) setState(() => _clientProfile = profile);
     } finally {
       if (mounted) setState(() => _loadingProfile = false);
@@ -92,8 +95,9 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Theme.of(context).primaryColor.withOpacity(0.1),
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(16)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(16),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -136,31 +140,40 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                       const SizedBox(height: 20),
                     ],
 
-                    const Text(
-                      'Items',
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
-                    const SizedBox(height: 12),
-
-                    itemsAsync.when(
-                      data: (allItems) {
-                        final orderItems = allItems
-                            .where((item) =>
-                                widget.order.itemsIds.contains(item.id))
-                            .toList();
-                        if (orderItems.isEmpty) {
-                          return const Text('Items no longer available');
-                        }
-                        return Column(
-                          children: orderItems
-                              .map((item) => _OrderItemTile(item: item))
-                              .toList(),
-                        );
-                      },
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
-                      error: (_, __) => const Text('Failed to load items'),
+                    const SizedBox(height: 20),
+                    Center(
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    OrderItemsScreen(order: widget.order),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.grid_view_rounded, size: 20),
+                          label: const Text('View Items Details'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).primaryColor.withOpacity(0.1),
+                            foregroundColor: Theme.of(context).primaryColor,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(
+                                color: Theme.of(
+                                  context,
+                                ).primaryColor.withOpacity(0.2),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
 
                     const Divider(height: 32),
@@ -242,7 +255,8 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                   onTap: () => _changeStatus(OrderStatus.completed),
                 ),
               ),
-            if (_currentStatus != OrderStatus.completed) const SizedBox(width: 8),
+            if (_currentStatus != OrderStatus.completed)
+              const SizedBox(width: 8),
             if (_currentStatus != OrderStatus.cancelled)
               Expanded(
                 child: _statusButton(
@@ -320,7 +334,10 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
           Text(
             label,
             style: TextStyle(
-                color: color, fontWeight: FontWeight.w600, fontSize: 14),
+              color: color,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
           ),
         ],
       ),
@@ -331,18 +348,26 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Services',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        const Text(
+          'Services',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           children: [
             if (widget.order.diskOrdered)
               _buildServiceChip(
-                  Icons.disc_full, 'Disk Included', Colors.purple),
+                Icons.disc_full,
+                'Disk Included',
+                Colors.purple,
+              ),
             if (widget.order.deliveryOrdered)
               _buildServiceChip(
-                  Icons.delivery_dining, 'Delivery Included', Colors.blue),
+                Icons.delivery_dining,
+                'Delivery Included',
+                Colors.blue,
+              ),
           ],
         ),
         const SizedBox(height: 20),
@@ -354,8 +379,10 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Client Information',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        const Text(
+          'Client Information',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
         const SizedBox(height: 12),
         if (_loadingProfile)
           const SizedBox(
@@ -395,10 +422,8 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                     'assets/images/whatsapp.png',
                     width: 28,
                     height: 28,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.chat,
-                      color: Color(0xFF25D366),
-                    ),
+                    errorBuilder: (_, __, ___) =>
+                        const Icon(Icons.chat, color: Color(0xFF25D366)),
                   ),
                   tooltip: 'Open WhatsApp',
                   padding: EdgeInsets.zero,
@@ -429,9 +454,14 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         children: [
           Icon(icon, size: 18, color: color),
           const SizedBox(width: 8),
-          Text(label,
-              style: TextStyle(
-                  color: color, fontWeight: FontWeight.w600, fontSize: 13)),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
+          ),
         ],
       ),
     );
@@ -441,13 +471,13 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Payment Summary',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        const Text(
+          'Payment Summary',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
         const SizedBox(height: 12),
-        _buildSummaryRow(
-            'Payment Method', widget.order.paymentMethodLabel),
-        if (widget.order.diskOrdered &&
-            widget.order.selectedDisk != null)
+        _buildSummaryRow('Payment Method', widget.order.paymentMethodLabel),
+        if (widget.order.diskOrdered && widget.order.selectedDisk != null)
           _buildSummaryRow('Disk', widget.order.selectedDisk!.englishName),
         const Divider(height: 16),
         _buildSummaryRow(
@@ -482,93 +512,21 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: TextStyle(
-                color: Colors.grey[700],
-                fontWeight:
-                    isBold ? FontWeight.w600 : FontWeight.normal,
-              )),
-          Text(value,
-              style: TextStyle(
-                fontWeight:
-                    isBold ? FontWeight.bold : FontWeight.w600,
-                color: valueColor,
-              )),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.grey[700],
+              fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+              color: valueColor,
+            ),
+          ),
         ],
-      ),
-    );
-  }
-}
-
-class _OrderItemTile extends StatelessWidget {
-  final ItemModel item;
-  const _OrderItemTile({required this.item});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      color: Colors.grey[100],
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: Image.network(
-                item.image,
-                width: 50,
-                height: 70,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  width: 50,
-                  height: 70,
-                  color: Colors.grey[300],
-                  child: const Icon(Icons.movie, size: 24),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${item.year} • ${item.category}',
-                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(Icons.star, size: 12, color: Colors.amber[700]),
-                      const SizedBox(width: 4),
-                      Text(item.rate.toString(),
-                          style: TextStyle(
-                              color: Colors.grey[600], fontSize: 12)),
-                      const SizedBox(width: 12),
-                      Icon(Icons.high_quality,
-                          size: 12, color: Colors.blue[700]),
-                      const SizedBox(width: 4),
-                      Text(item.quality,
-                          style: TextStyle(
-                              color: Colors.grey[600], fontSize: 12)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,9 +1,11 @@
+import 'package:downloadak3alaya/const/items_categories.dart';
 import 'package:downloadak3alaya/model/item_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../providers/cart/cart_provider.dart';
 import '../../../providers/favourites/favourites_provider.dart';
+import '../../../providers/global/global_provider.dart';
 import 'item_details_dialog.dart';
 import '../../login/login_dialog.dart';
 
@@ -71,6 +73,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                         Image.network(
                           widget.item.image,
                           fit: BoxFit.cover,
+                          height: double.infinity,
                           width: double.infinity,
                           loadingBuilder: (context, child, progress) {
                             if (progress == null) return child;
@@ -122,7 +125,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                   ? Icons.favorite
                                   : Icons.favorite_border,
                               color: isFavourite ? Colors.red : Colors.white,
-                              size: 20,
+                              size: 25,
                             ),
                             onPressed: () {
                               final user =
@@ -146,15 +149,8 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                         Positioned(
                           bottom: 4,
                           right: 4,
-                          child: IconButton(
-                            icon: Icon(
-                              isInCart
-                                  ? Icons.shopping_cart
-                                  : Icons.shopping_cart_outlined,
-                              color: isInCart ? Colors.green : Colors.white,
-                              size: 20,
-                            ),
-                            onPressed: () {
+                          child: GestureDetector(
+                            onTap: () {
                               final user =
                                   Supabase.instance.client.auth.currentUser;
                               if (user == null) {
@@ -177,6 +173,63 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                     .addItem(widget.item);
                               }
                             },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 350),
+                              curve: Curves.easeInOut,
+                              height: 36,
+                              width: isInCart ? 148 : 36,
+                              decoration: BoxDecoration(
+                                color: isInCart
+                                    ? const Color(0xFF16A34A)
+                                    : Colors.grey,
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 300),
+                                    transitionBuilder: (child, anim) =>
+                                        RotationTransition(
+                                          turns: anim,
+                                          child: ScaleTransition(
+                                            scale: anim,
+                                            child: child,
+                                          ),
+                                        ),
+                                    child: Icon(
+                                      isInCart
+                                          ? Icons.check_rounded
+                                          : Icons.add_rounded,
+                                      key: ValueKey(isInCart),
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  AnimatedSize(
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                    child: isInCart
+                                        ? const Padding(
+                                            padding: EdgeInsets.only(
+                                              left: 6,
+                                              right: 4,
+                                            ),
+                                            child: Text(
+                                              'Added to cart',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -194,14 +247,63 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                   ),
                 ),
                 Text(
-                  "${widget.item.year} • ${widget.item.category == 'Series' ? 'Series' : 'Movie'}",
-                  style: TextStyle(color: Colors.grey[400], fontSize: 12),
+                  "${widget.item.year} • ${_getCategory(widget.item.category, false)}",
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
+                const SizedBox(height: 4),
+                _buildPrice(ref),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  String _getCategory(String category, bool isArabic) {
+    final ItemsCategories cat = ItemsCategories.values.firstWhere(
+      (element) => element.name == category,
+      orElse: () => ItemsCategories.hindiMovies,
+    );
+    return isArabic ? cat.nameAr : cat.nameEn;
+  }
+
+  Widget _buildPrice(WidgetRef ref) {
+    final globalAsync = ref.watch(globalVariablesProvider);
+    return globalAsync.when(
+      data: (global) {
+        final double basePrice =
+            (widget.item.size * global.pricePerGiGa) / 100.0;
+        final double discountedPrice =
+            basePrice * (1 - global.discountPercentage);
+        final hasDiscount = global.discountPercentage > 0;
+
+        return Row(
+          children: [
+            if (hasDiscount) ...[
+              Text(
+                "${basePrice.toStringAsFixed(0)} EGP",
+                style: const TextStyle(
+                  color: Colors.grey,
+                  fontSize: 11,
+                  decoration: TextDecoration.lineThrough,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              "${discountedPrice.toStringAsFixed(0)} EGP",
+              style: const TextStyle(
+                color: Colors.redAccent,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        );
+      },
+      loading: () => const SizedBox(height: 16),
+      error: (_, __) => const SizedBox(),
     );
   }
 }

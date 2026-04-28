@@ -26,7 +26,7 @@ class FavouritesScreen extends ConsumerWidget {
                 vertical: 24,
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
                     "My Favourites",
@@ -39,18 +39,23 @@ class FavouritesScreen extends ConsumerWidget {
                   itemsAsync.when(
                     data: (items) {
                       if (items.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Padding(
-                            padding: EdgeInsets.all(64.0),
-                            child: Column(
-                              children: [
-                                Icon(Icons.favorite_border, size: 64, color: Colors.grey),
-                                SizedBox(height: 16),
-                                Text(
-                                  "No favourites added yet.",
-                                  style: TextStyle(color: Colors.grey),
-                                ),
-                              ],
+                            padding: const EdgeInsets.all(64.0),
+                            child: SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.5 ,
+                              child: const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.favorite_border, size: 64, color: Colors.grey),
+                                  SizedBox(height: 16),
+                                  Text(
+                                    "No favourites added yet.",
+                                    style: TextStyle(color: Colors.grey),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         );

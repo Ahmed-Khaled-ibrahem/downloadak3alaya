@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:toastification/toastification.dart';
 
+// final appDomain = 'https://wheat-magpie-657659.hostingersite.com/';
+
 class App extends ConsumerWidget {
   const App({super.key});
 

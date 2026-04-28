@@ -27,9 +27,7 @@ class FindScreen extends ConsumerWidget {
           SingleChildScrollView(
             child: Column(
               children: [
-                const NavBar(
-                  onlyLogo: true,
-                ),
+                const NavBar(onlyLogo: true),
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: isMobile ? 16 : 64,
@@ -40,7 +38,8 @@ class FindScreen extends ConsumerWidget {
                     children: [
                       Text(
                         "Find Your Favorite Content",
-                        style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                        style: Theme.of(context).textTheme.displayMedium
+                            ?.copyWith(
                               fontSize: isMobile ? 28 : 40,
                               fontWeight: FontWeight.bold,
                             ),
@@ -49,7 +48,8 @@ class FindScreen extends ConsumerWidget {
                       _buildFilters(context, ref, filter, isMobile),
                       const SizedBox(height: 48),
                       itemsAsync.when(
-                        data: (items) => _buildResultsGrid(context, items, isMobile),
+                        data: (items) =>
+                            _buildResultsGrid(context, items, isMobile),
                         loading: () => const Center(
                           child: Padding(
                             padding: EdgeInsets.all(64.0),
@@ -60,7 +60,8 @@ class FindScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 48),
                       countAsync.when(
-                        data: (count) => _buildPagination(context, ref, filter, count),
+                        data: (count) =>
+                            _buildPagination(context, ref, filter, count),
                         loading: () => const SizedBox(),
                         error: (e, s) => const SizedBox(),
                       ),
@@ -97,7 +98,8 @@ class FindScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: TextField(
-                  onChanged: (v) => ref.read(itemFilterProvider.notifier).setSearch(v),
+                  onChanged: (v) =>
+                      ref.read(itemFilterProvider.notifier).setSearch(v),
                   decoration: InputDecoration(
                     hintText: "Search by title...",
                     prefixIcon: const Icon(Icons.search),
@@ -121,7 +123,8 @@ class FindScreen extends ConsumerWidget {
                 label: "Category",
                 value: itemFilter.category,
                 items: [null, ...ItemsCategories.values.map((e) => e.name)],
-                onChanged: (v) => ref.read(itemFilterProvider.notifier).setCategory(v),
+                onChanged: (v) =>
+                    ref.read(itemFilterProvider.notifier).setCategory(v),
                 itemLabel: (v) => ItemsCategories.values
                     .firstWhere((e) => e.name == v)
                     .nameEn,
@@ -140,16 +143,17 @@ class FindScreen extends ConsumerWidget {
                 label: "Quality",
                 value: itemFilter.quality,
                 items: [null, ...ItemQuality.values.map((e) => e.name)],
-                onChanged: (v) => ref.read(itemFilterProvider.notifier).setQuality(v),
-                itemLabel: (v) => ItemQuality.values
-                    .firstWhere((e) => e.name == v)
-                    .nameEn,
+                onChanged: (v) =>
+                    ref.read(itemFilterProvider.notifier).setQuality(v),
+                itemLabel: (v) =>
+                    ItemQuality.values.firstWhere((e) => e.name == v).nameEn,
               ),
               _buildDropdown(
                 label: "Sort By",
                 value: itemFilter.sortBy,
                 items: const ['added_at', 'title', 'rate', 'year'],
-                onChanged: (v) => ref.read(itemFilterProvider.notifier).setSortBy(v!),
+                onChanged: (v) =>
+                    ref.read(itemFilterProvider.notifier).setSortBy(v!),
                 itemLabel: (v) {
                   switch (v) {
                     case 'title':
@@ -164,9 +168,12 @@ class FindScreen extends ConsumerWidget {
                 },
               ),
               IconButton(
-                onPressed: () => ref.read(itemFilterProvider.notifier).toggleSort(),
+                onPressed: () =>
+                    ref.read(itemFilterProvider.notifier).toggleSort(),
                 icon: Icon(
-                  itemFilter.sortAsc ? Icons.arrow_upward : Icons.arrow_downward,
+                  itemFilter.sortAsc
+                      ? Icons.arrow_upward
+                      : Icons.arrow_downward,
                   color: Colors.red,
                 ),
                 tooltip: "Toggle Sort Direction",
@@ -195,6 +202,7 @@ class FindScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -208,8 +216,10 @@ class FindScreen extends ConsumerWidget {
               return DropdownMenuItem<T>(
                 value: item,
                 child: Text(
-                  item == null ? "All" : (itemLabel != null ? itemLabel(item) : item.toString()),
-                  style: const TextStyle(fontSize: 14),
+                  item == null
+                      ? "All"
+                      : (itemLabel != null ? itemLabel(item) : item.toString()),
+                  style: const TextStyle(fontSize: 14, color: Colors.white),
                 ),
               );
             }).toList(),
@@ -223,14 +233,21 @@ class FindScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildResultsGrid(BuildContext context, List<ItemModel> items, bool isMobile) {
+  Widget _buildResultsGrid(
+    BuildContext context,
+    List<ItemModel> items,
+    bool isMobile,
+  ) {
     if (items.isEmpty) {
       return const Center(
         child: Column(
           children: [
             Icon(Icons.search_off, size: 64, color: Colors.grey),
             SizedBox(height: 16),
-            Text("No results found matching your filters.", style: TextStyle(color: Colors.grey)),
+            Text(
+              "No results found matching your filters.",
+              style: TextStyle(color: Colors.grey),
+            ),
           ],
         ),
       );
@@ -240,7 +257,9 @@ class FindScreen extends ConsumerWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: isMobile ? 2 : (MediaQuery.of(context).size.width > 1200 ? 6 : 4),
+        crossAxisCount: isMobile
+            ? 2
+            : (MediaQuery.of(context).size.width > 1200 ? 6 : 4),
         crossAxisSpacing: 16,
         mainAxisSpacing: 24,
         childAspectRatio: 0.7,
@@ -263,7 +282,11 @@ class FindScreen extends ConsumerWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
-          onPressed: filter.page > 1 ? () => ref.read(itemFilterProvider.notifier).setPage(filter.page - 1) : null,
+          onPressed: filter.page > 1
+              ? () => ref
+                    .read(itemFilterProvider.notifier)
+                    .setPage(filter.page - 1)
+              : null,
           icon: const Icon(Icons.chevron_left),
         ),
         const SizedBox(width: 16),
@@ -274,19 +297,27 @@ class FindScreen extends ConsumerWidget {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
               child: InkWell(
-                onTap: () => ref.read(itemFilterProvider.notifier).setPage(pageNum),
+                onTap: () =>
+                    ref.read(itemFilterProvider.notifier).setPage(pageNum),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: isCurrent ? Colors.red : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: isCurrent ? Colors.red : Colors.white10),
+                    border: Border.all(
+                      color: isCurrent ? Colors.red : Colors.white10,
+                    ),
                   ),
                   child: Text(
                     pageNum.toString(),
                     style: TextStyle(
                       color: isCurrent ? Colors.white : Colors.grey,
-                      fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isCurrent
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                 ),
@@ -296,7 +327,11 @@ class FindScreen extends ConsumerWidget {
         ),
         const SizedBox(width: 16),
         IconButton(
-          onPressed: filter.page < totalPages ? () => ref.read(itemFilterProvider.notifier).setPage(filter.page + 1) : null,
+          onPressed: filter.page < totalPages
+              ? () => ref
+                    .read(itemFilterProvider.notifier)
+                    .setPage(filter.page + 1)
+              : null,
           icon: const Icon(Icons.chevron_right),
         ),
       ],
