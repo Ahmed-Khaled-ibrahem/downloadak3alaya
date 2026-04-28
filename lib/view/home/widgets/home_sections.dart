@@ -400,11 +400,13 @@ class SubCategorySection extends ConsumerWidget {
 class MovieHorizontalList extends StatelessWidget {
   final String title;
   final List<ItemModel> movies;
+  final VoidCallback? onSeeAll;
 
   const MovieHorizontalList({
     super.key,
     required this.title,
     required this.movies,
+    this.onSeeAll,
   });
 
   @override
@@ -428,13 +430,14 @@ class MovieHorizontalList extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              TextButton(
-                onPressed: () {},
-                child: const Text(
-                  "See All",
-                  style: TextStyle(color: Colors.red),
+              if (onSeeAll != null)
+                TextButton(
+                  onPressed: onSeeAll,
+                  child: const Text(
+                    "See All",
+                    style: TextStyle(color: Colors.red),
+                  ),
                 ),
-              ),
             ],
           ),
         ),

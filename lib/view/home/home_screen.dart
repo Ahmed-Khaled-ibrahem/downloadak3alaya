@@ -1,6 +1,8 @@
+import 'package:go_router/go_router.dart';
 import 'package:downloadak3alaya/view/home/widgets/home_sections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../providers/items/filter_provider.dart';
 import '../../providers/items/stream_items_provider.dart';
 import '../admin/admin_bar.dart';
 import '../cart/floating_cart_button.dart';
@@ -12,70 +14,131 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recentItems = ref.watch(itemsStreamProvider);
-    final mostOrderedItems = ref.watch(mostOrderedStreamProvider);
     return Scaffold(
       body: Stack(
         children: [
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                const AdminBar(),
-                // 1. Navigation Bar (Logo, Cart, Profile)
-                const NavBar(
+          CustomScrollView(
+            slivers: [
+              const SliverToBoxAdapter(child: AdminBar()),
+              // 1. Navigation Bar (Logo, Cart, Profile)
+              const SliverToBoxAdapter(
+                child: NavBar(
                   onlyLogo: false,
                 ),
-                // 2. Hero Section
-                recentItems.when(
-                  data: (items) => HeroSection(
-                    featuredItem: items.isNotEmpty ? items.first : null,
+              ),
+              // 2. Hero Section
+              SliverToBoxAdapter(
+                child: RepaintBoundary(
+                  child: Consumer(
+                    builder: (context, ref, child) {
+                      final recentItems = ref.watch(itemsStreamProvider);
+                      return recentItems.when(
+                        data: (items) => HeroSection(
+                          featuredItem: items.isNotEmpty ? items.first : null,
+                        ),
+                        loading: () => const HeroSection(),
+                        error: (e, s) => const HeroSection(),
+                      );
+                    },
                   ),
-                  loading: () => const HeroSection(),
-                  error: (e, s) => const HeroSection(),
                 ),
-                const SizedBox(height: 48),
-                // 3. Category Cards
-                const CategorySection(),
-                const SizedBox(height: 32),
-                // Sub Category Cards
-                const SubCategorySection(),
-                const SizedBox(height: 64),
-                // 4. Recent Added Section (Horizontal List)
-                recentItems.when(
-                  data: (items) =>
-                      MovieHorizontalList(title: "Recently Added", movies: items),
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, s) => Center(child: Text("Error loading items: $e")),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 48)),
+              // 3. Category Cards
+              const SliverToBoxAdapter(
+                child: RepaintBoundary(child: CategorySection()),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 32)),
+              // Sub Category Cards
+              const SliverToBoxAdapter(
+                child: RepaintBoundary(child: SubCategorySection()),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 64)),
+              // 4. Recent Added Section (Horizontal List)
+              SliverToBoxAdapter(
+                child: RepaintBoundary(
+                  child: Consumer(
+                    builder: (context, ref, child) {
+                      final recentItems = ref.watch(itemsStreamProvider);
+                      return recentItems.when(
+                        data: (items) => MovieHorizontalList(
+                          title: "Recently Added",
+                          movies: items,
+                          onSeeAll: () {
+                            ref.read(itemFilterProvider.notifier).reset();
+                            ref
+                                .read(itemFilterProvider.notifier)
+                                .setSortBy('added_at');
+                            context.goNamed('find');
+                          },
+                        ),
+                        loading: () =>
+                            const Center(child: CircularProgressIndicator()),
+                        error: (e, s) =>
+                            Center(child: Text("Error loading items: $e")),
+                      );
+                    },
+                  ),
                 ),
+              ),
 
-                const SizedBox(height: 64),
-                mostOrderedItems.when(
-                  data: (items) =>
-                      MovieHorizontalList(title: "Best Choices", movies: items),
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, s) => Center(child: Text("Error loading items: $e")),
+              const SliverToBoxAdapter(child: SizedBox(height: 64)),
+              SliverToBoxAdapter(
+                child: RepaintBoundary(
+                  child: Consumer(
+                    builder: (context, ref, child) {
+                      final mostOrderedItems =
+                          ref.watch(mostOrderedStreamProvider);
+                      return mostOrderedItems.when(
+                        data: (items) => MovieHorizontalList(
+                          title: "Best Choices",
+                          movies: items,
+                          onSeeAll: () {
+                            ref.read(itemFilterProvider.notifier).reset();
+                            ref
+                                .read(itemFilterProvider.notifier)
+                                .setSortBy('rate');
+                            context.goNamed('find');
+                          },
+                        ),
+                        loading: () =>
+                            const Center(child: CircularProgressIndicator()),
+                        error: (e, s) =>
+                            Center(child: Text("Error loading items: $e")),
+                      );
+                    },
+                  ),
                 ),
+              ),
 
-                const SizedBox(height: 64),
-                ref.watch(frequentItemsStreamProvider).when(
-                      data: (items) => items.isEmpty
-                          ? const SizedBox()
-                          : MovieHorizontalList(
-                              title: "Frequent Ordered",
-                              movies: items,
-                            ),
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
-                      error: (e, s) =>
-                          Center(child: Text("Error loading items: $e")),
-                    ),
+              const SliverToBoxAdapter(child: SizedBox(height: 64)),
+              SliverToBoxAdapter(
+                child: RepaintBoundary(
+                  child: Consumer(
+                    builder: (context, ref, child) {
+                      return ref.watch(frequentItemsStreamProvider).when(
+                            data: (items) => items.isEmpty
+                                ? const SizedBox()
+                                : MovieHorizontalList(
+                                    title: "Frequent Ordered",
+                                    movies: items,
+                                    onSeeAll: null,
+                                  ),
+                            loading: () => const Center(
+                                child: CircularProgressIndicator()),
+                            error: (e, s) =>
+                                Center(child: Text("Error loading items: $e")),
+                          );
+                    },
+                  ),
+                ),
+              ),
 
-                const SizedBox(height: 80),
+              const SliverToBoxAdapter(child: SizedBox(height: 80)),
 
-                // 6. Website Footer
-                const WebsiteFooter(),
-              ],
-            ),
+              // 6. Website Footer
+              const SliverToBoxAdapter(child: WebsiteFooter()),
+            ],
           ),
           // Floating Cart Button
           const FloatingCartButton(),

@@ -8,88 +8,100 @@ class CartDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cart = ref.watch(cartProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark
-        ? AppColors.darkBackground
-        : AppColors.lightBackground;
-    final surfaceColor = isDark
-        ? AppColors.darkSurface
-        : AppColors.lightSurface;
+    final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
+    final textPrimary =
+        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary =
+        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark
-        ? AppColors.darkTextPrimary
-        : AppColors.lightTextPrimary;
-    final textSecondary = isDark
-        ? AppColors.darkTextSecondary
-        : AppColors.lightTextSecondary;
 
     return Scaffold(
       backgroundColor: bgColor,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: textPrimary,
-                    ),
-                    tooltip: 'Back',
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Shopping Cart',
-                    style: AppTextStyles.headlineSmall.copyWith(
-                      color: textPrimary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Spacer(),
-                  if (cart.items.isNotEmpty)
-                    TextButton.icon(
-                      onPressed: () => _showClearConfirmation(context, ref),
-                      icon: const Icon(
-                        Icons.delete_sweep_outlined,
-                        color: Colors.redAccent,
-                        size: 20,
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            sliver: SliverToBoxAdapter(
+              child: Consumer(
+                builder: (context, ref, child) {
+                  final cart = ref.watch(cartProvider);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: () => Navigator.pop(context),
+                            icon: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: textPrimary,
+                            ),
+                            tooltip: 'Back',
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Shopping Cart',
+                            style: AppTextStyles.headlineSmall.copyWith(
+                              color: textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Spacer(),
+                          if (cart.items.isNotEmpty)
+                            TextButton.icon(
+                              onPressed: () =>
+                                  _showClearConfirmation(context, ref),
+                              icon: const Icon(
+                                Icons.delete_sweep_outlined,
+                                color: Colors.redAccent,
+                                size: 20,
+                              ),
+                              label: const Text(
+                                'Clear Cart',
+                                style: TextStyle(color: Colors.redAccent),
+                              ),
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                      label: const Text(
-                        'Clear Cart',
-                        style: TextStyle(color: Colors.redAccent),
-                      ),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ),
-                ],
+                      const SizedBox(height: 32),
+                      if (cart.items.isEmpty) _buildEmptyState(textSecondary),
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 32),
-              cart.items.isEmpty
-                  ? _buildEmptyState(textSecondary)
-                  : _buildItemsList(
-                      context,
-                      ref,
-                      cart,
-                      surfaceColor,
-                      borderColor,
-                      textPrimary,
-                      textSecondary,
-                    ),
-            ],
+            ),
           ),
-        ),
+          Consumer(
+            builder: (context, ref, child) {
+              final cart = ref.watch(cartProvider);
+              if (cart.items.isEmpty) return const SliverToBoxAdapter();
+              return SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                sliver: _buildItemsList(
+                  context,
+                  ref,
+                  cart,
+                  surfaceColor,
+                  borderColor,
+                  textPrimary,
+                  textSecondary,
+                ),
+              );
+            },
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 32)),
+        ],
       ),
     );
   }
@@ -137,7 +149,7 @@ class CartDetailsScreen extends ConsumerWidget {
     Color textSecondary,
   ) {
     final width = MediaQuery.of(context).size.width;
-    
+
     // Significantly more compact responsive column count
     int crossAxisCount = 3; // Minimum 3 on very small phones
     if (width > 1600) {
@@ -152,138 +164,141 @@ class CartDetailsScreen extends ConsumerWidget {
       crossAxisCount = 4;
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: cart.items.length,
+    return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: 8,
         mainAxisSpacing: 12,
         childAspectRatio: 0.7, // Compact but vertical
       ),
-      itemBuilder: (context, index) {
-        final item = cart.items[index];
-        return MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Container(
-            decoration: BoxDecoration(
-              color: surfaceColor,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: borderColor, width: 0.5),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final item = cart.items[index];
+          return RepaintBoundary(
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: surfaceColor,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: borderColor, width: 0.5),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
                   children: [
-                    Expanded(
-                      flex: 3, // Smaller image area
-                      child: Stack(
-                        children: [
-                          Image.network(
-                            item.image,
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: borderColor.withOpacity(0.2),
-                              child: const Center(
-                                child: Icon(Icons.movie_outlined, size: 24),
-                              ),
-                            ),
-                          ),
-                          Positioned.fill(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.black.withOpacity(0.3),
-                                    Colors.transparent,
-                                  ],
-                                  stops: const [0.0, 0.3],
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3, // Smaller image area
+                          child: Stack(
+                            children: [
+                              Image.network(
+                                item.image,
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.cover,
+                                cacheWidth: 200, // Compact grid cards need small cache
+                                errorBuilder: (_, __, ___) => Container(
+                                  color: borderColor.withOpacity(0.2),
+                                  child: const Center(
+                                    child: Icon(Icons.movie_outlined, size: 24),
+                                  ),
                                 ),
                               ),
+                              Positioned.fill(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.black.withOpacity(0.3),
+                                        Colors.transparent,
+                                      ],
+                                      stops: const [0.0, 0.3],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2, // Info area
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  item.title,
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    color: textPrimary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${item.year} • ${item.category}',
+                                  style: TextStyle(
+                                    color: textSecondary,
+                                    fontSize: 9,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _formatSize(item.size),
+                                  style: TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 9,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2, // Info area
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 4,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              item.title,
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: textPrimary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 11,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${item.year} • ${item.category}',
-                              style: TextStyle(
-                                color: textSecondary,
-                                fontSize: 9,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              maxLines: 1,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _formatSize(item.size),
-                              style: TextStyle(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 9,
-                              ),
-                            ),
-                          ],
+                      ],
+                    ),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: GestureDetector(
+                        onTap: () {
+                          ref.read(cartProvider.notifier).removeItem(item.id);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.6),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white,
+                            size: 14,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                Positioned(
-                  top: 4,
-                  right: 4,
-                  child: GestureDetector(
-                    onTap: () {
-                      ref.read(cartProvider.notifier).removeItem(item.id);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.6),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white,
-                        size: 14,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+        childCount: cart.items.length,
+      ),
     );
   }
 

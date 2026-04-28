@@ -18,7 +18,7 @@
 - ## hero section
 - ## mb to gb
 - arabic and english
-- see more buttons
+- ## see more buttons
 - ## items be in the first tab and make tables relatime
 - ## theme only light
 - ## add version number

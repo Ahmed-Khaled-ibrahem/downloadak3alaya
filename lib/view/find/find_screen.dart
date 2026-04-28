@@ -16,61 +16,82 @@ class FindScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final filter = ref.watch(itemFilterProvider);
-    final itemsAsync = ref.watch(paginatedFindProvider);
-    final countAsync = ref.watch(totalItemsCountProvider);
     final isMobile = MediaQuery.of(context).size.width < 700;
 
     return Scaffold(
       body: Stack(
         children: [
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                const NavBar(onlyLogo: true),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 16 : 64,
-                    vertical: 24,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Find Your Favorite Content",
-                        style: Theme.of(context).textTheme.displayMedium
-                            ?.copyWith(
-                              fontSize: isMobile ? 28 : 40,
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      const SizedBox(height: 32),
-                      _buildFilters(context, ref, filter, isMobile),
-                      const SizedBox(height: 48),
-                      itemsAsync.when(
-                        data: (items) =>
-                            _buildResultsGrid(context, items, isMobile),
-                        loading: () => const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(64.0),
-                            child: CircularProgressIndicator(color: Colors.red),
+          CustomScrollView(
+            slivers: [
+              const SliverToBoxAdapter(child: NavBar(onlyLogo: true)),
+              SliverPadding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 16 : 64,
+                  vertical: 24,
+                ),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    Text(
+                      "Find Your Favorite Content",
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                            fontSize: isMobile ? 28 : 40,
+                            fontWeight: FontWeight.bold,
                           ),
-                        ),
-                        error: (e, s) => Center(child: Text("Error: $e")),
+                    ),
+                    const SizedBox(height: 32),
+                    RepaintBoundary(
+                      child: Consumer(
+                        builder: (context, ref, child) {
+                          final filter = ref.watch(itemFilterProvider);
+                          return _buildFilters(context, ref, filter, isMobile);
+                        },
                       ),
-                      const SizedBox(height: 48),
-                      countAsync.when(
+                    ),
+                    const SizedBox(height: 48),
+                  ]),
+                ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
+                sliver: Consumer(
+                  builder: (context, ref, child) {
+                    final itemsAsync = ref.watch(paginatedFindProvider);
+                    return itemsAsync.when(
+                      data: (items) =>
+                          _buildResultsGrid(context, items, isMobile),
+                      loading: () => const SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: CircularProgressIndicator(color: Colors.red),
+                        ),
+                      ),
+                      error: (e, s) => SliverToBoxAdapter(
+                        child: Center(child: Text("Error: $e")),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(vertical: 48),
+                sliver: SliverToBoxAdapter(
+                  child: Consumer(
+                    builder: (context, ref, child) {
+                      final countAsync = ref.watch(totalItemsCountProvider);
+                      final filter = ref.watch(itemFilterProvider);
+                      return countAsync.when(
                         data: (count) =>
                             _buildPagination(context, ref, filter, count),
                         loading: () => const SizedBox(),
                         error: (e, s) => const SizedBox(),
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
-                const WebsiteFooter(),
-              ],
-            ),
+              ),
+              const SliverToBoxAdapter(child: WebsiteFooter()),
+            ],
           ),
           // Floating Cart Button
           const FloatingCartButton(),
@@ -202,7 +223,6 @@ class FindScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -239,23 +259,23 @@ class FindScreen extends ConsumerWidget {
     bool isMobile,
   ) {
     if (items.isEmpty) {
-      return const Center(
-        child: Column(
-          children: [
-            Icon(Icons.search_off, size: 64, color: Colors.grey),
-            SizedBox(height: 16),
-            Text(
-              "No results found matching your filters.",
-              style: TextStyle(color: Colors.grey),
-            ),
-          ],
+      return SliverToBoxAdapter(
+        child: const Center(
+          child: Column(
+            children: [
+              Icon(Icons.search_off, size: 64, color: Colors.grey),
+              SizedBox(height: 16),
+              Text(
+                "No results found matching your filters.",
+                style: TextStyle(color: Colors.grey),
+              ),
+            ],
+          ),
         ),
       );
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: isMobile
             ? 2
@@ -264,8 +284,10 @@ class FindScreen extends ConsumerWidget {
         mainAxisSpacing: 24,
         childAspectRatio: 0.7,
       ),
-      itemCount: items.length,
-      itemBuilder: (context, index) => ItemCard(item: items[index]),
+      delegate: SliverChildBuilderDelegate(
+        (context, index) => ItemCard(item: items[index]),
+        childCount: items.length,
+      ),
     );
   }
 

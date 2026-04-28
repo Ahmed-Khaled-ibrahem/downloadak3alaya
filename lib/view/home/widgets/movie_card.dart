@@ -29,230 +29,237 @@ class _ItemCardState extends ConsumerState<ItemCard> {
     final cart = ref.watch(cartProvider);
     final isInCart = cart.items.any((item) => item.id == widget.item.id);
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedScale(
-        scale: _isHovered ? 1.05 : 1.0,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        child: InkWell(
-          onTap: () {
-            showGeneralDialog(
-              context: context,
-              barrierDismissible: true,
-              barrierLabel: '',
-              barrierColor: Colors.black.withOpacity(0.5),
-              transitionDuration: const Duration(milliseconds: 300),
-              pageBuilder: (context, anim1, anim2) {
-                return ItemDetailsDialog(item: widget.item);
-              },
-              transitionBuilder: (context, anim1, anim2, child) {
-                return FadeTransition(
-                  opacity: anim1,
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.8, end: 1.0).animate(anim1),
-                    child: child,
-                  ),
-                );
-              },
-            );
-          },
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            width: 160,
-            margin: const EdgeInsets.only(right: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Stack(
-                      children: [
-                        Image.network(
-                          widget.item.image,
-                          fit: BoxFit.cover,
-                          height: double.infinity,
-                          width: double.infinity,
-                          loadingBuilder: (context, child, progress) {
-                            if (progress == null) return child;
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          },
-                          errorBuilder: (context, error, stackTrace) {
-                            return const Icon(Icons.movie, size: 50);
-                          },
-                        ),
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.7),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.star,
-                                  color: Colors.amber,
-                                  size: 12,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  widget.item.rate.toString(),
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          top: 4,
-                          left: 4,
-                          child: IconButton(
-                            icon: Icon(
-                              isFavourite
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              color: isFavourite ? Colors.red : Colors.white,
-                              size: 25,
-                            ),
-                            onPressed: () {
-                              final user =
-                                  Supabase.instance.client.auth.currentUser;
-                              if (user == null) {
-                                showGeneralDialog(
-                                  context: context,
-                                  barrierDismissible: true,
-                                  barrierLabel: '',
-                                  pageBuilder: (_, __, ___) =>
-                                      const LoginDialog(),
-                                );
-                                return;
-                              }
-                              ref
-                                  .read(favouritesProvider.notifier)
-                                  .toggleFavourite(widget.item.id);
+    return RepaintBoundary(
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
+        child: AnimatedScale(
+          scale: _isHovered ? 1.05 : 1.0,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          child: InkWell(
+            onTap: () {
+              showGeneralDialog(
+                context: context,
+                barrierDismissible: true,
+                barrierLabel: '',
+                barrierColor: Colors.black.withOpacity(0.5),
+                transitionDuration: const Duration(milliseconds: 300),
+                pageBuilder: (context, anim1, anim2) {
+                  return ItemDetailsDialog(item: widget.item);
+                },
+                transitionBuilder: (context, anim1, anim2, child) {
+                  return FadeTransition(
+                    opacity: anim1,
+                    child: ScaleTransition(
+                      scale: Tween<double>(begin: 0.8, end: 1.0).animate(anim1),
+                      child: child,
+                    ),
+                  );
+                },
+              );
+            },
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              width: 160,
+              margin: const EdgeInsets.only(right: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Stack(
+                        children: [
+                          Image.network(
+                            widget.item.image,
+                            fit: BoxFit.cover,
+                            height: double.infinity,
+                            width: double.infinity,
+                            cacheWidth: 480,
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            },
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(Icons.movie, size: 50);
                             },
                           ),
-                        ),
-                        Positioned(
-                          bottom: 4,
-                          right: 4,
-                          child: GestureDetector(
-                            onTap: () {
-                              final user =
-                                  Supabase.instance.client.auth.currentUser;
-                              if (user == null) {
-                                showGeneralDialog(
-                                  context: context,
-                                  barrierDismissible: true,
-                                  barrierLabel: '',
-                                  pageBuilder: (_, __, ___) =>
-                                      const LoginDialog(),
-                                );
-                                return;
-                              }
-                              if (isInCart) {
-                                ref
-                                    .read(cartProvider.notifier)
-                                    .removeItem(widget.item.id);
-                              } else {
-                                ref
-                                    .read(cartProvider.notifier)
-                                    .addItem(widget.item);
-                              }
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 350),
-                              curve: Curves.easeInOut,
-                              height: 36,
-                              width: isInCart ? 148 : 36,
-                              decoration: BoxDecoration(
-                                color: isInCart
-                                    ? const Color(0xFF16A34A)
-                                    : Colors.grey,
-                                borderRadius: BorderRadius.circular(18),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
                               ),
-                              clipBehavior: Clip.antiAlias,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.7),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 300),
-                                    transitionBuilder: (child, anim) =>
-                                        RotationTransition(
-                                          turns: anim,
-                                          child: ScaleTransition(
-                                            scale: anim,
-                                            child: child,
-                                          ),
-                                        ),
-                                    child: Icon(
-                                      isInCart
-                                          ? Icons.check_rounded
-                                          : Icons.add_rounded,
-                                      key: ValueKey(isInCart),
-                                      color: Colors.white,
-                                      size: 20,
-                                    ),
+                                  const Icon(
+                                    Icons.star,
+                                    color: Colors.amber,
+                                    size: 12,
                                   ),
-                                  AnimatedSize(
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeInOut,
-                                    child: isInCart
-                                        ? const Padding(
-                                            padding: EdgeInsets.only(
-                                              left: 6,
-                                              right: 4,
-                                            ),
-                                            child: Text(
-                                              'Added to cart',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                          )
-                                        : const SizedBox.shrink(),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    widget.item.rate.toString(),
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                          Positioned(
+                            top: 4,
+                            left: 4,
+                            child: IconButton(
+                              icon: Icon(
+                                isFavourite
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                color: isFavourite ? Colors.red : Colors.white,
+                                size: 25,
+                              ),
+                              onPressed: () {
+                                final user =
+                                    Supabase.instance.client.auth.currentUser;
+                                if (user == null) {
+                                  showGeneralDialog(
+                                    context: context,
+                                    barrierDismissible: true,
+                                    barrierLabel: '',
+                                    pageBuilder: (_, __, ___) =>
+                                        const LoginDialog(),
+                                  );
+                                  return;
+                                }
+                                ref
+                                    .read(favouritesProvider.notifier)
+                                    .toggleFavourite(widget.item.id);
+                              },
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 4,
+                            right: 4,
+                            child: GestureDetector(
+                              onTap: () {
+                                final user =
+                                    Supabase.instance.client.auth.currentUser;
+                                if (user == null) {
+                                  showGeneralDialog(
+                                    context: context,
+                                    barrierDismissible: true,
+                                    barrierLabel: '',
+                                    pageBuilder: (_, __, ___) =>
+                                        const LoginDialog(),
+                                  );
+                                  return;
+                                }
+                                if (isInCart) {
+                                  ref
+                                      .read(cartProvider.notifier)
+                                      .removeItem(widget.item.id);
+                                } else {
+                                  ref
+                                      .read(cartProvider.notifier)
+                                      .addItem(widget.item);
+                                }
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 350),
+                                curve: Curves.easeInOut,
+                                height: 36,
+                                width: isInCart ? 148 : 36,
+                                decoration: BoxDecoration(
+                                  color: isInCart
+                                      ? const Color(0xFF16A34A)
+                                      : Colors.grey,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    AnimatedSwitcher(
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
+                                      transitionBuilder: (child, anim) =>
+                                          RotationTransition(
+                                            turns: anim,
+                                            child: ScaleTransition(
+                                              scale: anim,
+                                              child: child,
+                                            ),
+                                          ),
+                                      child: Icon(
+                                        isInCart
+                                            ? Icons.check_rounded
+                                            : Icons.add_rounded,
+                                        key: ValueKey(isInCart),
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                                    ),
+                                    AnimatedSize(
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
+                                      curve: Curves.easeInOut,
+                                      child: isInCart
+                                          ? const Padding(
+                                              padding: EdgeInsets.only(
+                                                left: 6,
+                                                right: 4,
+                                              ),
+                                              child: Text(
+                                                'Added to cart',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.item.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
-                ),
-                Text(
-                  "${widget.item.year} • ${_getCategory(widget.item.category, false)}",
-                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                ),
-                const SizedBox(height: 4),
-                _buildPrice(ref),
-              ],
+                  Text(
+                    "${widget.item.year} • ${_getCategory(widget.item.category, false)}",
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  ),
+                  const SizedBox(height: 4),
+                  _buildPrice(ref),
+                ],
+              ),
             ),
           ),
         ),
