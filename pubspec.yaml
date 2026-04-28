@@ -21,6 +21,7 @@ dependencies:
   video_player: ^2.11.1
   flutter_svg: ^2.2.4
   flutter_launcher_icons: ^0.14.4
+  carousel_slider: ^5.1.2
 
 dev_dependencies:
   flutter_test:

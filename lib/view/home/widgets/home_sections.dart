@@ -1,3 +1,4 @@
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:downloadak3alaya/providers/items/filter_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -408,7 +409,9 @@ class MovieHorizontalList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 700;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 700;
+    const double cardWidth = 176.0; // 160 width + 16 margin
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -436,13 +439,33 @@ class MovieHorizontalList extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        SizedBox(
-          height: 280,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
-            itemCount: movies.length,
-            itemBuilder: (context, index) => ItemCard(item: movies[index]),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final availableWidth = constraints.maxWidth;
+              final double fraction = (cardWidth / availableWidth).clamp(0.01, 1.0);
+              
+              return CarouselSlider.builder(
+                itemCount: movies.length,
+                itemBuilder: (context, index, realIndex) =>
+                    ItemCard(item: movies[index]),
+                options: CarouselOptions(
+                  height: 280,
+                  viewportFraction: fraction,
+                  initialPage: 0,
+                  enableInfiniteScroll: true,
+                  reverse: false,
+                  autoPlay: true,
+                  autoPlayInterval: const Duration(seconds: 3),
+                  autoPlayAnimationDuration: const Duration(milliseconds: 800),
+                  autoPlayCurve: Curves.fastOutSlowIn,
+                  enlargeCenterPage: false,
+                  scrollDirection: Axis.horizontal,
+                  padEnds: false,
+                ),
+              );
+            },
           ),
         ),
       ],
