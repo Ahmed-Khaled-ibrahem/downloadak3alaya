@@ -8,13 +8,38 @@ import '../../providers/items/filter_provider.dart';
 import '../../repo/items_repo.dart';
 import 'colors.dart';
 
-class FrequentTab extends ConsumerWidget {
+class FrequentTab extends ConsumerStatefulWidget {
   const FrequentTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FrequentTab> createState() => _FrequentTabState();
+}
+
+class _FrequentTabState extends ConsumerState<FrequentTab> {
+  late TextEditingController _searchCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl = TextEditingController(text: ref.read(itemFilterProvider).search);
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final frequentItemsAsync = ref.watch(frequentItemsStreamProvider);
-    
+    final filter = ref.watch(itemFilterProvider);
+
+    // Sync controller if search cleared elsewhere
+    if (_searchCtrl.text != filter.search && filter.search.isEmpty) {
+      _searchCtrl.clear();
+    }
+
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Column(
@@ -46,7 +71,8 @@ class FrequentTab extends ConsumerWidget {
                       Expanded(
                         child: frequentItemsAsync.when(
                           data: (items) => _buildFrequentList(items, ref),
-                          loading: () => const Center(child: CircularProgressIndicator()),
+                          loading: () =>
+                              const Center(child: CircularProgressIndicator()),
                           error: (e, _) => Center(child: Text('Error: $e')),
                         ),
                       ),
@@ -202,20 +228,50 @@ class FrequentTab extends ConsumerWidget {
         border: Border.all(color: AdminColors.border),
       ),
       child: TextField(
-        onChanged: (v) => ref.read(itemFilterProvider.notifier).setSearch(v),
-        style: const TextStyle(color: AdminColors.textPrimary, fontSize: 13),
-        decoration: const InputDecoration(
+        controller: _searchCtrl,
+        onSubmitted: (v) {
+          final current = ref.read(itemFilterProvider).search;
+          if (v.trim() != current) {
+            ref.read(itemFilterProvider.notifier).setSearch(v.trim());
+          }
+        },
+        style: const TextStyle(color: Colors.black, fontSize: 13),
+        decoration: InputDecoration(
           hintText: 'Search items to add...',
-          hintStyle: TextStyle(color: AdminColors.textDisabled),
-          prefixIcon: Icon(Icons.search, color: AdminColors.textDisabled, size: 18),
+          hintStyle: const TextStyle(color: Colors.black54),
+          prefixIcon:
+              const Icon(Icons.search, color: Colors.black, size: 18),
+          suffixIcon: _searchCtrl.text.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.close_rounded,
+                      size: 18, color: Colors.black),
+                  onPressed: () {
+                    _searchCtrl.clear();
+                    if (ref.read(itemFilterProvider).search.isNotEmpty) {
+                      ref.read(itemFilterProvider.notifier).setSearch("");
+                    }
+                    setState(() {});
+                  },
+                )
+              : null,
           border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
         ),
       ),
     );
   }
 
   Widget _buildSearchResults(WidgetRef ref) {
+    final filter = ref.watch(itemFilterProvider);
+    if (filter.search.isEmpty) {
+      return const Center(
+        child: Text(
+          'Type to search items...',
+          style: TextStyle(color: Colors.grey, fontSize: 13),
+        ),
+      );
+    }
+
     final itemsAsync = ref.watch(paginatedFindProvider);
     final frequentItemsAsync = ref.watch(frequentItemsStreamProvider);
 

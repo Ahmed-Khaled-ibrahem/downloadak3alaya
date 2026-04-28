@@ -6,8 +6,7 @@ final itemsStreamProvider = StreamProvider<List<ItemModel>>((ref) {
   final stream = Supabase.instance.client
       .from('items')
       .stream(primaryKey: ['id'])
-      .order('added_at', ascending: false)
-      .limit(10);
+      .order('added_at', ascending: false);
 
   return stream.map((rows) => rows.map((r) => ItemModel.fromJson(r)).toList());
 });

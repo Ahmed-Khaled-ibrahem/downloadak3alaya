@@ -189,6 +189,7 @@ class _DiskCard extends StatelessWidget {
                   ? Image.network(
                       disk.image,
                       width: double.infinity,
+                      height: double.infinity,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => _placeholder(),
                     )

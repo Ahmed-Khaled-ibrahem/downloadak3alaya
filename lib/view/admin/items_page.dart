@@ -78,6 +78,11 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
     final filtered = ref.watch(filteredItemsProvider);
     final count = filtered.whenOrNull(data: (l) => l.length) ?? 0;
 
+    // Sync controller if search cleared elsewhere
+    if (_searchCtrl.text != filter.search && filter.search.isEmpty) {
+      _searchCtrl.clear();
+    }
+
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       decoration: BoxDecoration(
@@ -101,26 +106,43 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                   ),
                   child: TextField(
                     controller: _searchCtrl,
-                    onChanged: notifier.setSearch,
+                    onSubmitted: (v) {
+                      if (v.trim() != filter.search) {
+                        notifier.setSearch(v.trim());
+                      }
+                    },
                     style: const TextStyle(
-                      color: AdminColors.textPrimary,
+                      color: Colors.black,
                       fontFamily: 'DM Sans',
                       fontSize: 13,
                     ),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Search title, description, category…',
-                      hintStyle: TextStyle(
-                        color: AdminColors.textDisabled,
+                      hintStyle: const TextStyle(
+                        color: Colors.black,
                         fontFamily: 'DM Sans',
                         fontSize: 13,
                       ),
-                      prefixIcon: Icon(
+                      prefixIcon: const Icon(
                         Icons.search_rounded,
-                        color: AdminColors.textDisabled,
+                        color: Colors.black,
                         size: 18,
                       ),
+                      suffixIcon: _searchCtrl.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () {
+                                _searchCtrl.clear();
+                                if (filter.search.isNotEmpty) {
+                                  notifier.setSearch("");
+                                }
+                                setState(() {});
+                              },
+                              color: Colors.black,
+                            )
+                          : null,
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 10),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
                     ),
                   ),
                 ),
@@ -479,6 +501,8 @@ class _ItemGridCard extends StatelessWidget {
                 child: item.images.isNotEmpty
                     ? Image.network(
                         item.image,
+                        width: double.infinity,
+                        height: double.infinity,
                         fit: BoxFit.cover,
                         loadingBuilder: (context, child, progress) {
                           if (progress == null) return child;
@@ -956,7 +980,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                               if (year < 1900 || year > 2100) {
                                 return '1900-2100';
                               }
-                            return null;
+                              return null;
                             },
                           ),
                         ),

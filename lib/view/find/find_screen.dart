@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/theme/app_theme.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_qualities.dart';
 import '../../const/items_subcategories.dart';
@@ -11,11 +12,32 @@ import '../footer/footer.dart';
 import '../nav_bar/nav_bar.dart';
 import '../home/widgets/movie_card.dart';
 
-class FindScreen extends ConsumerWidget {
+class FindScreen extends ConsumerStatefulWidget {
   const FindScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FindScreen> createState() => _FindScreenState();
+}
+
+class _FindScreenState extends ConsumerState<FindScreen> {
+  late TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(
+      text: ref.read(itemFilterProvider).search,
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isMobile = MediaQuery.of(context).size.width < 700;
 
     return Scaffold(
@@ -44,6 +66,10 @@ class FindScreen extends ConsumerWidget {
                       child: Consumer(
                         builder: (context, ref, child) {
                           final filter = ref.watch(itemFilterProvider);
+                          // Sync controller if provider changed externally (e.g. reset)
+                          if (_searchController.text != filter.search) {
+                            _searchController.text = filter.search;
+                          }
                           return _buildFilters(context, ref, filter, isMobile);
                         },
                       ),
@@ -103,153 +129,518 @@ class FindScreen extends ConsumerWidget {
   Widget _buildFilters(
     BuildContext context,
     WidgetRef ref,
-    itemFilter,
+    dynamic itemFilter,
     bool isMobile,
   ) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white10),
+        color: AppColors.darkSurface.withOpacity(0.6),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AppColors.darkBorder.withOpacity(0.5)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         children: [
+          // Search Bar Row
           Row(
             children: [
               Expanded(
-                child: TextField(
-                  onChanged: (v) =>
-                      ref.read(itemFilterProvider.notifier).setSearch(v),
-                  decoration: InputDecoration(
-                    hintText: "Search by title...",
-                    prefixIcon: const Icon(Icons.search),
-                    filled: true,
-                    fillColor: Colors.white.withOpacity(0.05),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    onSubmitted: (v) {
+                      final currentSearch = ref.read(itemFilterProvider).search;
+                      if (v.trim() != currentSearch) {
+                        ref.read(itemFilterProvider.notifier).setSearch(v);
+                      }
+                    },
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      hintText: "Search for titles, directors, or actors...",
+                      hintStyle: TextStyle(
+                        color: Colors.white.withOpacity(0.3),
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: AppColors.primary,
+                        size: 22,
+                      ),
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_searchController.text.isNotEmpty)
+                            IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 20),
+                              onPressed: () {
+                                _searchController.clear();
+                                if (ref.read(itemFilterProvider).search != "") {
+                                  ref
+                                      .read(itemFilterProvider.notifier)
+                                      .setSearch("");
+                                }
+                              },
+                            ),
+                          IconButton(
+                            icon: const Icon(Icons.arrow_forward_rounded,
+                                size: 20),
+                            onPressed: () {
+                              final currentSearch =
+                                  ref.read(itemFilterProvider).search;
+                              final newSearch = _searchController.text;
+                              if (newSearch.trim() != currentSearch) {
+                                ref
+                                    .read(itemFilterProvider.notifier)
+                                    .setSearch(newSearch);
+                              }
+                            },
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                      ),
+                      filled: true,
+                      fillColor: Colors.transparent,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: AppColors.primary.withOpacity(0.5),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
+              if (!isMobile) ...[
+                const SizedBox(width: 16),
+                _buildActionButton(
+                  icon: Icons.refresh_rounded,
+                  label: "Reset",
+                  onPressed: () =>
+                      ref.read(itemFilterProvider.notifier).reset(),
+                  color: Colors.white.withOpacity(0.05),
+                  textColor: Colors.white70,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 24),
-          Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: [
-              _buildDropdown<String?>(
-                label: "Category",
-                value: itemFilter.category,
-                items: [null, ...ItemsCategories.values.map((e) => e.name)],
-                onChanged: (v) =>
-                    ref.read(itemFilterProvider.notifier).setCategory(v),
-                itemLabel: (v) => ItemsCategories.values
-                    .firstWhere((e) => e.name == v)
-                    .nameEn,
-              ),
-              _buildDropdown<String?>(
-                label: "Sub Category",
-                value: itemFilter.subCategory,
-                items: [null, ...ItemsSubCategories.values.map((e) => e.name)],
-                onChanged: (v) =>
-                    ref.read(itemFilterProvider.notifier).setSubCategory(v),
-                itemLabel: (v) => ItemsSubCategories.values
-                    .firstWhere((e) => e.name == v)
-                    .nameEn,
-              ),
-              _buildDropdown<String?>(
-                label: "Quality",
-                value: itemFilter.quality,
-                items: [null, ...ItemQuality.values.map((e) => e.name)],
-                onChanged: (v) =>
-                    ref.read(itemFilterProvider.notifier).setQuality(v),
-                itemLabel: (v) =>
-                    ItemQuality.values.firstWhere((e) => e.name == v).nameEn,
-              ),
-              _buildDropdown(
-                label: "Sort By",
-                value: itemFilter.sortBy,
-                items: const ['added_at', 'title', 'rate', 'year'],
-                onChanged: (v) =>
-                    ref.read(itemFilterProvider.notifier).setSortBy(v!),
-                itemLabel: (v) {
-                  switch (v) {
-                    case 'title':
-                      return "Name";
-                    case 'rate':
-                      return "Rate";
-                    case 'year':
-                      return "Year";
-                    default:
-                      return "Last Added";
-                  }
-                },
-              ),
-              IconButton(
-                onPressed: () =>
-                    ref.read(itemFilterProvider.notifier).toggleSort(),
-                icon: Icon(
-                  itemFilter.sortAsc
-                      ? Icons.arrow_upward
-                      : Icons.arrow_downward,
-                  color: Colors.red,
-                ),
-                tooltip: "Toggle Sort Direction",
-              ),
-              TextButton.icon(
-                onPressed: () => ref.read(itemFilterProvider.notifier).reset(),
-                icon: const Icon(Icons.refresh, size: 18),
-                label: const Text("Reset Filters"),
-                style: TextButton.styleFrom(foregroundColor: Colors.grey),
-              ),
-            ],
+          // Advanced Filters Grid
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final isMobile = width < 700;
+              final isTablet = width >= 700 && width < 1100;
+
+              int crossAxisCount = isMobile ? 1 : isTablet ? 2 : 4;
+
+              // Calculate card width based on spacing and count
+              const spacing = 16.0;
+              final totalSpacing = spacing * (crossAxisCount - 1);
+              final cardWidth = (width - totalSpacing) / crossAxisCount;
+
+              // Fix height per card, derive ratio from it
+              const cardHeight = 64.0;
+              final ratio = cardWidth / cardHeight;
+
+              return GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: spacing,
+                mainAxisSpacing: spacing,
+                childAspectRatio: ratio,
+                children: [
+                  _buildFilterCard<String?>(
+                    context: context,
+                    label: "Category",
+                    icon: Icons.category_rounded,
+                    value: itemFilter.category,
+                    items: [null, ...ItemsCategories.values.map((e) => e.name)],
+                    onChanged: (v) =>
+                        ref.read(itemFilterProvider.notifier).setCategory(v),
+                    itemLabel: (v) => ItemsCategories.values
+                        .firstWhere((e) => e.name == v)
+                        .nameEn,
+                  ),
+                  _buildFilterCard<String?>(
+                    context: context,
+                    label: "Sub Category",
+                    icon: Icons.movie_filter_rounded,
+                    value: itemFilter.subCategory,
+                    items: [null, ...ItemsSubCategories.values.map((e) => e.name)],
+                    onChanged: (v) =>
+                        ref.read(itemFilterProvider.notifier).setSubCategory(v),
+                    itemLabel: (v) => ItemsSubCategories.values
+                        .firstWhere((e) => e.name == v)
+                        .nameEn,
+                  ),
+                  _buildFilterCard<String?>(
+                    context: context,
+                    label: "Quality",
+                    icon: Icons.high_quality_rounded,
+                    value: itemFilter.quality,
+                    items: [null, ...ItemQuality.values.map((e) => e.name)],
+                    onChanged: (v) =>
+                        ref.read(itemFilterProvider.notifier).setQuality(v),
+                    itemLabel: (v) => ItemQuality.values
+                        .firstWhere((e) => e.name == v)
+                        .nameEn,
+                  ),
+                  _buildSortCard(context, ref, itemFilter),
+                ],
+              );
+            },
           ),
+          if (isMobile) ...[
+            const SizedBox(height: 16),
+            _buildActionButton(
+              icon: Icons.refresh_rounded,
+              label: "Reset All Filters",
+              onPressed: () => ref.read(itemFilterProvider.notifier).reset(),
+              color: Colors.white.withOpacity(0.05),
+              textColor: Colors.white70,
+              isFullWidth: true,
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildDropdown<T>({
+  Widget _buildFilterCard<T>({
+    required BuildContext context,
     required String label,
+    required IconData icon,
     required T value,
     required List<T> items,
     required void Function(T?) onChanged,
     String Function(T)? itemLabel,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+    final isActive = value != null;
+    final displayValue = value == null
+        ? "All"
+        : (itemLabel != null ? itemLabel(value) : value.toString());
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _showSelectionDialog<T>(
+          context: context,
+          title: label,
+          items: items,
+          selectedValue: value,
+          onChanged: onChanged,
+          itemLabel: itemLabel,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
-            borderRadius: BorderRadius.circular(8),
+            color: isActive
+                ? AppColors.primary.withOpacity(0.1)
+                : Colors.white.withOpacity(0.03),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isActive
+                  ? AppColors.primary.withOpacity(0.3)
+                  : Colors.white.withOpacity(0.05),
+            ),
           ),
-          child: DropdownButton<T>(
-            value: value,
-            items: items.map((item) {
-              return DropdownMenuItem<T>(
-                value: item,
-                child: Text(
-                  item == null
-                      ? "All"
-                      : (itemLabel != null ? itemLabel(item) : item.toString()),
-                  style: const TextStyle(fontSize: 14, color: Colors.white),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 20,
+                color:
+                    isActive ? AppColors.primary : Colors.white.withOpacity(0.4),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      label.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white.withOpacity(0.4),
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            displayValue,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 16,
+                          color: isActive
+                              ? AppColors.primary
+                              : Colors.white.withOpacity(0.3),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              );
-            }).toList(),
-            onChanged: onChanged,
-            underline: const SizedBox(),
-            icon: const Icon(Icons.keyboard_arrow_down, size: 18),
-            dropdownColor: Colors.grey[900],
+              ),
+            ],
           ),
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildSortCard(
+      BuildContext context, WidgetRef ref, dynamic itemFilter) {
+    final displayValue = () {
+      switch (itemFilter.sortBy) {
+        case 'title':
+          return "Name";
+        case 'rate':
+          return "Rate";
+        case 'year':
+          return "Year";
+        default:
+          return "Date";
+      }
+    }();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.03),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.05)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _showSelectionDialog<String>(
+                  context: context,
+                  title: "Sort By",
+                  items: const ['added_at', 'title', 'rate', 'year'],
+                  selectedValue: itemFilter.sortBy,
+                  onChanged: (v) =>
+                      ref.read(itemFilterProvider.notifier).setSortBy(v!),
+                  itemLabel: (v) {
+                    switch (v) {
+                      case 'title':
+                        return "Name";
+                      case 'rate':
+                        return "Rate";
+                      case 'year':
+                        return "Year";
+                      default:
+                        return "Date";
+                    }
+                  },
+                ),
+                borderRadius:
+                    const BorderRadius.horizontal(left: Radius.circular(16)),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.sort_rounded,
+                        size: 20,
+                        color: Colors.white.withOpacity(0.4),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "SORT BY",
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white.withOpacity(0.4),
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              displayValue,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: () => ref.read(itemFilterProvider.notifier).toggleSort(),
+            icon: Icon(
+              itemFilter.sortAsc
+                  ? Icons.arrow_upward_rounded
+                  : Icons.arrow_downward_rounded,
+              size: 16,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+    );
+  }
+
+  void _showSelectionDialog<T>({
+    required BuildContext context,
+    required String title,
+    required List<T> items,
+    required T selectedValue,
+    required void Function(T?) onChanged,
+    String Function(T)? itemLabel,
+  }) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.darkSurfaceRaised,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+        title: Row(
+          children: [
+            Text(
+              "Select $title",
+              style: AppTextStyles.headlineSmall.copyWith(color: Colors.white),
+            ),
+            const Spacer(),
+            IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close_rounded, size: 20),
+            ),
+          ],
+        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        content: SizedBox(
+          width: 400,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Divider(height: 1),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.6,
+                ),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    final isSelected = item == selectedValue;
+                    final label = item == null
+                        ? "All"
+                        : (itemLabel != null ? itemLabel(item) : item.toString());
+
+                    return ListTile(
+                      onTap: () {
+                        onChanged(item);
+                        Navigator.pop(context);
+                      },
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 24),
+                      leading: Icon(
+                        isSelected
+                            ? Icons.radio_button_checked_rounded
+                            : Icons.radio_button_off_rounded,
+                        color: isSelected ? AppColors.primary : Colors.white24,
+                        size: 20,
+                      ),
+                      title: Text(
+                        label,
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : Colors.white70,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                      trailing: isSelected
+                          ? const Icon(Icons.check_rounded,
+                              color: AppColors.primary, size: 20)
+                          : null,
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+    required Color color,
+    required Color textColor,
+    bool isFullWidth = false,
+  }) {
+    return SizedBox(
+      width: isFullWidth ? double.infinity : null,
+      height: 48,
+      child: ElevatedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+        label: Text(label),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: textColor,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+        ),
+      ),
     );
   }
 
