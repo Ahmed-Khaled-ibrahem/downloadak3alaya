@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:downloadak3alaya/view/home/widgets/home_sections.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/items/filter_provider.dart';
@@ -21,11 +22,7 @@ class HomeScreen extends ConsumerWidget {
             slivers: [
               const SliverToBoxAdapter(child: AdminBar()),
               // 1. Navigation Bar (Logo, Cart, Profile)
-              const SliverToBoxAdapter(
-                child: NavBar(
-                  onlyLogo: false,
-                ),
-              ),
+              const SliverToBoxAdapter(child: NavBar(onlyLogo: false)),
               // 2. Hero Section
               SliverToBoxAdapter(
                 child: RepaintBoundary(
@@ -62,7 +59,7 @@ class HomeScreen extends ConsumerWidget {
                       final recentItems = ref.watch(itemsStreamProvider);
                       return recentItems.when(
                         data: (items) => MovieHorizontalList(
-                          title: "Recently Added",
+                          title: 'home.recently_added'.tr(),
                           movies: items,
                           onSeeAll: () {
                             ref.read(itemFilterProvider.notifier).reset();
@@ -74,8 +71,9 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         loading: () =>
                             const Center(child: CircularProgressIndicator()),
-                        error: (e, s) =>
-                            Center(child: Text("Error loading items: $e")),
+                        error: (e, s) => Center(
+                          child: Text('common.error'.tr(args: [e.toString()])),
+                        ),
                       );
                     },
                   ),
@@ -87,11 +85,12 @@ class HomeScreen extends ConsumerWidget {
                 child: RepaintBoundary(
                   child: Consumer(
                     builder: (context, ref, child) {
-                      final mostOrderedItems =
-                          ref.watch(mostOrderedStreamProvider);
+                      final mostOrderedItems = ref.watch(
+                        mostOrderedStreamProvider,
+                      );
                       return mostOrderedItems.when(
                         data: (items) => MovieHorizontalList(
-                          title: "Best Choices",
+                          title: 'home.best_choices'.tr(),
                           movies: items,
                           onSeeAll: () {
                             ref.read(itemFilterProvider.notifier).reset();
@@ -103,8 +102,9 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         loading: () =>
                             const Center(child: CircularProgressIndicator()),
-                        error: (e, s) =>
-                            Center(child: Text("Error loading items: $e")),
+                        error: (e, s) => Center(
+                          child: Text('common.error'.tr(args: [e.toString()])),
+                        ),
                       );
                     },
                   ),
@@ -116,18 +116,24 @@ class HomeScreen extends ConsumerWidget {
                 child: RepaintBoundary(
                   child: Consumer(
                     builder: (context, ref, child) {
-                      return ref.watch(frequentItemsStreamProvider).when(
+                      return ref
+                          .watch(frequentItemsStreamProvider)
+                          .when(
                             data: (items) => items.isEmpty
                                 ? const SizedBox()
                                 : MovieHorizontalList(
-                                    title: "Frequent Ordered",
+                                    title: 'home.frequent_ordered'.tr(),
                                     movies: items,
                                     onSeeAll: null,
                                   ),
                             loading: () => const Center(
-                                child: CircularProgressIndicator()),
-                            error: (e, s) =>
-                                Center(child: Text("Error loading items: $e")),
+                              child: CircularProgressIndicator(),
+                            ),
+                            error: (e, s) => Center(
+                              child: Text(
+                                'common.error'.tr(args: [e.toString()]),
+                              ),
+                            ),
                           );
                     },
                   ),

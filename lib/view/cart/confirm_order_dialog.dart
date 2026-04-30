@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -97,7 +98,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              'Confirm Order',
+                              'order.confirm_title'.tr(),
                               style: AppTextStyles.headlineMedium.copyWith(
                                 color: textPrimary,
                                 fontWeight: FontWeight.bold,
@@ -175,7 +176,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: const Text('Cancel'),
+                            child: Text('order.cancel'.tr()),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -202,7 +203,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : const Text('Place Order'),
+                                : Text('order.place_order'.tr()),
                           ),
                         ),
                       ],
@@ -216,7 +217,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                   child: CircularProgressIndicator(),
                 ),
               ),
-              error: (e, s) => Center(child: Text('Error: $e')),
+              error: (e, s) => Center(child: Text('common.error'.tr(args: [e.toString()]))),
             ),
           ),
         ),
@@ -245,7 +246,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Please add your phone number to complete the order. We will contact you on this number.',
+                  'order.phone_required_message'.tr(),
                   style: TextStyle(
                     color: isDark ? Colors.orange : Colors.orange[800],
                     fontSize: 14,
@@ -257,7 +258,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
         ),
         const SizedBox(height: 24),
         Text(
-          'Phone Number',
+          'order.phone_number'.tr(),
           style: AppTextStyles.labelLarge.copyWith(color: textSecondary),
         ),
         const SizedBox(height: 8),
@@ -266,7 +267,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
           keyboardType: TextInputType.phone,
           style: TextStyle(color: textPrimary),
           decoration: InputDecoration(
-            hintText: 'Enter your phone number',
+            hintText: 'order.phone_hint'.tr(),
             hintStyle: TextStyle(color: textSecondary.withOpacity(0.5)),
             prefixIcon: Icon(Icons.phone, color: textSecondary),
             filled: true,
@@ -302,7 +303,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                     ),
                   )
                 : const Icon(Icons.save),
-            label: const Text('Save & Continue'),
+            label: Text('order.save_continue'.tr()),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue,
               foregroundColor: Colors.white,
@@ -365,7 +366,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'We will contact you on:',
+                      'order.contact_info'.tr(),
                       style: TextStyle(
                         color: isDark ? Colors.green : Colors.green[800],
                         fontSize: 13,
@@ -389,7 +390,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
 
         // Order Summary
         Text(
-          'Order Summary',
+          'order.order_summary'.tr(),
           style: AppTextStyles.labelLarge.copyWith(color: textSecondary),
         ),
         const SizedBox(height: 12),
@@ -403,19 +404,19 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
           child: Column(
             children: [
               _buildSummaryRow(
-                'Items',
+                'order.items'.tr(),
                 '${cart.itemCount}',
                 textSecondary: textSecondary,
                 textPrimary: textPrimary,
               ),
               _buildSummaryRow(
-                'Total Size',
+                'order.total_size'.tr(),
                 _formatSize(cart.totalSize),
                 textSecondary: textSecondary,
                 textPrimary: textPrimary,
               ),
               _buildSummaryRow(
-                'Items Price',
+                'order.items_price'.tr(),
                 '${itemsPriceAfterDiscount.toStringAsFixed(0)} EGP',
                 textSecondary: textSecondary,
                 textPrimary: textPrimary,
@@ -423,13 +424,13 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
               if (cart.selectedDisk != null && cart.diskOrdered) ...[
                 Divider(height: 16, color: textSecondary.withOpacity(0.1)),
                 _buildSummaryRow(
-                  'Disk',
+                  'order.disk'.tr(),
                   cart.selectedDisk!.englishName,
                   textSecondary: textSecondary,
                   textPrimary: textPrimary,
                 ),
                 _buildSummaryRow(
-                  'Disk Price',
+                  'cart.disk_price'.tr(),
                   '${cart.selectedDisk!.price.toStringAsFixed(0)} EGP',
                   textSecondary: textSecondary,
                   textPrimary: textPrimary,
@@ -438,13 +439,13 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
               if (cart.selectedDisk != null && !cart.diskOrdered) ...[
                 Divider(height: 16, color: textSecondary.withOpacity(0.1)),
                 _buildSummaryRow(
-                  'Disk (Customer)',
+                  'order.disk_customer'.tr(),
                   cart.selectedDisk!.englishName,
                   textSecondary: textSecondary,
                   textPrimary: textPrimary,
                 ),
                 _buildSummaryRow(
-                  'Disk Price',
+                  'cart.disk_price'.tr(),
                   '0 EGP',
                   textSecondary: textSecondary,
                   textPrimary: textPrimary,
@@ -453,7 +454,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
               if (cart.deliveryNeeded) ...[
                 Divider(height: 16, color: textSecondary.withOpacity(0.1)),
                 _buildSummaryRow(
-                  'Delivery',
+                  'order.delivery'.tr(),
                   '${globals.priceForDelivery} EGP',
                   textSecondary: textSecondary,
                   textPrimary: textPrimary,
@@ -461,7 +462,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
               ],
               Divider(height: 16, color: textSecondary.withOpacity(0.1)),
               _buildSummaryRow(
-                'Total',
+                'order.total'.tr(),
                 '${totalPrice.toStringAsFixed(0)} EGP',
                 isBold: true,
                 textSecondary: textSecondary,
@@ -474,7 +475,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
 
         // Payment Method
         _buildSummaryRow(
-          'Payment Method',
+          'order.payment_method'.tr(),
           _getPaymentLabel(cart.paymentMethod),
           textSecondary: textSecondary,
           textPrimary: textPrimary,
@@ -516,10 +517,10 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
   String _getPaymentLabel(String method) {
     switch (method) {
       case 'wallet':
-        return 'Wallet';
+        return 'cart.wallet'.tr();
       case 'cash':
       default:
-        return 'Cash';
+        return 'cart.cash'.tr();
     }
   }
 
@@ -529,14 +530,14 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
   ) async {
     final phone = _phoneController.text.trim();
     if (phone.isEmpty) {
-      AppToast.error('Please enter a phone number');
+      AppToast.error('order.enter_phone'.tr());
       return;
     }
 
     setState(() => _isLoading = true);
     try {
       final user = Supabase.instance.client.auth.currentUser;
-      if (user == null) throw Exception('User not authenticated');
+      if (user == null) throw Exception('order.user_not_authenticated'.tr());
 
       await Supabase.instance.client
           .from('profiles')
@@ -544,9 +545,9 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
           .eq('id', user.id);
 
       ref.invalidate(profileProvider);
-      AppToast.success('Phone number saved');
+      AppToast.success('order.phone_saved'.tr());
     } catch (e) {
-      AppToast.error('Failed to save phone number');
+      AppToast.error('order.phone_save_failed'.tr());
     } finally {
       setState(() => _isLoading = false);
     }
@@ -561,12 +562,12 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
 
     // Final Validations
     if (cart.diskOrdered && cart.selectedDisk == null) {
-      AppToast.error('Please select a disk first');
+      AppToast.error('cart.select_disk_first'.tr());
       return;
     }
     if (cart.selectedDisk != null &&
         cart.selectedDisk!.realSize < cart.totalSize) {
-      AppToast.error('Selected disk is too small for your items');
+      AppToast.error('cart.disk_small_error'.tr());
       return;
     }
 
@@ -615,10 +616,10 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
 
       if (mounted) {
         Navigator.pop(context);
-        AppToast.success('Order placed successfully!');
+        AppToast.success('order.order_placed'.tr());
       }
     } catch (e) {
-      AppToast.error('Failed to place order: $e');
+      AppToast.error('order.failed'.tr(args: [e.toString()]));
     } finally {
       setState(() => _isLoading = false);
     }

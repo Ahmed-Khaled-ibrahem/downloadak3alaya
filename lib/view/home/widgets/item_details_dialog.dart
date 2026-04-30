@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -155,16 +156,16 @@ class ItemDetailsDialog extends ConsumerWidget {
                             _buildMetaTag(item.year, Colors.orange),
                             _buildMetaTag("${item.size} GB", Colors.purple),
                             if (item.numberOfSessions != null)
-                              _buildMetaTag("${item.numberOfSessions} Sessions", Colors.pink),
+                              _buildMetaTag('item.sessions'.tr(args: [item.numberOfSessions.toString()]), Colors.pink),
                             if (item.numberOfEpisodes != null)
-                              _buildMetaTag("${item.numberOfEpisodes} Episodes", Colors.cyan),
+                              _buildMetaTag('item.episodes'.tr(args: [item.numberOfEpisodes.toString()]), Colors.cyan),
                           ],
                         ),
                         const SizedBox(height: 24),
 
                         // Description
-                        const Text(
-                          "Description",
+                        Text(
+                          'item.description'.tr(),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -175,7 +176,7 @@ class ItemDetailsDialog extends ConsumerWidget {
                         Text(
                           item.description.isNotEmpty
                               ? item.description
-                              : "No description available for this content.",
+                              : 'item.no_description'.tr(),
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.white.withOpacity(0.8),
@@ -218,7 +219,7 @@ class ItemDetailsDialog extends ConsumerWidget {
                                       : Icons.add_shopping_cart,
                                 ),
                                 label: Text(
-                                  isInCart ? "Remove from Cart" : "Add to Cart",
+                                  isInCart ? 'item.remove_from_cart'.tr() : 'item.add_to_cart'.tr(),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isInCart
@@ -239,7 +240,7 @@ class ItemDetailsDialog extends ConsumerWidget {
                               child: OutlinedButton.icon(
                                 onPressed: () => Navigator.pop(context),
                                 icon: const Icon(Icons.close),
-                                label: const Text("Close"),
+                                label: Text('item.close'.tr()),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
                                   side: const BorderSide(color: Colors.white24),

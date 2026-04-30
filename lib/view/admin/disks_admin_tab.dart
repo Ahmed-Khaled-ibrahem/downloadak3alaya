@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,8 +22,8 @@ class DisksTab extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AdminColors.primary,
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text(
-          'ADD DISK',
+        label: Text(
+          'admin.add_disk'.tr(),
           style: TextStyle(
             color: Colors.white,
             fontFamily: 'Bebas Neue',
@@ -54,7 +55,7 @@ class DisksTab extends ConsumerWidget {
         ),
         error: (e, _) => Center(
           child: Text(
-            'Error: $e',
+            'common.error'.tr(args: [e.toString()]),
             style: const TextStyle(color: AdminColors.error),
           ),
         ),
@@ -73,13 +74,13 @@ class DisksTab extends ConsumerWidget {
             color: AdminColors.textDisabled.withOpacity(0.4),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'No disks yet',
+          Text(
+            'admin.no_disks'.tr(),
             style: TextStyle(color: AdminColors.textSecondary, fontSize: 16),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Tap + to add a disk',
+          Text(
+            'admin.tap_to_add_disk'.tr(),
             style: TextStyle(color: AdminColors.textDisabled, fontSize: 13),
           ),
         ],
@@ -110,8 +111,8 @@ class DisksTab extends ConsumerWidget {
       builder: (_) => AlertDialog(
         backgroundColor: AdminColors.surfaceRaised,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Delete Disk',
+        title: Text(
+          'admin.delete_disk'.tr(),
           style: TextStyle(
             color: AdminColors.textPrimary,
             fontFamily: 'DM Sans',
@@ -119,7 +120,7 @@ class DisksTab extends ConsumerWidget {
           ),
         ),
         content: Text(
-          'Remove "${disk.englishName}"?\nThis cannot be undone.',
+          'admin.confirm_delete_disk'.tr(args: [disk.englishName]),
           style: const TextStyle(
             color: AdminColors.textSecondary,
             fontFamily: 'DM Sans',
@@ -128,8 +129,8 @@ class DisksTab extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => context.pop(),
-            child: const Text(
-              'CANCEL',
+            child: Text(
+              'admin.cancel'.tr(),
               style: TextStyle(color: AdminColors.textSecondary),
             ),
           ),
@@ -146,7 +147,7 @@ class DisksTab extends ConsumerWidget {
               ref.invalidate(disksAdminProvider);
               if (context.mounted) context.pop();
             },
-            child: const Text('DELETE'),
+            child: Text('admin.delete'.tr()),
           ),
         ],
       ),
@@ -268,7 +269,7 @@ class _DiskCard extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: onEdit,
                     icon: const Icon(Icons.edit_rounded, size: 14),
-                    label: const Text('Edit', style: TextStyle(fontSize: 12)),
+                    label: Text('admin.edit'.tr(), style: TextStyle(fontSize: 12)),
                     style: TextButton.styleFrom(
                       foregroundColor: AdminColors.info,
                       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -280,7 +281,7 @@ class _DiskCard extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: onDelete,
                     icon: const Icon(Icons.delete_outline_rounded, size: 14),
-                    label: const Text('Delete', style: TextStyle(fontSize: 12)),
+                    label: Text('admin.delete'.tr(), style: TextStyle(fontSize: 12)),
                     style: TextButton.styleFrom(
                       foregroundColor: AdminColors.error,
                       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -431,7 +432,7 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text('common.error'.tr(args: [e.toString()])),
             backgroundColor: AdminColors.error,
           ),
         );
@@ -474,7 +475,7 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    isEdit ? 'EDIT DISK' : 'ADD NEW DISK',
+                    isEdit ? 'admin.edit_disk'.tr() : 'admin.add_new_disk'.tr(),
                     style: const TextStyle(
                       color: AdminColors.textPrimary,
                       fontFamily: 'Bebas Neue',
@@ -503,20 +504,20 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                   child: Column(
                     children: [
                       _row([
-                        _field(_englishName, 'English Name', required: true),
-                        _field(_arabicName, 'Arabic Name', required: true),
+                        _field(_englishName, 'admin.english_name'.tr(), required: true),
+                        _field(_arabicName, 'admin.arabic_name'.tr(), required: true),
                       ]),
                       const SizedBox(height: 14),
                       _row([
                         _field(
                           _maxSize,
-                          'Max Size (GB)',
+                          'admin.max_size'.tr(),
                           numeric: true,
                           required: true,
                         ),
                         _field(
                           _realSize,
-                          'Real Size (GB)',
+                          'admin.real_size'.tr(),
                           numeric: true,
                           required: true,
                         ),
@@ -525,12 +526,12 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                       _row([
                         _field(
                           _price,
-                          'Price (EGP)',
+                          'admin.price'.tr(),
                           numeric: true,
                           required: true,
                         ),
                         _dropdownField(
-                          'Status',
+                          'admin.status'.tr(),
                           _status,
                           _statuses,
                           (v) => setState(() => _status = v!),
@@ -538,13 +539,13 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                       ]),
                       const SizedBox(height: 14),
                       _dropdownField(
-                        'Condition',
+                        'admin.condition'.tr(),
                         _condition,
                         _conditions,
                         (v) => setState(() => _condition = v!),
                       ),
                       const SizedBox(height: 14),
-                      _field(_image, 'Image URL'),
+                      _field(_image, 'admin.image_url'.tr()),
                       if (_image.text.isNotEmpty) ...[
                         const SizedBox(height: 10),
                         ClipRRect(
@@ -568,7 +569,7 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                         ),
                       ],
                       const SizedBox(height: 14),
-                      _field(_description, 'Description', maxLines: 3),
+                      _field(_description, 'admin.description'.tr(), maxLines: 3),
                     ],
                   ),
                 ),
@@ -607,7 +608,7 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                           ),
                         )
                       : Text(
-                          isEdit ? 'SAVE CHANGES' : 'ADD DISK',
+                          isEdit ? 'admin.save_changes'.tr() : 'admin.add_disk'.tr(),
                           style: const TextStyle(
                             fontFamily: 'Bebas Neue',
                             fontSize: 16,

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/favourites/favourites_items_provider.dart';
@@ -29,7 +30,7 @@ class FavouritesScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
-                    "My Favourites",
+                    'favourites.title'.tr(),
                     style: Theme.of(context).textTheme.displayMedium?.copyWith(
                           fontSize: isMobile ? 28 : 40,
                           fontWeight: FontWeight.bold,
@@ -44,14 +45,14 @@ class FavouritesScreen extends ConsumerWidget {
                             padding: const EdgeInsets.all(64.0),
                             child: SizedBox(
                               height: MediaQuery.of(context).size.height * 0.5 ,
-                              child: const Column(
+                              child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Icon(Icons.favorite_border, size: 64, color: Colors.grey),
                                   SizedBox(height: 16),
                                   Text(
-                                    "No favourites added yet.",
+                                    'favourites.empty'.tr(),
                                     style: TextStyle(color: Colors.grey),
                                   ),
                                 ],
@@ -79,7 +80,7 @@ class FavouritesScreen extends ConsumerWidget {
                         child: CircularProgressIndicator(color: Colors.red),
                       ),
                     ),
-                    error: (e, s) => Center(child: Text("Error: $e")),
+                    error: (e, s) => Center(child: Text('common.error'.tr(args: [e.toString()]))),
                   ),
                 ],
               ),

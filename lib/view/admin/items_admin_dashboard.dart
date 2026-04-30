@@ -1,4 +1,5 @@
 import 'package:downloadak3alaya/view/admin/statis_page.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -91,14 +92,14 @@ class _AdminPageState extends ConsumerState<AdminPage>
           fontWeight: FontWeight.w600,
           letterSpacing: 0.8,
         ),
-        tabs: const [
-          Tab(icon: Icon(Icons.bar_chart_rounded, size: 18), text: 'STATS'),
-          Tab(icon: Icon(Icons.shopping_bag_rounded, size: 18), text: 'ORDERS'),
-          Tab(icon: Icon(Icons.savings_rounded, size: 18), text: 'EARNINGS'),
-          Tab(icon: Icon(Icons.disc_full_rounded, size: 18), text: 'DISKS'),
-          Tab(icon: Icon(Icons.inventory_2_rounded, size: 18), text: 'ITEMS'),
-          Tab(icon: Icon(Icons.favorite_rounded, size: 18), text: 'FREQUENT'),
-          Tab(icon: Icon(Icons.settings_rounded, size: 18), text: 'GLOBAL'),
+        tabs: [
+          Tab(icon: Icon(Icons.bar_chart_rounded, size: 18), text: 'admin.tab_stats'.tr()),
+          Tab(icon: Icon(Icons.shopping_bag_rounded, size: 18), text: 'admin.tab_orders'.tr()),
+          Tab(icon: Icon(Icons.savings_rounded, size: 18), text: 'admin.tab_earnings'.tr()),
+          Tab(icon: Icon(Icons.disc_full_rounded, size: 18), text: 'admin.tab_disks'.tr()),
+          Tab(icon: Icon(Icons.inventory_2_rounded, size: 18), text: 'admin.tab_items'.tr()),
+          Tab(icon: Icon(Icons.favorite_rounded, size: 18), text: 'admin.tab_frequent'.tr()),
+          Tab(icon: Icon(Icons.settings_rounded, size: 18), text: 'admin.tab_global'.tr()),
         ],
       ),
     );
@@ -112,7 +113,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
         onSave: (updated) async {
           await ItemsRepository.updateItem(updated);
           if (mounted) context.pop();
-          AppToast.info("item updated");
+          AppToast.success('admin.item_updated'.tr());
         },
       ),
     );
@@ -124,8 +125,8 @@ class _AdminPageState extends ConsumerState<AdminPage>
       builder: (_) => AlertDialog(
         backgroundColor: AdminColors.surfaceRaised,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Delete Item',
+        title: Text(
+          'admin.delete_item'.tr(),
           style: TextStyle(
             color: AdminColors.textPrimary,
             fontFamily: 'DM Sans',
@@ -133,7 +134,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
           ),
         ),
         content: Text(
-          'Remove "${item.title}"?\nThis cannot be undone.',
+          'admin.confirm_delete_item'.tr(args: [item.title]),
           style: const TextStyle(
             color: AdminColors.textSecondary,
             fontFamily: 'DM Sans',
@@ -142,8 +143,8 @@ class _AdminPageState extends ConsumerState<AdminPage>
         actions: [
           TextButton(
             onPressed: () => context.pop(),
-            child: const Text(
-              'CANCEL',
+            child: Text(
+              'admin.cancel'.tr(),
               style: TextStyle(color: AdminColors.textSecondary),
             ),
           ),
@@ -158,9 +159,9 @@ class _AdminPageState extends ConsumerState<AdminPage>
             onPressed: () async {
               await ItemsRepository.deleteItem(item.id);
               if (mounted) context.pop();
-              AppToast.info("item deleted");
+              AppToast.success('admin.item_deleted'.tr());
             },
-            child: const Text('DELETE'),
+            child: Text('admin.delete'.tr()),
           ),
         ],
       ),
@@ -203,11 +204,11 @@ class _Header extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'ADMIN CONTROL',
+                'admin.admin_control'.tr(),
                 style: TextStyle(
                   fontFamily: 'Bebas Neue',
                   fontSize: 20,
@@ -216,7 +217,7 @@ class _Header extends StatelessWidget {
                 ),
               ),
               Text(
-                'Dashboard Panel',
+                'admin.dashboard_panel'.tr(),
                 style: TextStyle(
                   fontFamily: 'DM Sans',
                   fontSize: 11,

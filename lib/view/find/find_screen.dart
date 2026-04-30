@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
@@ -54,7 +55,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     Text(
-                      "Find Your Favorite Content",
+                      'find.title'.tr(),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.displayMedium?.copyWith(
                             fontSize: isMobile ? 28 : 40,
@@ -167,7 +168,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     },
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
-                      hintText: "Search for titles, directors, or actors...",
+                      hintText: 'find.search_hint'.tr(),
                       hintStyle: TextStyle(
                         color: Colors.white.withOpacity(0.3),
                       ),
@@ -233,7 +234,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                 const SizedBox(width: 16),
                 _buildActionButton(
                   icon: Icons.refresh_rounded,
-                  label: "Reset",
+                  label: 'find.reset'.tr(),
                   onPressed: () =>
                       ref.read(itemFilterProvider.notifier).reset(),
                   color: Colors.white.withOpacity(0.05),

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/helpers/app_toast.dart';
@@ -57,8 +58,8 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'CURRENT FREQUENT ITEMS',
+                      Text(
+                        'admin.current_frequent'.tr(),
                         style: TextStyle(
                           fontFamily: 'DM Sans',
                           fontSize: 12,
@@ -73,7 +74,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
                           data: (items) => _buildFrequentList(items, ref),
                           loading: () =>
                               const Center(child: CircularProgressIndicator()),
-                          error: (e, _) => Center(child: Text('Error: $e')),
+                          error: (e, _) => Center(child: Text('common.error'.tr(args: [e.toString()]))),
                         ),
                       ),
                     ],
@@ -86,8 +87,8 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'SEARCH & ADD',
+                      Text(
+                        'admin.search_add'.tr(),
                         style: TextStyle(
                           fontFamily: 'DM Sans',
                           fontSize: 12,
@@ -117,8 +118,8 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'FREQUENT ORDERED',
+        Text(
+          'admin.frequent_ordered'.tr(),
           style: TextStyle(
             fontFamily: 'Bebas Neue',
             fontSize: 24,
@@ -127,7 +128,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
           ),
         ),
         Text(
-          'Manage the list of items that appear in the Frequent Ordered section on Home page',
+          'admin.frequent_subtitle'.tr(),
           style: TextStyle(
             fontFamily: 'DM Sans',
             fontSize: 13,

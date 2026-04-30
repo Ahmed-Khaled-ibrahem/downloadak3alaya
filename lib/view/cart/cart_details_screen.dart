@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
@@ -38,11 +39,11 @@ class CartDetailsScreen extends ConsumerWidget {
                               Icons.arrow_back_ios_new_rounded,
                               color: textPrimary,
                             ),
-                            tooltip: 'Back',
+                            tooltip: 'cart.back'.tr(),
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Shopping Cart',
+                            'cart.shopping_cart'.tr(),
                             style: AppTextStyles.headlineSmall.copyWith(
                               color: textPrimary,
                               fontWeight: FontWeight.bold,
@@ -58,8 +59,8 @@ class CartDetailsScreen extends ConsumerWidget {
                                 color: Colors.redAccent,
                                 size: 20,
                               ),
-                              label: const Text(
-                                'Clear Cart',
+                              label: Text(
+                                'cart.clear_cart'.tr(),
                                 style: TextStyle(color: Colors.redAccent),
                               ),
                               style: TextButton.styleFrom(
@@ -120,7 +121,7 @@ class CartDetailsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'Your cart is waiting to be filled',
+              'cart.empty_title'.tr(),
               style: AppTextStyles.bodyLarge.copyWith(
                 color: textSecondary,
                 fontSize: 20,
@@ -128,7 +129,7 @@ class CartDetailsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Browse our collection and add your favorite movies!',
+              'cart.empty_subtitle'.tr(),
               style: AppTextStyles.bodyMedium.copyWith(
                 color: textSecondary.withOpacity(0.6),
               ),
@@ -312,19 +313,19 @@ class CartDetailsScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Clear all items?',
+        title: Text(
+          'cart.clear_confirm_title'.tr(),
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        content: const Text(
-          'This will remove everything from your cart. You can\'t undo this action.',
+        content: Text(
+          'cart.clear_confirm_message'.tr(),
           style: TextStyle(color: AppColors.darkTextSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Keep them',
+            child: Text(
+              'cart.keep_items'.tr(),
               style: TextStyle(color: Colors.grey),
             ),
           ),
@@ -340,7 +341,7 @@ class CartDetailsScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: const Text('Clear All'),
+            child: Text('cart.clear_all'.tr()),
           ),
         ],
       ),

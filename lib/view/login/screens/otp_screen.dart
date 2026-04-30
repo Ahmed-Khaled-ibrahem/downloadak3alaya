@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -80,10 +81,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         phone: widget.profile.phone,
       );
       ref.refresh(profileProvider);
-      AppToast.success("Successfully Account Created");
+      AppToast.success('auth.account_created'.tr());
     } catch (e) {
       print(e);
-      setState(() => _error = 'Invalid code. Please try again.');
+      setState(() => _error = 'auth.invalid_code'.tr());
     } finally {
       setState(() => _loading = false);
     }
@@ -98,7 +99,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       await _auth.resendOtp(widget.profile.email);
       _startResendTimer();
     } catch (e) {
-      setState(() => _error = 'Could not resend. Try again shortly.');
+      setState(() => _error = 'auth.resend_failed'.tr());
     } finally {
       setState(() => _resending = false);
     }
@@ -116,14 +117,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Check your email',
+                Text(
+                  'auth.check_email'.tr(),
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Enter the 6-digit code sent to\n${widget.profile.email}',
-                  style: const TextStyle(color: Colors.grey),
+                  'auth.enter_code'.tr(args: [widget.profile.email]),
+                  style: TextStyle(color: Colors.grey),
                 ),
                 const SizedBox(height: 32),
 
@@ -164,7 +165,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text('Verify'),
+                      : Text('auth.verify'.tr()),
                 ),
 
                 const SizedBox(height: 12),
@@ -174,13 +175,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       ? _resend
                       : null,
                   child: _resending
-                      ? const Text('Sending...')
+                      ? Text('auth.sending'.tr())
                       : _secondsLeft > 0
                       ? Text(
-                          'Resend code in ${_secondsLeft}s',
-                          style: const TextStyle(color: Colors.grey),
+                          'auth.resend_in'.tr(args: [_secondsLeft.toString()]),
+                          style: TextStyle(color: Colors.grey),
                         )
-                      : const Text('Resend code'),
+                      : Text('auth.resend_code'.tr()),
                 ),
               ],
             ),

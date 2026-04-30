@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -22,7 +23,7 @@ class _GoogleLoginScreenState extends State<GoogleLoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Quick Login'),
+        Text('auth.quick_login'.tr()),
         const SizedBox(height: 16),
         GoogleLoginButton(
           onPressed: () async {
@@ -41,7 +42,7 @@ class _GoogleLoginScreenState extends State<GoogleLoginScreen> {
                   });
                 })
                 .catchError((e, s) {
-                  AppToast.error('Failed to login');
+                  AppToast.error('auth.failed_to_login'.tr());
                 });
           },
         ),
@@ -55,13 +56,13 @@ class _GoogleLoginScreenState extends State<GoogleLoginScreen> {
             },
           ),
         const SizedBox(height: 16),
-        Text('OR'),
+        Text('auth.or'.tr()),
         const SizedBox(height: 16),
         TextButton(
           onPressed: () {
             widget.onEmailLoginTab.call();
           },
-          child: const Text('Login with Email'),
+          child: Text('auth.login_with_email'.tr()),
         ),
       ],
     );
@@ -123,8 +124,8 @@ class GoogleLoginButton extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   // Text
-                  const Text(
-                    'Sign in with Google',
+                  Text(
+                    'auth.sign_in_with_google'.tr(),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,

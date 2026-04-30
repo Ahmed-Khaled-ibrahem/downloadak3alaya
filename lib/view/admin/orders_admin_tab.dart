@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -52,7 +53,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
             ),
             error: (e, _) => Center(
               child: Text(
-                'Error: $e',
+                'common.error'.tr(args: [e.toString()]),
                 style: const TextStyle(color: AdminColors.error),
               ),
             ),
@@ -80,7 +81,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
                   controller: _searchCtrl,
                   style: const TextStyle(color: AdminColors.textPrimary),
                   decoration: InputDecoration(
-                    hintText: 'Search Order ID...',
+                    hintText: 'admin.search_order'.tr(),
                     hintStyle: const TextStyle(color: AdminColors.textDisabled),
                     prefixIcon: const Icon(
                       Icons.search,
@@ -107,7 +108,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
           Row(
             children: [
               _buildTabButton(
-                label: 'PENDING',
+                label: 'admin.pending'.tr(),
                 isSelected: !filter.showArchived,
                 onTap: () => ref
                     .read(adminOrderFilterProvider.notifier)
@@ -115,7 +116,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
               ),
               const SizedBox(width: 8),
               _buildTabButton(
-                label: 'ARCHIVED',
+                label: 'admin.archived'.tr(),
                 isSelected: filter.showArchived,
                 onTap: () => ref
                     .read(adminOrderFilterProvider.notifier)
@@ -245,8 +246,8 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
             color: AdminColors.textDisabled.withOpacity(0.5),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'No orders found',
+          Text(
+            'admin.no_orders'.tr(),
             style: TextStyle(color: AdminColors.textSecondary, fontSize: 16),
           ),
         ],
@@ -270,9 +271,9 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
     try {
       await OrdersRepository.updateOrderStatus(orderId, status);
       ref.invalidate(adminOrdersProvider);
-      AppToast.info('Order #$orderId status updated to ${status.name}');
+      AppToast.info('admin.order_status_updated'.tr(args: [orderId.toString(), status.name]));
     } catch (e) {
-      AppToast.error("Failed to update status");
+      AppToast.error('admin.failed_update_status'.tr());
     }
   }
 }
@@ -310,7 +311,7 @@ class _OrderCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Order #${order.id}',
+                    'orders.order_number'.tr(args: [order.id.toString()]),
                     style: const TextStyle(
                       color: AdminColors.textPrimary,
                       fontWeight: FontWeight.bold,
@@ -322,7 +323,7 @@ class _OrderCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Client: ${order.clientId.substring(0, 8)}...',
+                'admin.client'.tr(args: ['${order.clientId.substring(0, 8)}...']),
                 style: const TextStyle(
                   color: AdminColors.textSecondary,
                   fontSize: 13,
@@ -361,19 +362,19 @@ class _OrderCard extends StatelessWidget {
                 children: [
                   if (order.status == OrderStatus.pending) ...[
                     _buildActionButton(
-                      label: 'CANCEL',
+                      label: 'orders.cancel'.tr(),
                       color: AdminColors.error,
                       onPressed: () => onStatusChange(OrderStatus.cancelled),
                     ),
                     const SizedBox(width: 8),
                     _buildActionButton(
-                      label: 'COMPLETE',
+                      label: 'orders.complete'.tr(),
                       color: AdminColors.success,
                       onPressed: () => onStatusChange(OrderStatus.completed),
                     ),
                   ] else ...[
                     Text(
-                      'Last updated: ${order.updatedAt != null ? dateFormat.format(order.updatedAt!) : 'N/A'}',
+                      'admin.last_updated'.tr(args: [order.updatedAt != null ? dateFormat.format(order.updatedAt!) : 'admin.na'.tr()]),
                       style: const TextStyle(
                         color: AdminColors.textDisabled,
                         fontSize: 11,

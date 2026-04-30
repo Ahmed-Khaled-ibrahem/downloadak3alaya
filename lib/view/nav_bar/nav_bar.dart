@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,21 +45,18 @@ class NavBar extends ConsumerWidget {
           children: [
             // Logo & Name
             Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              child: InkWell(
+                onTap: () => context.goNamed('home'),
                 child: Row(
                   children: [
-                    InkWell(
-                      onTap: () => context.goNamed('home'),
-                      child: Image.asset(
-                        'assets/images/logo.png',
-                        width: 50,
-                        height: 50,
-                      ),
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: 50,
+                      height: 50,
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      isMobile ? "" : "DOWNLOADAK 3ALAYA",
+                      isMobile ? "" : 'app.title'.tr(),
                       style: TextStyle(
                         fontSize: isMobile ? 14 : 30,
                         fontWeight: FontWeight.w900,
@@ -71,9 +69,12 @@ class NavBar extends ConsumerWidget {
                 ),
               ),
             ),
-            if (!onlyLogo)
-              Row(
-                children: [
+            Row(
+              children: [
+                // Language Toggle
+                _buildLanguageToggle(context),
+                const SizedBox(width: 8),
+                if (!onlyLogo) ...[
                   // Favourites Button
                   if (currentUser != null)
                     IconButton(
@@ -81,13 +82,44 @@ class NavBar extends ConsumerWidget {
                         context.goNamed('favourites');
                       },
                       icon: const Icon(Icons.favorite_outline),
-                      tooltip: "My Favourites",
+                      tooltip: 'nav.my_favourites'.tr(),
                     ),
                   const SizedBox(width: 8),
                   _buildProfileCard(context, isMobile, currentUser),
                 ],
-              ),
+              ],
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLanguageToggle(BuildContext context) {
+    final bool isArabic = context.locale.languageCode == 'ar';
+    return TextButton(
+      onPressed: () async {
+        if (isArabic) {
+           context.setLocale(const Locale('en'));
+        } else {
+           context.setLocale(const Locale('ar'));
+        }
+        context.go('/');
+      },
+      style: TextButton.styleFrom(
+        foregroundColor: Colors.black,
+        backgroundColor: Colors.white.withOpacity(0.1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Colors.white24),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      child: Text(
+        isArabic ? 'English' : 'العربية',
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 14,
         ),
       ),
     );
@@ -129,8 +161,8 @@ class NavBar extends ConsumerWidget {
                   : Colors.grey[800],
               child: Tooltip(
                 message: currentUser != null
-                    ? "Hi, ${currentUser.email?.split('@').first}"
-                    : "Login / Sign Up",
+                    ? 'nav.hi_user'.tr(args: [currentUser.email?.split('@').first ?? ''])
+                    : 'nav.login_signup'.tr(),
                 child: Icon(
                   currentUser != null ? Icons.person : Icons.person_outline,
                   size: 16,
@@ -142,8 +174,8 @@ class NavBar extends ConsumerWidget {
               const SizedBox(width: 8),
               Text(
                 currentUser != null
-                    ? "Hi, ${currentUser.email?.split('@').first}"
-                    : "Login / Sign Up",
+                    ? 'nav.hi_user'.tr(args: [currentUser.email?.split('@').first ?? ''])
+                    : 'nav.login_signup'.tr(),
                 style: theme.textTheme.bodyLarge,
               ),
             ],

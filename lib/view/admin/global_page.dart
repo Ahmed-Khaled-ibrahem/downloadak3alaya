@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/helpers/app_toast.dart';
@@ -20,7 +21,7 @@ class GlobalTab extends ConsumerWidget {
             onSave: (updated) async {
               await GlobalRepository.updateGlobal(updated);
               ref.invalidate(globalVariablesProvider);
-              AppToast.success('Global settings updated successfully');
+              AppToast.success('admin.global_settings_updated'.tr());
             },
           ),
       loading: () =>
@@ -36,13 +37,13 @@ class GlobalTab extends ConsumerWidget {
                     Icons.error_outline, color: AdminColors.error, size: 48),
                 const SizedBox(height: 16),
                 Text(
-                  'Error loading global settings',
+                  'admin.error_loading_global'.tr(),
                   style: TextStyle(color: AdminColors.textSecondary),
                 ),
                 const SizedBox(height: 8),
                 ElevatedButton(
                   onPressed: () => ref.invalidate(globalVariablesProvider),
-                  child: const Text('Retry'),
+                  child: Text('admin.retry'.tr()),
                 ),
               ],
             ),
@@ -94,7 +95,7 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
 
     if (pricePerGiGa < 0 || priceForDelivery < 0 || discountPercentage < 0 ||
         discountPercentage > 1) {
-      AppToast.error('Please enter valid values');
+      AppToast.error('admin.valid_values_error'.tr());
       return;
     }
 
@@ -108,7 +109,7 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
       );
       await widget.onSave(updated);
     } catch (e) {
-      AppToast.error('Failed to update: $e');
+      AppToast.error('admin.failed_update'.tr(args: [e.toString()]));
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -126,32 +127,32 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
           _buildHeader(),
           const SizedBox(height: 24),
           _buildCard(
-            title: 'Pricing',
+            title: 'admin.pricing'.tr(),
             children: [
               _buildNumberField(
                 controller: _pricePerGiGaCtrl,
-                label: 'Price Per GB (cents)',
-                hint: 'Enter price in cents',
-                helper: 'e.g., 500 = \$5.00 per GB',
+                label: 'admin.price_per_gb'.tr(),
+                hint: 'admin.price_per_gb_hint'.tr(),
+                helper: 'admin.price_per_gb_helper'.tr(),
               ),
               const SizedBox(height: 16),
               _buildNumberField(
                 controller: _priceForDeliveryCtrl,
-                label: 'Delivery Price (pounds)',
-                hint: 'Enter price in pounds',
-                helper: 'Fixed delivery fee per order',
+                label: 'admin.delivery_price'.tr(),
+                hint: 'admin.delivery_price_hint'.tr(),
+                helper: 'admin.delivery_price_helper'.tr(),
               ),
             ],
           ),
           const SizedBox(height: 16),
           _buildCard(
-            title: 'Discounts',
+            title: 'admin.discounts'.tr(),
             children: [
               _buildNumberField(
                 controller: _discountPercentageCtrl,
-                label: 'Discount Percentage',
-                hint: 'Enter percentage (0-100)',
-                helper: 'e.g., 10 = 10% discount',
+                label: 'admin.discount_percentage'.tr(),
+                hint: 'admin.discount_percentage_hint'.tr(),
+                helper: 'admin.discount_percentage_helper'.tr(),
                 suffix: '%',
               ),
               const SizedBox(height: 12),
@@ -170,7 +171,7 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Global Settings',
+          'admin.global_settings'.tr(),
           style: TextStyle(
             fontFamily: 'Bebas Neue',
             fontSize: 24,
@@ -180,7 +181,7 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Manage global pricing and discount settings',
+          'admin.global_settings_subtitle'.tr(),
           style: TextStyle(
             fontFamily: 'DM Sans',
             fontSize: 13,
@@ -313,8 +314,8 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
             color: Colors.white,
           ),
         )
-            : const Text(
-          'SAVE CHANGES',
+            : Text(
+          'admin.save_changes'.tr(),
           style: TextStyle(
             fontFamily: 'Bebas Neue',
             fontSize: 16,
@@ -353,7 +354,7 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Price after discount',
+                  'admin.price_after_discount'.tr(),
                   style: TextStyle(
                     color: AdminColors.textSecondary,
                   ),

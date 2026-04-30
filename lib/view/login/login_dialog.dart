@@ -1,6 +1,7 @@
 import 'package:downloadak3alaya/view/login/screens/otp_screen.dart';
 import 'package:downloadak3alaya/view/login/screens/signin_screen.dart';
 import 'package:downloadak3alaya/view/login/screens/signup_screen.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../model/profile_model.dart';
 import 'screens/google_login_screen.dart';
@@ -18,10 +19,12 @@ class _LoginDialogState extends State<LoginDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
+
     return Padding(
       padding: const EdgeInsets.all(30),
       child: Align(
-        alignment: Alignment.topRight,
+        alignment: isArabic ? Alignment.topLeft : Alignment.topRight,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(15),
           child: Material(

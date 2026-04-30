@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -49,7 +50,7 @@ class _SignInScreenState extends State<SignInScreen> {
       if (e is AuthException) {
         setState(() => _error = e.message);
       } else {
-        setState(() => _error = 'Something went wrong');
+        setState(() => _error = 'auth.something_wrong'.tr());
       }
     } finally {
       setState(() => _loading = false);
@@ -69,13 +70,13 @@ class _SignInScreenState extends State<SignInScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
-                  'Login',
+                Text(
+                  'auth.login'.tr(),
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Enter your email and password to login',
+                Text(
+                  'auth.welcome'.tr(),
                   style: TextStyle(color: Colors.grey),
                 ),
                 const SizedBox(height: 32),
@@ -83,8 +84,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 TextFormField(
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
+                  decoration: InputDecoration(
+                    labelText: 'auth.email'.tr(),
                     border: OutlineInputBorder(),
                   ),
                   validator: validateEmail,
@@ -94,8 +95,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 TextFormField(
                   controller: _passwordCtrl,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
+                  decoration: InputDecoration(
+                    labelText: 'auth.password'.tr(),
                     border: OutlineInputBorder(),
                   ),
                   validator: validatePassword,
@@ -118,13 +119,13 @@ class _SignInScreenState extends State<SignInScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text('Sign In'),
+                      : Text('auth.sign_in'.tr()),
                 ),
                 const SizedBox(height: 25),
-                Text('You do not have account ?', textAlign: TextAlign.center,),
+                Text('auth.no_account'.tr(), textAlign: TextAlign.center,),
                 TextButton(onPressed: () {
                   widget.onSignUpClicked();
-                }, child: const Text('Create Account')),
+                }, child: Text('auth.create_account'.tr())),
               ],
             ),
           ),

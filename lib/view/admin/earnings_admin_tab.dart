@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -24,13 +25,13 @@ class EarningsTab extends ConsumerWidget {
           children: [
             const Icon(Icons.error_outline, color: AdminColors.error, size: 48),
             const SizedBox(height: 16),
-            Text('Error: $e',
+            Text('common.error'.tr(args: [e.toString()]),
                 style: const TextStyle(color: AdminColors.textSecondary)),
             const SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: () => ref.invalidate(earningsProvider),
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text('admin.retry'.tr()),
               style: ElevatedButton.styleFrom(
                   backgroundColor: AdminColors.primary),
             ),
@@ -59,8 +60,8 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AdminColors.surfaceRaised,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Confirm Withdrawal',
+        title: Text(
+          'admin.confirm_withdrawal'.tr(),
           style: TextStyle(
               color: AdminColors.textPrimary,
               fontFamily: 'Bebas Neue',
@@ -71,20 +72,20 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'You are about to record a withdrawal for:',
+            Text(
+              'admin.withdrawal_message'.tr(),
               style:
                   TextStyle(color: AdminColors.textSecondary, fontFamily: 'DM Sans'),
             ),
             const SizedBox(height: 16),
-            _dialogRow('Orders since last withdrawal',
+            _dialogRow('admin.orders_since_last'.tr(),
                 '${widget.summary.sinceLastOrders}'),
             const SizedBox(height: 8),
-            _dialogRow('Amount',
+            _dialogRow('admin.amount'.tr(),
                 '${widget.summary.sinceLastMoney.toStringAsFixed(2)} EGP'),
             const SizedBox(height: 16),
-            const Text(
-              'This will be logged as a withdrawal record.',
+            Text(
+              'admin.withdrawal_record_note'.tr(),
               style: TextStyle(
                   color: AdminColors.textDisabled,
                   fontSize: 12,
@@ -95,7 +96,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('CANCEL',
+            child: Text('admin.cancel'.tr(),
                 style: TextStyle(color: AdminColors.textSecondary)),
           ),
           ElevatedButton(
@@ -106,7 +107,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('WITHDRAW',
+            child: Text('admin.withdraw'.tr(),
                 style: TextStyle(fontFamily: 'Bebas Neue', letterSpacing: 1.2)),
           ),
         ],
@@ -124,8 +125,8 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
       ref.invalidate(earningsProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Withdrawal recorded successfully!'),
+          SnackBar(
+            content: Text('admin.withdrawal_success'.tr()),
             backgroundColor: AdminColors.success,
           ),
         );
@@ -134,7 +135,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed: $e'),
+            content: Text('admin.withdrawal_failed'.tr(args: [e.toString()])),
             backgroundColor: AdminColors.error,
           ),
         );
@@ -170,8 +171,8 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Page header ──────────────────────────────────────────────
-          const Text(
-            'EARNINGS',
+          Text(
+            'admin.earnings'.tr(),
             style: TextStyle(
               fontFamily: 'Bebas Neue',
               fontSize: 24,
@@ -180,8 +181,8 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Revenue summary and withdrawal history',
+          Text(
+            'admin.earnings_subtitle'.tr(),
             style: TextStyle(
                 fontFamily: 'DM Sans',
                 fontSize: 13,
@@ -190,14 +191,14 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
           const SizedBox(height: 24),
 
           // ── All-time stats ───────────────────────────────────────────
-          _buildSectionLabel('All-Time'),
+          _buildSectionLabel('admin.all_time'.tr()),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: _StatCard(
                   icon: Icons.shopping_bag_rounded,
-                  label: 'Completed Orders',
+                  label: 'admin.completed_orders'.tr(),
                   value: '${s.allTimeOrders}',
                   color: AdminColors.info,
                 ),
@@ -206,7 +207,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
               Expanded(
                 child: _StatCard(
                   icon: Icons.payments_rounded,
-                  label: 'Total Revenue',
+                  label: 'admin.total_revenue'.tr(),
                   value: '${s.allTimeMoney.toStringAsFixed(0)} EGP',
                   color: AdminColors.success,
                 ),
@@ -218,8 +219,8 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
           // ── Since last withdrawal ────────────────────────────────────
           _buildSectionLabel(
             s.recentWithdrawals.isEmpty
-                ? 'Since Start (No Withdrawals Yet)'
-                : 'Since Last Withdrawal',
+                ? 'admin.since_start'.tr()
+                : 'admin.since_last'.tr(),
           ),
           const SizedBox(height: 12),
           Row(
@@ -227,7 +228,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
               Expanded(
                 child: _StatCard(
                   icon: Icons.pending_actions_rounded,
-                  label: 'New Orders',
+                  label: 'admin.new_orders'.tr(),
                   value: '${s.sinceLastOrders}',
                   color: AdminColors.warning,
                 ),
@@ -236,7 +237,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
               Expanded(
                 child: _StatCard(
                   icon: Icons.account_balance_wallet_rounded,
-                  label: 'Pending Revenue',
+                  label: 'admin.pending_revenue'.tr(),
                   value: '${s.sinceLastMoney.toStringAsFixed(0)} EGP',
                   color: AdminColors.accent,
                 ),
@@ -261,7 +262,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
                     )
                   : const Icon(Icons.savings_rounded),
               label: Text(
-                _withdrawing ? 'PROCESSING...' : 'CREATE WITHDRAWAL NOW',
+                _withdrawing ? 'admin.processing'.tr() : 'admin.create_withdrawal'.tr(),
                 style: const TextStyle(
                     fontFamily: 'Bebas Neue', fontSize: 16, letterSpacing: 1.5),
               ),
@@ -278,10 +279,10 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
             ),
           ),
           if (s.sinceLastOrders == 0)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
-                'No new completed orders since last withdrawal.',
+                'admin.no_orders_withdrawal'.tr(),
                 style: TextStyle(
                     color: AdminColors.textDisabled,
                     fontSize: 12,
@@ -292,7 +293,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
           const SizedBox(height: 28),
 
           // ── Recent withdrawals ───────────────────────────────────────
-          _buildSectionLabel('Recent Withdrawals'),
+          _buildSectionLabel('admin.recent_withdrawals'.tr()),
           const SizedBox(height: 12),
           if (s.recentWithdrawals.isEmpty)
             Container(
@@ -303,13 +304,13 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AdminColors.border, width: 0.5),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(Icons.history_rounded,
                       size: 40, color: AdminColors.textDisabled),
                   SizedBox(height: 12),
                   Text(
-                    'No withdrawals yet',
+                    'admin.no_withdrawals'.tr(),
                     style: TextStyle(
                         color: AdminColors.textSecondary, fontFamily: 'DM Sans'),
                   ),
@@ -441,7 +442,7 @@ class _WithdrawalCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Withdrawal #${withdrawal.id}',
+                  'admin.withdrawal_number'.tr(args: [withdrawal.id.toString()]),
                   style: const TextStyle(
                     fontFamily: 'DM Sans',
                     fontWeight: FontWeight.w700,
@@ -475,7 +476,7 @@ class _WithdrawalCard extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${withdrawal.orders ?? 0} orders',
+                'admin.orders_count'.tr(args: [(withdrawal.orders ?? 0).toString()]),
                 style: const TextStyle(
                   fontFamily: 'DM Sans',
                   fontSize: 11,

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -106,7 +107,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Order #${widget.order.id}',
+                        'orders.order_number'.tr(args: [widget.order.id.toString()]),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
@@ -155,7 +156,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                             );
                           },
                           icon: const Icon(Icons.grid_view_rounded, size: 20),
-                          label: const Text('View Items Details'),
+                          label: Text('orders.view_details'.tr()),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Theme.of(
                               context,
@@ -212,7 +213,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         children: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: Text('orders.close'.tr()),
           ),
         ],
       );
@@ -222,8 +223,8 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'CHANGE STATUS',
+        Text(
+          'orders.change_status'.tr(),
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.bold,
@@ -237,7 +238,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
             if (_currentStatus != OrderStatus.pending)
               Expanded(
                 child: _statusButton(
-                  label: 'Mark Pending',
+                  label: 'orders.mark_pending'.tr(),
                   icon: Icons.hourglass_top_rounded,
                   color: Colors.orange,
                   onTap: () => _changeStatus(OrderStatus.pending),
@@ -249,7 +250,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
             if (_currentStatus != OrderStatus.completed)
               Expanded(
                 child: _statusButton(
-                  label: 'Complete',
+                  label: 'orders.complete'.tr(),
                   icon: Icons.check_circle_outline_rounded,
                   color: Colors.green,
                   onTap: () => _changeStatus(OrderStatus.completed),
@@ -260,7 +261,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
             if (_currentStatus != OrderStatus.cancelled)
               Expanded(
                 child: _statusButton(
-                  label: 'Cancel',
+                  label: 'orders.cancel'.tr(),
                   icon: Icons.cancel_outlined,
                   color: Colors.red,
                   onTap: () => _changeStatus(OrderStatus.cancelled),
@@ -271,7 +272,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         const SizedBox(height: 8),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text('orders.close'.tr()),
         ),
       ],
     );
@@ -304,17 +305,17 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     switch (status) {
       case OrderStatus.pending:
         color = Colors.orange;
-        label = 'Pending';
+        label = 'orders.status_pending'.tr();
         icon = Icons.pending;
         break;
       case OrderStatus.completed:
         color = Colors.green;
-        label = 'Completed';
+        label = 'orders.status_completed'.tr();
         icon = Icons.check_circle;
         break;
       case OrderStatus.cancelled:
         color = Colors.red;
-        label = 'Cancelled';
+        label = 'orders.status_cancelled'.tr();
         icon = Icons.cancel;
         break;
     }
@@ -348,8 +349,8 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Services',
+        Text(
+          'orders.services'.tr(),
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         const SizedBox(height: 12),
@@ -359,13 +360,13 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
             if (widget.order.diskOrdered)
               _buildServiceChip(
                 Icons.disc_full,
-                'Disk Included',
+                'orders.disk_included'.tr(),
                 Colors.purple,
               ),
             if (widget.order.deliveryOrdered)
               _buildServiceChip(
                 Icons.delivery_dining,
-                'Delivery Included',
+                'orders.delivery_included'.tr(),
                 Colors.blue,
               ),
           ],
@@ -379,8 +380,8 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Client Information',
+        Text(
+          'orders.client_info'.tr(),
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         const SizedBox(height: 12),
@@ -425,7 +426,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                     errorBuilder: (_, __, ___) =>
                         const Icon(Icons.chat, color: Color(0xFF25D366)),
                   ),
-                  tooltip: 'Open WhatsApp',
+                  tooltip: 'orders.open_whatsapp'.tr(),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -434,7 +435,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
           )
         else
           Text(
-            'No phone number available',
+            'orders.no_phone'.tr(),
             style: TextStyle(color: Colors.grey[600], fontSize: 14),
           ),
       ],
@@ -471,28 +472,28 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Payment Summary',
+        Text(
+          'orders.payment_summary'.tr(),
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         const SizedBox(height: 12),
-        _buildSummaryRow('Payment Method', widget.order.paymentMethodLabel),
+        _buildSummaryRow('orders.payment_method'.tr(), widget.order.paymentMethodLabel),
         if (widget.order.diskOrdered && widget.order.selectedDisk != null)
-          _buildSummaryRow('Disk', widget.order.selectedDisk!.englishName),
+          _buildSummaryRow('order.disk'.tr(), widget.order.selectedDisk!.englishName),
         const Divider(height: 16),
         _buildSummaryRow(
-          'Subtotal',
+          'cart.subtotal'.tr(),
           '\$${(widget.order.total + widget.order.discount).toStringAsFixed(2)}',
         ),
         if (widget.order.discount > 0)
           _buildSummaryRow(
-            'Discount',
+            'cart.discount'.tr(),
             '-\$${widget.order.discount.toStringAsFixed(2)}',
             valueColor: Colors.orange,
           ),
         const Divider(height: 16),
         _buildSummaryRow(
-          'Total',
+          'order.total'.tr(),
           '\$${widget.order.total.toStringAsFixed(2)}',
           isBold: true,
           valueColor: Colors.green,

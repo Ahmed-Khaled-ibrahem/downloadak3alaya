@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:downloadak3alaya/app/helpers/app_toast.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
@@ -108,7 +109,7 @@ class CartSummaryDialog extends ConsumerWidget {
                           const SizedBox(height: 20),
                           if (categorySizes.isNotEmpty) ...[
                             _buildSectionHeader(
-                              'By Category',
+                              'cart.by_category'.tr(),
                               textTertiary: textTertiary,
                               borderColor: borderColor,
                             ),
@@ -124,7 +125,7 @@ class CartSummaryDialog extends ConsumerWidget {
                           ),
                           const SizedBox(height: 20),
                           _buildSectionHeader(
-                            'Selected Disk',
+                            'cart.selected_disk'.tr(),
                             textTertiary: textTertiary,
                             borderColor: borderColor,
                           ),
@@ -143,7 +144,7 @@ class CartSummaryDialog extends ConsumerWidget {
                           ),
                           const SizedBox(height: 20),
                           _buildSectionHeader(
-                            'Delivery & Options',
+                            'cart.delivery_options'.tr(),
                             textTertiary: textTertiary,
                             borderColor: borderColor,
                           ),
@@ -161,7 +162,7 @@ class CartSummaryDialog extends ConsumerWidget {
                           ),
                           const SizedBox(height: 20),
                           _buildSectionHeader(
-                            'Payment Method',
+                            'cart.payment_method'.tr(),
                             textTertiary: textTertiary,
                             borderColor: borderColor,
                           ),
@@ -234,14 +235,16 @@ Widget _buildHeader(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Your Cart',
+              'cart.title'.tr(),
               style: AppTextStyles.headlineMedium.copyWith(
                 color: textPrimary,
                 letterSpacing: -0.3,
               ),
             ),
             Text(
-              '${cart.itemCount} item${cart.itemCount != 1 ? 's' : ''} selected',
+              cart.itemCount == 1
+                  ? 'cart.items_selected'.tr(args: [cart.itemCount.toString()])
+                  : 'cart.items_selected_plural'.tr(args: [cart.itemCount.toString()]),
               style: AppTextStyles.bodySmall.copyWith(color: textSecondary),
             ),
           ],
@@ -303,7 +306,7 @@ Widget _buildSummaryCards(
           iconColor: AppColors.primary,
           iconBg: AppColors.primary.withOpacity(0.1),
           value: '${cart.itemCount}',
-          label: 'Items',
+          label: 'order.items'.tr(),
           surfaceColor: surfaceColor,
           borderColor: borderColor,
           textPrimary: textPrimary,
@@ -317,7 +320,7 @@ Widget _buildSummaryCards(
           iconColor: AppColors.info,
           iconBg: AppColors.info.withOpacity(0.1),
           value: _formatSize(cart.totalSize),
-          label: 'Total Size',
+          label: 'order.total_size'.tr(),
           surfaceColor: surfaceColor,
           borderColor: borderColor,
           textPrimary: textPrimary,
@@ -370,7 +373,7 @@ Widget _buildMoreDetailsButton(
         );
       },
       icon: const Icon(Icons.list_alt_rounded, size: 16),
-      label: const Text('View Full Details'),
+      label: Text('cart.view_full_details'.tr()),
       style: OutlinedButton.styleFrom(
         foregroundColor: textSecondary,
         backgroundColor: surfaceColor,
@@ -416,7 +419,7 @@ Widget _buildDiskSelection(
               onPressed: () =>
                   _openDiskSelectionDialog(context, ref, disksAsync, cart),
               icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-              label: const Text('Change Disk'),
+              label: Text('cart.change_disk'.tr()),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 visualDensity: VisualDensity.compact,
@@ -426,7 +429,7 @@ Widget _buildDiskSelection(
             TextButton.icon(
               onPressed: () => ref.read(cartProvider.notifier).setDisk(null),
               icon: const Icon(Icons.remove_circle_outline, size: 18),
-              label: const Text('Remove'),
+              label: Text('cart.remove'.tr()),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.error,
                 visualDensity: VisualDensity.compact,
@@ -442,7 +445,7 @@ Widget _buildDiskSelection(
     children: [
       _InfoBanner(
         icon: Icons.album_rounded,
-        message: 'No disk selected for your items.',
+        message: 'cart.no_disk_selected'.tr(),
         color: textSecondary,
         bg: surfaceRaised,
         borderColor: borderColor,
@@ -454,7 +457,7 @@ Widget _buildDiskSelection(
           onPressed: () =>
               _openDiskSelectionDialog(context, ref, disksAsync, cart),
           icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
-          label: const Text('Select a Disk'),
+          label: Text('cart.select_disk'.tr()),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary.withOpacity(0.1),
             foregroundColor: AppColors.primary,
@@ -485,7 +488,7 @@ void _openDiskSelectionDialog(
         if (disk != null && disk.realSize < cart.totalSize) {
           _showError(
             context,
-            'This disk is too small (${_formatSize(disk.realSize)}) for your items (${_formatSize(cart.totalSize)})',
+            'cart.disk_too_small'.tr(args: [_formatSize(disk.realSize), _formatSize(cart.totalSize)]),
           );
           return;
         }
@@ -516,8 +519,8 @@ Widget _buildOptions(
         iconColor: AppColors.info,
         iconBg: AppColors.info.withOpacity(0.1),
         activeAccent: AppColors.info,
-        title: 'Delivery Needed',
-        subtitle: 'Door-to-door  +${globals.priceForDelivery} EGP',
+        title: 'cart.delivery_needed'.tr(),
+        subtitle: 'cart.delivery_subtitle'.tr(args: [globals.priceForDelivery.toString()]),
         value: cart.deliveryNeeded,
         surfaceColor: surfaceColor,
         borderColor: borderColor,
@@ -531,8 +534,8 @@ Widget _buildOptions(
         iconColor: AppColors.tagDrama,
         iconBg: AppColors.tagDrama.withOpacity(0.12),
         activeAccent: AppColors.tagDrama,
-        title: 'Order Disk',
-        subtitle: 'We source a disk for you',
+        title: 'cart.order_disk'.tr(),
+        subtitle: 'cart.order_disk_subtitle'.tr(),
         value: cart.diskOrdered,
         surfaceColor: surfaceColor,
         borderColor: borderColor,
@@ -557,13 +560,13 @@ Widget _buildPaymentMethod(
   final methods = [
     {
       'id': 'cash',
-      'label': 'Cash',
+      'label': 'cart.cash'.tr(),
       'icon': Icons.payments_rounded,
       'color': AppColors.success,
     },
     {
       'id': 'wallet',
-      'label': 'Wallet',
+      'label': 'cart.wallet'.tr(),
       'icon': Icons.account_balance_wallet_rounded,
       'color': AppColors.info,
     },
@@ -628,20 +631,20 @@ Widget _buildConfirmButton(
         ),
         child: Column(
           children: [
-            _buildPriceRow('Items Subtotal', itemsPriceBeforeDiscount),
+            _buildPriceRow('cart.items_subtotal'.tr(), itemsPriceBeforeDiscount),
             if (globals.discountPercentage > 0)
               _buildPriceRow(
-                'Discount (${(globals.discountPercentage * 100).toInt()}%)',
+                'cart.discount'.tr(args: [(globals.discountPercentage * 100).toString()]),
                 -discount,
                 color: AppColors.success,
               ),
             if (cart.selectedDisk != null && cart.diskOrdered)
-              _buildPriceRow('Disk Price', diskPrice),
+              _buildPriceRow('cart.disk_price'.tr(), diskPrice),
             if (cart.deliveryNeeded)
-              _buildPriceRow('Delivery Fee', deliveryFee),
+              _buildPriceRow('cart.delivery_fee'.tr(), deliveryFee),
             const Divider(height: 24),
             _buildPriceRow(
-              'Total Amount',
+              'cart.total_amount'.tr(),
               total,
               isBold: true,
               fontSize: 18,
@@ -670,14 +673,14 @@ Widget _buildConfirmButton(
             borderRadius: BorderRadius.circular(14),
             onTap: () {
               if (cart.diskOrdered && cart.selectedDisk == null) {
-                _showError(context, 'Please select a disk first');
+                _showError(context, 'cart.select_disk_first'.tr());
                 return;
               }
               if (cart.selectedDisk != null &&
                   cart.selectedDisk.realSize < cart.totalSize) {
                 _showError(
                   context,
-                  'Selected disk is too small for the selected items',
+                  'cart.disk_small_error'.tr(),
                 );
                 return;
               }
@@ -688,7 +691,7 @@ Widget _buildConfirmButton(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
-                  'Confirm Order',
+                  'cart.confirm_order'.tr(),
                   style: AppTextStyles.labelLarge.copyWith(
                     color: Colors.white,
                     fontSize: 15,

@@ -1,4 +1,5 @@
 import 'package:downloadak3alaya/app/helpers/validators.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -86,7 +87,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   return profileAsync.when(
                     data: (profile) {
                       if (profile == null) {
-                        return const Center(child: Text('No profile data'));
+                        return Center(child: Text('nav.no_profile'.tr()));
                       }
                       return _buildContent(profile);
                     },
@@ -101,13 +102,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               Supabase.instance.client.auth.signOut();
                               context.pop();
                             },
-                            child: Text('Logout'),
+                            child: Text('auth.logout'.tr()),
                           ),
                         ],
                       ),
                     ),
                     error: (error, stack) =>
-                        Center(child: Text('Error: $error')),
+                        Center(child: Text('common.error'.tr(args: [error.toString()]))),
                   );
                 },
               ),
@@ -149,8 +150,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Name',
+              decoration: InputDecoration(
+                labelText: 'auth.name'.tr(),
                 prefixIcon: Icon(Icons.person),
                 border: OutlineInputBorder(),
               ),
@@ -159,8 +160,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _phoneController,
-              decoration: const InputDecoration(
-                labelText: 'Phone',
+              decoration: InputDecoration(
+                labelText: 'auth.phone'.tr(),
                 prefixIcon: Icon(Icons.phone),
                 border: OutlineInputBorder(),
               ),
@@ -173,11 +174,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return Column(
       children: [
-        _buildInfoTile(Icons.person, 'Name', profile.name ?? "USER"),
+        _buildInfoTile(Icons.person, 'auth.name'.tr(), profile.name ?? "USER"),
         const SizedBox(height: 16),
-        _buildInfoTile(Icons.email, 'Email', profile.email),
+        _buildInfoTile(Icons.email, 'auth.email'.tr(), profile.email),
         const SizedBox(height: 16),
-        _buildInfoTile(Icons.phone, 'Phone', profile.phone ?? "-------"),
+        _buildInfoTile(Icons.phone, 'auth.phone'.tr(), profile.phone ?? "-------"),
       ],
     );
   }
@@ -224,7 +225,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: OutlinedButton.icon(
               onPressed: _cancelEdit,
               icon: const Icon(Icons.cancel),
-              label: const Text('Cancel'),
+              label: Text('nav.cancel'.tr()),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -235,7 +236,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: ElevatedButton.icon(
               onPressed: _saveProfile,
               icon: const Icon(Icons.save),
-              label: const Text('Save'),
+              label: Text('nav.save'.tr()),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -252,7 +253,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: OutlinedButton.icon(
             onPressed: () => _toggleEdit(profile),
             icon: const Icon(Icons.edit),
-            label: const Text('Edit Profile'),
+            label: Text('nav.edit_profile'.tr()),
           ),
         ),
         const SizedBox(height: 16),
@@ -264,7 +265,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               context.goNamed('orders');
             },
             icon: const Icon(Icons.history),
-            label: const Text('Orders History'),
+            label: Text('nav.orders_history'.tr()),
           ),
         ),
         const SizedBox(height: 16),
@@ -275,7 +276,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Supabase.instance.client.auth.signOut();
               context.pop();
             },
-            child: const Text('Logout'),
+            child: Text('auth.logout'.tr()),
           ),
         ),
       ],

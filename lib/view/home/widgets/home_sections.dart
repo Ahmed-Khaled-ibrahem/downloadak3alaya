@@ -1,5 +1,6 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:downloadak3alaya/providers/items/filter_provider.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +56,7 @@ class HeroSectionState extends ConsumerState<HeroSection> {
     final size = MediaQuery.of(context).size;
     final isMobile = size.width < 700;
 
-    final title = "Unlimited Movies,\nTV Shows & More";
+    final title = 'home.hero_title'.tr();
 
     return Container(
           height: isMobile ? 400 : 600,
@@ -143,8 +144,8 @@ class HeroSectionState extends ConsumerState<HeroSection> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: const Text(
-                              "Search",
+                            child: Text(
+                              'home.search'.tr(),
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -319,7 +320,7 @@ class CategorySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return BrowseCategorySection(
-      title: "Browse by Category",
+      title: 'home.browse_by_category'.tr(),
       onItemTap: (category) {
         ref.read(itemFilterProvider.notifier).reset();
         ref.read(itemFilterProvider.notifier).setCategory(category);
@@ -357,7 +358,7 @@ class SubCategorySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return BrowseSection(
-      title: "Browse by Genre",
+      title: 'home.browse_by_genre'.tr(),
       onItemTap: (subCategory) {
         ref.read(itemFilterProvider.notifier).reset();
         ref.read(itemFilterProvider.notifier).setSubCategory(subCategory);

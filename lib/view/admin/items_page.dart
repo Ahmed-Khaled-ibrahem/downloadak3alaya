@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,7 +51,7 @@ class ItemsTabState extends ConsumerState<ItemsTab> {
         onSave: (item) async {
           await ItemsRepository.addItem(item);
           if (mounted) context.pop();
-          AppToast.success('Item added successfully');
+          AppToast.success('admin.item_added'.tr());
         },
       ),
     );
@@ -117,7 +118,7 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                       fontSize: 13,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Search title, description, category…',
+                      hintText: 'admin.search_hint'.tr(),
                       hintStyle: const TextStyle(
                         color: Colors.black,
                         fontFamily: 'DM Sans',
@@ -168,7 +169,7 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                     color: AdminColors.primary,
                     size: 20,
                   ),
-                  tooltip: 'Reset filters',
+                  tooltip: 'admin.reset_filters'.tr(),
                 ),
             ],
           ),
@@ -179,10 +180,10 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(right: 6, top: 5),
                   child: Text(
-                    'CAT:',
+                    'admin.cat_label'.tr(),
                     style: TextStyle(
                       fontFamily: 'DM Sans',
                       fontSize: 10,
@@ -204,10 +205,10 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(right: 6, top: 5),
                   child: Text(
-                    'Q:',
+                    'admin.quality_label'.tr(),
                     style: TextStyle(
                       fontFamily: 'DM Sans',
                       fontSize: 10,
@@ -236,7 +237,7 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
           Row(
             children: [
               Text(
-                '$count results',
+                'admin.results_count'.tr(args: [count.toString()]),
                 style: const TextStyle(
                   fontFamily: 'DM Sans',
                   fontSize: 11,
@@ -405,13 +406,13 @@ class _ItemsList extends ConsumerWidget {
       ),
       error: (e, _) => Center(
         child: Text(
-          'Error: $e',
+          'common.error'.tr(args: [e.toString()]),
           style: const TextStyle(color: AdminColors.error),
         ),
       ),
       data: (items) {
         if (items.isEmpty) {
-          return const Center(
+          return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -422,7 +423,7 @@ class _ItemsList extends ConsumerWidget {
                 ),
                 SizedBox(height: 12),
                 Text(
-                  'No items found',
+                  'admin.no_items'.tr(),
                   style: TextStyle(
                     fontFamily: 'DM Sans',
                     fontSize: 15,
@@ -597,7 +598,7 @@ class _ItemGridCard extends StatelessWidget {
                     color: AdminColors.accent,
                     size: 18,
                   ),
-                  tooltip: 'Edit',
+                  tooltip: 'admin.edit'.tr(),
                   constraints: const BoxConstraints(),
                   padding: const EdgeInsets.all(8),
                 ),
@@ -609,7 +610,7 @@ class _ItemGridCard extends StatelessWidget {
                     color: AdminColors.error,
                     size: 18,
                   ),
-                  tooltip: 'Delete',
+                  tooltip: 'admin.delete'.tr(),
                   constraints: const BoxConstraints(),
                   padding: const EdgeInsets.all(8),
                 ),
@@ -801,7 +802,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Error: $e',
+              'common.error'.tr(args: [e.toString()]),
               style: const TextStyle(
                 color: AdminColors.textPrimary,
                 fontFamily: 'DM Sans',
@@ -851,7 +852,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    isEdit ? 'EDIT ITEM' : 'ADD ITEM',
+                    isEdit ? 'admin.edit_item'.tr() : 'admin.add_item'.tr(),
                     style: const TextStyle(
                       fontFamily: 'Bebas Neue',
                       fontSize: 18,
@@ -882,9 +883,9 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                       : const BouncingScrollPhysics(),
                   padding: const EdgeInsets.all(20),
                   children: [
-                    _DField(ctrl: _titleCtrl, label: 'Title', required: true),
+                    _DField(ctrl: _titleCtrl, label: 'admin.title'.tr(), required: true),
                     const SizedBox(height: 12),
-                    _DField(ctrl: _descCtrl, label: 'Description', maxLines: 3),
+                    _DField(ctrl: _descCtrl, label: 'admin.description'.tr(), maxLines: 3),
                     const SizedBox(height: 12),
                     if (_category == ItemsCategories.collections.name) ...[
                       const SizedBox(height: 12),
@@ -898,7 +899,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                     ] else ...[
                       _DField(
                         ctrl: _imagesCtrl,
-                        label: 'Image URLs (comma-separated)',
+                        label: 'admin.image_urls'.tr(),
                         onChanged: (v) => setState(() {}),
                       ),
                       if (_imagesCtrl.text.trim().isNotEmpty) ...[
@@ -913,7 +914,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                       children: [
                         Expanded(
                           child: _CatDropdown(
-                            label: 'Category',
+                            label: 'admin.category'.tr(),
                             value: _category,
                             onChanged: (v) => setState(() => _category = v!),
                           ),
@@ -930,7 +931,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                       children: [
                         Expanded(
                           child: _QualityDropdown(
-                            label: 'Quality',
+                            label: 'admin.quality'.tr(),
                             value: _quality,
                             onChanged: (v) => setState(() => _quality = v!),
                           ),
@@ -939,7 +940,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                         Expanded(
                           child: _DField(
                             ctrl: _sizeCtrl,
-                            label: 'Size (GB)',
+                            label: 'admin.size_gb'.tr(),
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
@@ -953,14 +954,14 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                         Expanded(
                           child: _DField(
                             ctrl: _rateCtrl,
-                            label: 'Rate (0-5)',
+                            label: 'admin.rate'.tr(),
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
                             validator: (v) {
                               final d = double.tryParse(v ?? '');
-                              if (d == null) return 'Invalid';
-                              if (d < 0 || d > 5) return '0-5 only';
+                              if (d == null) return 'admin.invalid'.tr();
+                              if (d < 0 || d > 5) return 'admin.rate_range'.tr();
                               return null;
                             },
                           ),
@@ -969,16 +970,16 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                         Expanded(
                           child: _DField(
                             ctrl: _yearCtrl,
-                            label: 'Year',
+                            label: 'admin.year'.tr(),
                             keyboardType: TextInputType.number,
                             validator: (v) {
                               if (v == null || v.trim().isEmpty) {
-                                return 'Year is required';
+                                return 'admin.year_required'.tr();
                               }
                               final year = int.tryParse(v);
-                              if (year == null) return 'Invalid year';
+                              if (year == null) return 'admin.invalid_year'.tr();
                               if (year < 1900 || year > 2100) {
-                                return '1900-2100';
+                                return 'admin.year_range'.tr();
                               }
                               return null;
                             },
@@ -992,7 +993,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                         Expanded(
                           child: _DField(
                             ctrl: _sessionsCtrl,
-                            label: 'Sessions',
+                            label: 'admin.sessions'.tr(),
                             keyboardType: TextInputType.number,
                           ),
                         ),
@@ -1000,7 +1001,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                         Expanded(
                           child: _DField(
                             ctrl: _episodesCtrl,
-                            label: 'Episodes',
+                            label: 'admin.episodes'.tr(),
                             keyboardType: TextInputType.number,
                           ),
                         ),
@@ -1037,7 +1038,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                           ),
                           onPressed: _submit,
                           child: Text(
-                            isEdit ? 'SAVE CHANGES' : 'ADD ITEM',
+                            isEdit ? 'admin.save_changes'.tr() : 'admin.add_item'.tr(),
                             style: const TextStyle(
                               fontFamily: 'Bebas Neue',
                               fontSize: 16,

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -29,20 +30,20 @@ class WebsiteFooter extends ConsumerWidget {
   // Data definitions - extracted to avoid duplication
   List<_FooterLink> _getContactLinks() => [
     _FooterLink(
-      label: "Phone : +201288534459",
+      label: 'footer.phone'.tr(args: ['+201200969010']),
       icon: Icons.chat_bubble_outline,
     ),
-    _FooterLink(label: "info@downloadak3alaya.com", icon: Icons.email_outlined),
+    _FooterLink(label: 'footer.email'.tr(args: ['info@downloadak3alaya.com']), icon: Icons.email_outlined),
     _FooterLink(
-      label: "Bab-Sharqy Alexandria - Egypt",
+      label: 'footer.address'.tr(args: ['Bab-Sharqy Alexandria - Egypt']),
       icon: Icons.location_on_outlined,
     ),
   ];
 
   List<_FooterLink> _getInfoLinks(BuildContext context) => [
-    _FooterLink(label: "Privacy Policy", onTap: () => context.go('/privacy')),
-    _FooterLink(label: "Terms of Service", onTap: () => context.go('/terms')),
-    _FooterLink(label: "FAQ", onTap: () => context.go('/faq')),
+    _FooterLink(label: 'footer.privacy_policy'.tr(), onTap: () => context.go('/privacy')),
+    _FooterLink(label: 'footer.terms_of_service'.tr(), onTap: () => context.go('/terms')),
+    _FooterLink(label: 'footer.faq'.tr(), onTap: () => context.go('/faq')),
   ];
 
   Widget _buildSocialMediaIcons() {
@@ -52,13 +53,13 @@ class WebsiteFooter extends ConsumerWidget {
       children: [
         IconButton(
           onPressed: () {
-            launchUrl(Uri.parse('https://www.facebook.com/downloadak3alaya'));
+            launchUrl(Uri.parse('https://www.facebook.com/share/1DgtDP1vx7'));
           },
           icon: SvgPicture.asset('assets/svg/facebook.svg', width: 30),
         ),
         IconButton(
           onPressed: () {
-            launchUrl(Uri.parse('https://wa.me/201288534459'));
+            launchUrl(Uri.parse('https://wa.me/201200969010'));
           },
           icon: SvgPicture.asset('assets/svg/whatsapp.svg', width: 30),
         ),
@@ -72,8 +73,8 @@ class WebsiteFooter extends ConsumerWidget {
       children: [
         Image.asset('assets/images/logo.png', width: 100, height: 100),
         const SizedBox(height: 16),
-        const Text(
-          "downloadak 3alaya",
+        Text(
+          'app.title'.tr(),
           style: TextStyle(
             fontFamily: 'Bebas Neue',
             fontSize: 32,
@@ -83,7 +84,7 @@ class WebsiteFooter extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          "The ultimate destination for movie lovers. High quality content at your fingertips.",
+          'app.tagline'.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.white.withOpacity(0.5),
@@ -92,14 +93,14 @@ class WebsiteFooter extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const Text('Made With ❤️ for Movies lovers'),
+        Text('app.made_with_love'.tr()),
       ],
     );
   }
 
   Widget _buildCategoriesSection(WidgetRef ref, BuildContext context) {
     return _buildFooterColumn(
-      "Categories",
+      'footer.categories'.tr(),
       ItemsCategories.values
           .map(
             (e) => _FooterLink(
@@ -115,8 +116,8 @@ class WebsiteFooter extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "Genres",
+        Text(
+          'footer.genres'.tr(),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 16,
@@ -149,10 +150,10 @@ class WebsiteFooter extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildFooterColumn("Contact Us", _getContactLinks()),
+        _buildFooterColumn('footer.contact_us'.tr(), _getContactLinks()),
         const SizedBox(height: 16),
-        const Text(
-          "Social Media",
+        Text(
+          'footer.social_media'.tr(),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 16,
@@ -196,7 +197,7 @@ class WebsiteFooter extends ConsumerWidget {
                 // Links
                 Expanded(
                   child: _buildFooterColumn(
-                    "Information",
+                    'footer.information'.tr(),
                     _getInfoLinks(context),
                   ),
                 ),
@@ -214,10 +215,10 @@ class WebsiteFooter extends ConsumerWidget {
                   children: [
                     const SizedBox(height: 48),
                     // Mobile contact info - using reusable widget
-                    _buildFooterColumn("Contact Us", _getContactLinks()),
+                    _buildFooterColumn('footer.contact_us'.tr(), _getContactLinks()),
                     const SizedBox(height: 16),
-                    const Text(
-                      "Social Media",
+                    Text(
+                      'footer.social_media'.tr(),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -226,7 +227,7 @@ class WebsiteFooter extends ConsumerWidget {
                     ),
                     _buildSocialMediaIcons(),
                     const SizedBox(height: 25),
-                    _buildFooterColumn("Information", _getInfoLinks(context)),
+                    _buildFooterColumn('footer.information'.tr(), _getInfoLinks(context)),
                   ],
                 ),
               ),
@@ -239,14 +240,14 @@ class WebsiteFooter extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "© 2026 downloadak3alaya. All rights reserved.",
+                'app.copyright'.tr(),
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.3),
                   fontSize: 12,
                 ),
               ),
               Text(
-                "V 1.1.0",
+                'app.version'.tr(args: ['2.0.0']),
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.3),
                   fontSize: 12,

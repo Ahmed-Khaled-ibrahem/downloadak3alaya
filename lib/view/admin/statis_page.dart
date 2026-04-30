@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../model/item_model.dart';
@@ -20,7 +21,7 @@ class StatsTab extends ConsumerWidget {
       ),
       error: (e, _) => Center(
         child: Text(
-          'Error: $e',
+          'common.error'.tr(args: [e.toString()]),
           style: const TextStyle(color: AdminColors.error),
         ),
       ),
@@ -32,7 +33,7 @@ class StatsTab extends ConsumerWidget {
             children: [
               Expanded(
                 child: _KpiCard(
-                  label: 'TOTAL ITEMS',
+                  label: 'admin.total_items'.tr(),
                   value: stats.total.toString(),
                   icon: Icons.inventory_2_rounded,
                   color: AdminColors.primary,
@@ -41,7 +42,7 @@ class StatsTab extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _KpiCard(
-                  label: 'AVG RATE',
+                  label: 'admin.avg_rate'.tr(),
                   value: stats.avgRate.toStringAsFixed(1),
                   icon: Icons.star_rounded,
                   color: AdminColors.ratingStar,
@@ -50,7 +51,7 @@ class StatsTab extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _KpiCard(
-                  label: 'ADDED THIS MONTH',
+                  label: 'admin.added_this_month'.tr(),
                   value: stats.addedThisMonth.toString(),
                   icon: Icons.calendar_month_rounded,
                   color: AdminColors.info,
@@ -64,7 +65,7 @@ class StatsTab extends ConsumerWidget {
             children: [
               Expanded(
                 child: _KpiCard(
-                  label: 'TOP RATE',
+                  label: 'admin.top_rate'.tr(),
                   value: stats.maxRate.toStringAsFixed(1),
                   icon: Icons.military_tech_rounded,
                   color: AdminColors.success,
@@ -73,7 +74,7 @@ class StatsTab extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _KpiCard(
-                  label: 'TOTAL SIZE',
+                  label: 'admin.total_size'.tr(),
                   value: _fmtSize(stats.totalSize),
                   icon: Icons.straighten_rounded,
                   color: AdminColors.warning,
@@ -82,7 +83,7 @@ class StatsTab extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _KpiCard(
-                  label: 'CATEGORIES',
+                  label: 'admin.categories'.tr(),
                   value: stats.byCategory.length.toString(),
                   icon: Icons.category_rounded,
                   color: AdminColors.accentSoft,
@@ -97,7 +98,7 @@ class StatsTab extends ConsumerWidget {
             children: [
               Expanded(
                 child: _BarChartCard(
-                  title: 'BY CATEGORY',
+                  title: 'admin.by_category'.tr(),
                   data: stats.byCategory,
                   color: AdminColors.primary,
                 ),
@@ -105,7 +106,7 @@ class StatsTab extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _BarChartCard(
-                  title: 'BY QUALITY',
+                  title: 'admin.by_quality'.tr(),
                   data: stats.byQuality,
                   color: AdminColors.accent,
                 ),
@@ -225,9 +226,9 @@ class _BarChartCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AdminColors.border, width: 0.5),
         ),
-        child: const Center(
+        child: Center(
           child: Text(
-            'No data',
+            'admin.no_data'.tr(),
             style: TextStyle(
               color: AdminColors.textDisabled,
               fontFamily: 'DM Sans',
@@ -375,8 +376,8 @@ class _RateDistributionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'RATE DISTRIBUTION',
+          Text(
+            'admin.rate_distribution'.tr(),
             style: TextStyle(
               fontFamily: 'Bebas Neue',
               fontSize: 15,

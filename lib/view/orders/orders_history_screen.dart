@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -52,7 +53,7 @@ class OrdersHistoryScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 16),
                   Text(
-                    'Order History',
+                    'orders.history_title'.tr(),
                     style: AppTextStyles.headlineMedium.copyWith(
                       color: textPrimary,
                       fontWeight: FontWeight.bold,
@@ -86,7 +87,7 @@ class OrdersHistoryScreen extends ConsumerWidget {
                   );
                 },
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => Center(child: Text('Error: $error')),
+                error: (error, _) => Center(child: Text('common.error'.tr(args: [error.toString()]))),
               ),
             ),
           ],
@@ -107,7 +108,7 @@ class OrdersHistoryScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'No history found',
+            'orders.no_history'.tr(),
             style: AppTextStyles.bodyLarge.copyWith(color: textSecondary),
           ),
         ],
@@ -179,7 +180,7 @@ class _OrderCompactTile extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            'Order #${order.id}',
+                            'orders.order_number'.tr(args: [order.id.toString()]),
                             style: AppTextStyles.bodyLarge.copyWith(
                               color: textPrimary,
                               fontWeight: FontWeight.w600,
@@ -208,7 +209,7 @@ class _OrderCompactTile extends StatelessWidget {
                           ),
                           const Spacer(),
                           Text(
-                            '${order.itemsIds.length} Items',
+                            'orders.items_count'.tr(args: [order.itemsIds.length.toString()]),
                             style: AppTextStyles.bodySmall.copyWith(
                               color: textSecondary,
                             ),

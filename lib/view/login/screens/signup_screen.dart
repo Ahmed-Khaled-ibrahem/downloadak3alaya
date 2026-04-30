@@ -1,4 +1,5 @@
 import 'package:downloadak3alaya/model/profile_model.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../app/helpers/validators.dart';
@@ -52,7 +53,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (!mounted) return;
 
       if (res.user == null) {
-        setState(() => _error = 'Email already exists');
+        setState(() => _error = 'auth.email_already_exists'.tr());
         return;
       }
 
@@ -72,7 +73,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (e is AuthException) {
         setState(() => _error = e.message);
       } else {
-        setState(() => _error = 'Something went wrong');
+        setState(() => _error = 'auth.something_wrong'.tr());
       }
     } finally {
       setState(() => _loading = false);
@@ -93,13 +94,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Create account',
+                  Text(
+                    'auth.create_account'.tr(),
                     style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'We\'ll send a verification code to your email.',
+                  Text(
+                    'auth.check_email'.tr(),
                     style: TextStyle(color: Colors.grey),
                   ),
                   const SizedBox(height: 32),
@@ -107,8 +108,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   TextFormField(
                     controller: _nameCtrl,
                     keyboardType: TextInputType.name,
-                    decoration: const InputDecoration(
-                      labelText: 'Name',
+                    decoration: InputDecoration(
+                      labelText: 'auth.name'.tr(),
                       border: OutlineInputBorder(),
                     ),
                     validator: validateName,
@@ -118,8 +119,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   TextFormField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
+                    decoration: InputDecoration(
+                      labelText: 'auth.email'.tr(),
                       border: OutlineInputBorder(),
                     ),
                     validator: validateEmail,
@@ -129,8 +130,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   TextFormField(
                     controller: _phoneCtrl,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone',
+                    decoration: InputDecoration(
+                      labelText: 'auth.phone'.tr(),
                       border: OutlineInputBorder(),
                     ),
                     validator: validateEgyptianPhone,
@@ -140,8 +141,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   TextFormField(
                     controller: _passwordCtrl,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
+                    decoration: InputDecoration(
+                      labelText: 'auth.password'.tr(),
                       border: OutlineInputBorder(),
                     ),
                     validator: validatePassword,
@@ -152,8 +153,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   TextFormField(
                     controller: _passwordConfirmCtrl,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Confirm Password',
+                    decoration: InputDecoration(
+                      labelText: 'auth.confirm_password'.tr(),
                       border: OutlineInputBorder(),
                     ),
                     validator: (val) =>
@@ -177,16 +178,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               strokeWidth: 2,
                             ),
                           )
-                        : const Text('Create Account'),
+                        : Text('auth.create_account'.tr()),
                   ),
 
                   const SizedBox(height: 25),
-                  Text('Already have an account?'),
+                  Text('auth.have_account'.tr()),
                   TextButton(
                     onPressed: () {
                       widget.onLoginClicked();
                     },
-                    child: const Text('Login'),
+                    child: Text('auth.login'.tr()),
                   ),
                 ],
               ),

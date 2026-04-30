@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -146,8 +147,8 @@ class _SplashScreenState extends State<SplashScreen> {
                         shaderCallback: (bounds) => const LinearGradient(
                           colors: [Color(0xFFE9D5FF), Color(0xFFFFFFFF)],
                         ).createShader(bounds),
-                        child: const Text(
-                          'DOWNLOADAk 3ALAYA',
+                        child: Text(
+                          'app.title'.tr(),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
@@ -159,7 +160,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Unlimited movies and series',
+                        'app.tagline'.tr(),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.45),
