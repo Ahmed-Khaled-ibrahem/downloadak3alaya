@@ -1,11 +1,11 @@
 enum ItemsCategories {
-  arabicMovies,
-  englishMovies,
+  collections,
   arabicSeries,
   englishSeries,
   turkishSeries,
+  arabicMovies,
+  englishMovies,
   cartoonMovies,
-  collections,
   hindiMovies,
   plays,
 }

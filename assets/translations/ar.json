@@ -315,7 +315,7 @@
   "item.add_to_cart": "أضف إلى السلة",
   "item.remove_from_cart": "إزالة من السلة",
   "item.close": "إغلاق",
-  "item.sessions": "{} جلسة",
+  "item.sessions": "{} موسم",
   "item.episodes": "{} حلقة",
 
   "common.error": "خطأ: {}",

@@ -7,17 +7,40 @@ import '../../../model/item_model.dart';
 import '../../../providers/cart/cart_provider.dart';
 import '../../login/login_dialog.dart';
 
-class ItemDetailsDialog extends ConsumerWidget {
+class ItemDetailsDialog extends ConsumerStatefulWidget {
   final ItemModel item;
 
   const ItemDetailsDialog({super.key, required this.item});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ItemDetailsDialog> createState() => _ItemDetailsDialogState();
+}
+
+class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
+  late PageController _pageController;
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
-    final isInCart = cart.items.any((i) => i.id == item.id);
+    final isInCart = cart.items.any((i) => i.id == widget.item.id);
     final size = MediaQuery.of(context).size;
     final isMobile = size.width < 700;
+
+    final bool showCarousel = widget.item.category.toLowerCase() == 'collections' &&
+        widget.item.images.length > 1;
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
@@ -49,16 +72,41 @@ class ItemDetailsDialog extends ConsumerWidget {
                   // Hero Image Area
                   Stack(
                     children: [
-                      Container(
-                        height: isMobile ? 250 : 400,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          image: DecorationImage(
-                            image: NetworkImage(item.image),
-                            fit: BoxFit.cover,
+                      if (showCarousel)
+                        SizedBox(
+                          height: isMobile ? 250 : 400,
+                          width: double.infinity,
+                          child: PageView.builder(
+                            controller: _pageController,
+                            onPageChanged: (index) {
+                              setState(() {
+                                _currentIndex = index;
+                              });
+                            },
+                            itemCount: widget.item.images.length,
+                            itemBuilder: (context, index) {
+                              return Container(
+                                decoration: BoxDecoration(
+                                  image: DecorationImage(
+                                    image: NetworkImage(widget.item.images[index]),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        )
+                      else
+                        Container(
+                          height: isMobile ? 250 : 400,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            image: DecorationImage(
+                              image: NetworkImage(widget.item.image),
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
-                      ),
                       Container(
                         height: isMobile ? 250 : 400,
                         decoration: BoxDecoration(
@@ -73,6 +121,87 @@ class ItemDetailsDialog extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      if (showCarousel)
+                        Positioned(
+                          bottom: 20,
+                          left: 0,
+                          right: 0,
+                          child: Center(
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: List.generate(
+                                  widget.item.images.length,
+                                  (index) => Container(
+                                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                                    width: _currentIndex == index ? 12 : 8,
+                                    height: _currentIndex == index ? 12 : 8,
+                                    decoration: BoxDecoration(
+                                      color: _currentIndex == index
+                                          ? Colors.white
+                                          : Colors.white54,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (showCarousel && !isMobile) ...[
+                        Positioned(
+                          left: 16,
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: IconButton(
+                              onPressed: _currentIndex > 0
+                                  ? () {
+                                      _pageController.previousPage(
+                                        duration: const Duration(milliseconds: 300),
+                                        curve: Curves.easeInOut,
+                                      );
+                                    }
+                                  : null,
+                              icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+                              style: IconButton.styleFrom(
+                                backgroundColor: _currentIndex > 0
+                                    ? Colors.black54
+                                    : Colors.black26,
+                                padding: const EdgeInsets.all(8),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: 16,
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: IconButton(
+                              onPressed: _currentIndex < widget.item.images.length - 1
+                                  ? () {
+                                      _pageController.nextPage(
+                                        duration: const Duration(milliseconds: 300),
+                                        curve: Curves.easeInOut,
+                                      );
+                                    }
+                                  : null,
+                              icon: const Icon(Icons.arrow_forward_ios, color: Colors.white),
+                              style: IconButton.styleFrom(
+                                backgroundColor:
+                                    _currentIndex < widget.item.images.length - 1
+                                        ? Colors.black54
+                                        : Colors.black26,
+                                padding: const EdgeInsets.all(8),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                       Positioned(
                         top: 16,
                         right: 16,
@@ -101,7 +230,7 @@ class ItemDetailsDialog extends ConsumerWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                item.title,
+                                widget.item.title,
                                 style: TextStyle(
                                   fontSize: isMobile ? 24 : 36,
                                   fontWeight: FontWeight.bold,
@@ -131,7 +260,7 @@ class ItemDetailsDialog extends ConsumerWidget {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    item.rate.toString(),
+                                    widget.item.rate.toString(),
                                     style: const TextStyle(
                                       color: Colors.amber,
                                       fontWeight: FontWeight.bold,
@@ -150,15 +279,15 @@ class ItemDetailsDialog extends ConsumerWidget {
                           spacing: 12,
                           runSpacing: 12,
                           children: [
-                            _buildMetaTag(item.category, Colors.red),
-                            _buildMetaTag(item.subCategory, Colors.blue),
-                            _buildMetaTag(item.quality, Colors.green),
-                            _buildMetaTag(item.year, Colors.orange),
-                            _buildMetaTag("${item.size} GB", Colors.purple),
-                            if (item.numberOfSessions != null)
-                              _buildMetaTag('item.sessions'.tr(args: [item.numberOfSessions.toString()]), Colors.pink),
-                            if (item.numberOfEpisodes != null)
-                              _buildMetaTag('item.episodes'.tr(args: [item.numberOfEpisodes.toString()]), Colors.cyan),
+                            _buildMetaTag(widget.item.category, Colors.red),
+                            _buildMetaTag(widget.item.subCategory, Colors.blue),
+                            _buildMetaTag(widget.item.quality, Colors.green),
+                            _buildMetaTag(widget.item.year, Colors.orange),
+                            _buildMetaTag("${widget.item.size} GB", Colors.purple),
+                            if (widget.item.numberOfSessions != null)
+                              _buildMetaTag('item.sessions'.tr(args: [widget.item.numberOfSessions.toString()]), Colors.pink),
+                            if (widget.item.numberOfEpisodes != null)
+                              _buildMetaTag('item.episodes'.tr(args: [widget.item.numberOfEpisodes.toString()]), Colors.cyan),
                           ],
                         ),
                         const SizedBox(height: 24),
@@ -174,8 +303,8 @@ class ItemDetailsDialog extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          item.description.isNotEmpty
-                              ? item.description
+                          widget.item.description.isNotEmpty
+                              ? widget.item.description
                               : 'item.no_description'.tr(),
                           style: TextStyle(
                             fontSize: 16,
@@ -206,11 +335,11 @@ class ItemDetailsDialog extends ConsumerWidget {
                                   if (isInCart) {
                                     ref
                                         .read(cartProvider.notifier)
-                                        .removeItem(item.id);
+                                        .removeItem(widget.item.id);
                                   } else {
                                     ref
                                         .read(cartProvider.notifier)
-                                        .addItem(item);
+                                        .addItem(widget.item);
                                   }
                                 },
                                 icon: Icon(
@@ -287,3 +416,4 @@ class ItemDetailsDialog extends ConsumerWidget {
     );
   }
 }
+

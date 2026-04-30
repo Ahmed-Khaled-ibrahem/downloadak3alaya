@@ -14,7 +14,7 @@
 - ## terms pages
 - ## images on hostinger
 - remove quality 360 from total price and the dlievery from earning
-- collections view
+- ## collections view
 - ## hero section
 - ## mb to gb
 - ## arabic and english
