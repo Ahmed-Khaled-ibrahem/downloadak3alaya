@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../model/item_model.dart';
 import '../../model/order_model.dart';
 import '../../model/profile_model.dart';
+import '../../providers/global/global_provider.dart';
 import '../../providers/items/stream_items_provider.dart';
 import '../../repo/profiles_repo.dart';
 import 'order_items_screen.dart';
@@ -107,7 +108,9 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'orders.order_number'.tr(args: [widget.order.id.toString()]),
+                        'orders.order_number'.tr(
+                          args: [widget.order.id.toString()],
+                        ),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
@@ -469,36 +472,64 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
   }
 
   Widget _buildPaymentDetails() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'orders.payment_summary'.tr(),
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+    final globalAsync = ref.watch(globalVariablesProvider);
+    return globalAsync.when(
+      data: (globals) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'orders.payment_summary'.tr(),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            const SizedBox(height: 12),
+            _buildSummaryRow(
+              'orders.payment_method'.tr(),
+              widget.order.paymentMethodLabel,
+            ),
+            if (widget.order.diskOrdered && widget.order.selectedDisk != null)
+              _buildSummaryRow(
+                'order.disk'.tr(),
+                widget.order.selectedDisk!.englishName,
+              ),
+            const Divider(height: 16),
+            _buildSummaryRow(
+              'cart.subtotal'.tr(),
+              '\$${(widget.order.total + widget.order.discount).toStringAsFixed(2)}',
+            ),
+            if (widget.order.discount > 0) ...[
+              Builder(builder: (context) {
+                final double diskP = (widget.order.diskOrdered && widget.order.selectedDisk != null) ? widget.order.selectedDisk!.price : 0.0;
+                final double delP = widget.order.deliveryOrdered ? globals.priceForDelivery.toDouble() : 0.0;
+                final double itemsBeforeDiscount = widget.order.total + widget.order.discount - diskP - delP;
+                final double discountPct = itemsBeforeDiscount > 0 ? (widget.order.discount / itemsBeforeDiscount * 100) : 0.0;
+
+                return _buildSummaryRow(
+                  'cart.discount'.tr(
+                    args: [discountPct.toStringAsFixed(0)],
+                  ),
+                  '-\$${widget.order.discount.toStringAsFixed(2)}',
+                  valueColor: Colors.orange,
+                );
+              }),
+            ],
+            const Divider(height: 16),
+            _buildSummaryRow(
+              'order.total'.tr(),
+              '\$${widget.order.total.toStringAsFixed(2)}',
+              isBold: true,
+              valueColor: Colors.green,
+            ),
+          ],
+        );
+      },
+      loading: () => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(40),
+          child: CircularProgressIndicator(),
         ),
-        const SizedBox(height: 12),
-        _buildSummaryRow('orders.payment_method'.tr(), widget.order.paymentMethodLabel),
-        if (widget.order.diskOrdered && widget.order.selectedDisk != null)
-          _buildSummaryRow('order.disk'.tr(), widget.order.selectedDisk!.englishName),
-        const Divider(height: 16),
-        _buildSummaryRow(
-          'cart.subtotal'.tr(),
-          '\$${(widget.order.total + widget.order.discount).toStringAsFixed(2)}',
-        ),
-        if (widget.order.discount > 0)
-          _buildSummaryRow(
-            'cart.discount'.tr(),
-            '-\$${widget.order.discount.toStringAsFixed(2)}',
-            valueColor: Colors.orange,
-          ),
-        const Divider(height: 16),
-        _buildSummaryRow(
-          'order.total'.tr(),
-          '\$${widget.order.total.toStringAsFixed(2)}',
-          isBold: true,
-          valueColor: Colors.green,
-        ),
-      ],
+      ),
+      error: (e, s) => Center(child: Text('Error: $e')),
     );
   }
 

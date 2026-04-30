@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
+import '../../const/items_categories.dart';
 import '../../model/disk_model.dart';
 import '../../providers/cart/cart_provider.dart';
 import '../../providers/disks/disks_provider.dart';
@@ -22,6 +23,7 @@ class CartSummaryDialog extends ConsumerWidget {
     final disksAsync = ref.watch(availableDisksProvider);
     final globalAsync = ref.watch(globalVariablesProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
 
     final bgColor = isDark
         ? AppColors.darkBackground
@@ -48,7 +50,7 @@ class CartSummaryDialog extends ConsumerWidget {
       child: Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        alignment: Alignment.centerRight,
+        alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
         insetPadding: const EdgeInsets.only(
           right: 20,
           top: 20,
@@ -114,7 +116,7 @@ class CartSummaryDialog extends ConsumerWidget {
                               borderColor: borderColor,
                             ),
                             const SizedBox(height: 10),
-                            _buildCategorySizes(categorySizes),
+                            _buildCategorySizes(context, categorySizes),
                             const SizedBox(height: 20),
                           ],
                           _buildMoreDetailsButton(
@@ -176,7 +178,16 @@ class CartSummaryDialog extends ConsumerWidget {
                             textSecondary: textSecondary,
                           ),
                           const SizedBox(height: 20),
-                          _buildConfirmButton(context, ref, cart, globals),
+                          _buildConfirmButton(
+                            context,
+                            ref,
+                            cart,
+                            globals,
+                            surfaceColor: surfaceColor,
+                            borderColor: borderColor,
+                            textPrimary: textPrimary,
+                            textSecondary: textSecondary,
+                          ),
                           const SizedBox(height: 24),
                         ],
                       ),
@@ -244,7 +255,9 @@ Widget _buildHeader(
             Text(
               cart.itemCount == 1
                   ? 'cart.items_selected'.tr(args: [cart.itemCount.toString()])
-                  : 'cart.items_selected_plural'.tr(args: [cart.itemCount.toString()]),
+                  : 'cart.items_selected_plural'.tr(
+                      args: [cart.itemCount.toString()],
+                    ),
               style: AppTextStyles.bodySmall.copyWith(color: textSecondary),
             ),
           ],
@@ -333,11 +346,12 @@ Widget _buildSummaryCards(
 
 // ── Category Sizes ─────────────────────────────────────────────────────────
 
-Widget _buildCategorySizes(Map<String, double> categorySizes) {
+Widget _buildCategorySizes(BuildContext context, Map<String, double> categorySizes) {
   return Wrap(
     spacing: 6,
     runSpacing: 6,
     children: categorySizes.entries.map((entry) {
+      final translatedCategory = _translateCategory(context, entry.key);
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
@@ -346,12 +360,21 @@ Widget _buildCategorySizes(Map<String, double> categorySizes) {
           border: Border.all(color: AppColors.info.withOpacity(0.2)),
         ),
         child: Text(
-          '${entry.key}  ${_formatSize(entry.value)}',
+          '$translatedCategory  ${_formatSize(entry.value)}',
           style: AppTextStyles.labelSmall.copyWith(color: AppColors.info),
         ),
       );
     }).toList(),
   );
+}
+
+String _translateCategory(BuildContext context, String categoryName) {
+  final isArabic = context.locale.languageCode == 'ar';
+  final category = ItemsCategories.values.firstWhere(
+    (c) => c.name == categoryName,
+    orElse: () => ItemsCategories.arabicMovies,
+  );
+  return isArabic ? category.nameAr : category.nameEn;
 }
 
 // ── More Details Button ────────────────────────────────────────────────────
@@ -488,7 +511,9 @@ void _openDiskSelectionDialog(
         if (disk != null && disk.realSize < cart.totalSize) {
           _showError(
             context,
-            'cart.disk_too_small'.tr(args: [_formatSize(disk.realSize), _formatSize(cart.totalSize)]),
+            'cart.disk_too_small'.tr(
+              args: [_formatSize(disk.realSize), _formatSize(cart.totalSize)],
+            ),
           );
           return;
         }
@@ -520,7 +545,9 @@ Widget _buildOptions(
         iconBg: AppColors.info.withOpacity(0.1),
         activeAccent: AppColors.info,
         title: 'cart.delivery_needed'.tr(),
-        subtitle: 'cart.delivery_subtitle'.tr(args: [globals.priceForDelivery.toString()]),
+        subtitle: 'cart.delivery_subtitle'.tr(
+          args: [globals.priceForDelivery.toString()],
+        ),
         value: cart.deliveryNeeded,
         surfaceColor: surfaceColor,
         borderColor: borderColor,
@@ -602,8 +629,12 @@ Widget _buildConfirmButton(
   BuildContext context,
   WidgetRef ref,
   dynamic cart,
-  GlobalVariablesModel globals,
-) {
+  GlobalVariablesModel globals, {
+  required Color surfaceColor,
+  required Color borderColor,
+  required Color textPrimary,
+  required Color textSecondary,
+}) {
   final double diskPrice = (cart.diskOrdered && cart.selectedDisk != null)
       ? cart.selectedDisk!.price
       : 0.0;
@@ -625,23 +656,41 @@ Widget _buildConfirmButton(
       Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.primary.withOpacity(0.05),
+          color: AppColors.primary.withOpacity(0.08),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.primary.withOpacity(0.1)),
+          border: Border.all(color: AppColors.primary.withOpacity(0.15)),
         ),
         child: Column(
           children: [
-            _buildPriceRow('cart.items_subtotal'.tr(), itemsPriceBeforeDiscount),
+            _buildPriceRow(
+              'cart.items_subtotal'.tr(),
+              itemsPriceBeforeDiscount,
+              textSecondary: textSecondary,
+              color: textPrimary,
+            ),
             if (globals.discountPercentage > 0)
               _buildPriceRow(
-                'cart.discount'.tr(args: [(globals.discountPercentage * 100).toString()]),
+                'cart.discount'.tr(
+                  args: [(globals.discountPercentage * 100).toStringAsFixed(0)],
+                ),
                 -discount,
                 color: AppColors.success,
+                textSecondary: textSecondary,
               ),
             if (cart.selectedDisk != null && cart.diskOrdered)
-              _buildPriceRow('cart.disk_price'.tr(), diskPrice),
+              _buildPriceRow(
+                'cart.disk_price'.tr(),
+                diskPrice,
+                textSecondary: textSecondary,
+                color: textPrimary,
+              ),
             if (cart.deliveryNeeded)
-              _buildPriceRow('cart.delivery_fee'.tr(), deliveryFee),
+              _buildPriceRow(
+                'cart.delivery_fee'.tr(),
+                deliveryFee,
+                textSecondary: textSecondary,
+                color: textPrimary,
+              ),
             const Divider(height: 24),
             _buildPriceRow(
               'cart.total_amount'.tr(),
@@ -649,6 +698,7 @@ Widget _buildConfirmButton(
               isBold: true,
               fontSize: 18,
               color: AppColors.primary,
+              textSecondary: textPrimary,
             ),
           ],
         ),
@@ -678,10 +728,7 @@ Widget _buildConfirmButton(
               }
               if (cart.selectedDisk != null &&
                   cart.selectedDisk.realSize < cart.totalSize) {
-                _showError(
-                  context,
-                  'cart.disk_small_error'.tr(),
-                );
+                _showError(context, 'cart.disk_small_error'.tr());
                 return;
               }
               Navigator.pop(context);
@@ -724,16 +771,16 @@ Widget _buildPriceRow(
           label,
           style: AppTextStyles.bodyMedium.copyWith(
             fontSize: fontSize - 1,
-            color: textSecondary ?? (isBold ? null : Colors.grey),
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            color: textSecondary,
+            fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
           ),
         ),
         Text(
           '${value.abs().toStringAsFixed(0)} EGP',
           style: AppTextStyles.bodyMedium.copyWith(
             fontSize: fontSize,
-            color: color ?? (isBold ? null : Colors.white),
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            color: color,
+            fontWeight: isBold ? FontWeight.bold : FontWeight.w700,
           ),
         ),
       ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/order_model.dart';
 import '../../providers/items/stream_items_provider.dart';
@@ -29,7 +30,7 @@ class OrderItemsScreen extends ConsumerWidget {
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: textPrimary),
         ),
         title: Text(
-          'Order Items (#${order.id})',
+          'orders.order_items_title'.tr(args: [order.id.toString()]),
           style: AppTextStyles.headlineSmall.copyWith(
             color: textPrimary,
             fontWeight: FontWeight.bold,
@@ -45,7 +46,7 @@ class OrderItemsScreen extends ConsumerWidget {
           if (orderItems.isEmpty) {
             return Center(
               child: Text(
-                'No items found for this order',
+                'orders.no_items_found'.tr(),
                 style: TextStyle(color: textSecondary),
               ),
             );

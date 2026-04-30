@@ -13,11 +13,11 @@
 - ## card design adding price
 - ## terms pages
 - ## images on hostinger
-- remove quality 360 from total price
+- remove quality 360 from total price and the dlievery from earning
 - collections view
 - ## hero section
 - ## mb to gb
-- arabic and english
+- ## arabic and english
 - ## see more buttons
 - ## items be in the first tab and make tables relatime
 - ## theme only light

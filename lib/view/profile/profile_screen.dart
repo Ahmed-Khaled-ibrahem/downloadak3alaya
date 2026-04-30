@@ -66,11 +66,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(profileProvider);
+    final isArabic = context.locale.languageCode == 'ar';
 
     return Padding(
       padding: const EdgeInsets.all(30),
       child: Align(
-        alignment: Alignment.topRight,
+        alignment: isArabic ? Alignment.topLeft : Alignment.topRight,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(15),
           child: Material(

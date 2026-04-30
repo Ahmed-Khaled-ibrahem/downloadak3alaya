@@ -225,7 +225,9 @@ class BrowseSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        sub.nameEn,
+                        context.locale.languageCode == 'ar'
+                            ? sub.nameAr
+                            : sub.nameEn,
                         style: const TextStyle(fontSize: 12),
                         textAlign: TextAlign.center,
                       ),
@@ -300,7 +302,12 @@ class BrowseCategorySection extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(cat.nameEn, style: const TextStyle(fontSize: 14)),
+                        Text(
+                          context.locale.languageCode == 'ar'
+                              ? cat.nameAr
+                              : cat.nameEn,
+                          style: const TextStyle(fontSize: 14),
+                        ),
                       ],
                     ),
                   ),
@@ -448,8 +455,11 @@ class MovieHorizontalList extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final availableWidth = constraints.maxWidth;
-              final double fraction = (cardWidth / availableWidth).clamp(0.01, 1.0);
-              
+              final double fraction = (cardWidth / availableWidth).clamp(
+                0.01,
+                1.0,
+              );
+
               return CarouselSlider.builder(
                 itemCount: movies.length,
                 itemBuilder: (context, index, realIndex) =>

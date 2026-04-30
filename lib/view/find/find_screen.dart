@@ -272,39 +272,42 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                 children: [
                   _buildFilterCard<String?>(
                     context: context,
-                    label: "Category",
+                    label: 'find.filter_category'.tr(),
                     icon: Icons.category_rounded,
                     value: itemFilter.category,
                     items: [null, ...ItemsCategories.values.map((e) => e.name)],
                     onChanged: (v) =>
                         ref.read(itemFilterProvider.notifier).setCategory(v),
-                    itemLabel: (v) => ItemsCategories.values
-                        .firstWhere((e) => e.name == v)
-                        .nameEn,
+                    itemLabel: (v) {
+                      final cat = ItemsCategories.values.firstWhere((e) => e.name == v);
+                      return context.locale.languageCode == 'ar' ? cat.nameAr : cat.nameEn;
+                    },
                   ),
                   _buildFilterCard<String?>(
                     context: context,
-                    label: "Sub Category",
+                    label: 'find.filter_sub_category'.tr(),
                     icon: Icons.movie_filter_rounded,
                     value: itemFilter.subCategory,
                     items: [null, ...ItemsSubCategories.values.map((e) => e.name)],
                     onChanged: (v) =>
                         ref.read(itemFilterProvider.notifier).setSubCategory(v),
-                    itemLabel: (v) => ItemsSubCategories.values
-                        .firstWhere((e) => e.name == v)
-                        .nameEn,
+                    itemLabel: (v) {
+                      final sub = ItemsSubCategories.values.firstWhere((e) => e.name == v);
+                      return context.locale.languageCode == 'ar' ? sub.nameAr : sub.nameEn;
+                    },
                   ),
                   _buildFilterCard<String?>(
                     context: context,
-                    label: "Quality",
+                    label: 'find.filter_quality'.tr(),
                     icon: Icons.high_quality_rounded,
                     value: itemFilter.quality,
                     items: [null, ...ItemQuality.values.map((e) => e.name)],
                     onChanged: (v) =>
                         ref.read(itemFilterProvider.notifier).setQuality(v),
-                    itemLabel: (v) => ItemQuality.values
-                        .firstWhere((e) => e.name == v)
-                        .nameEn,
+                    itemLabel: (v) {
+                      final q = ItemQuality.values.firstWhere((e) => e.name == v);
+                      return context.locale.languageCode == 'ar' ? q.nameAr : q.nameEn;
+                    },
                   ),
                   _buildSortCard(context, ref, itemFilter),
                 ],
@@ -315,7 +318,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
             const SizedBox(height: 16),
             _buildActionButton(
               icon: Icons.refresh_rounded,
-              label: "Reset All Filters",
+              label: 'find.reset_all'.tr(),
               onPressed: () => ref.read(itemFilterProvider.notifier).reset(),
               color: Colors.white.withOpacity(0.05),
               textColor: Colors.white70,
@@ -338,7 +341,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
   }) {
     final isActive = value != null;
     final displayValue = value == null
-        ? "All"
+        ? 'find.filter_all'.tr()
         : (itemLabel != null ? itemLabel(value) : value.toString());
 
     return Material(
@@ -428,13 +431,13 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     final displayValue = () {
       switch (itemFilter.sortBy) {
         case 'title':
-          return "Name";
+          return 'find.sort_name'.tr();
         case 'rate':
-          return "Rate";
+          return 'find.sort_rate'.tr();
         case 'year':
-          return "Year";
+          return 'find.sort_year'.tr();
         default:
-          return "Date";
+          return 'find.sort_date'.tr();
       }
     }();
 
@@ -452,7 +455,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               child: InkWell(
                 onTap: () => _showSelectionDialog<String>(
                   context: context,
-                  title: "Sort By",
+                  title: 'find.sort_by'.tr(),
                   items: const ['added_at', 'title', 'rate', 'year'],
                   selectedValue: itemFilter.sortBy,
                   onChanged: (v) =>
@@ -460,13 +463,13 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                   itemLabel: (v) {
                     switch (v) {
                       case 'title':
-                        return "Name";
+                        return 'find.sort_name'.tr();
                       case 'rate':
-                        return "Rate";
+                        return 'find.sort_rate'.tr();
                       case 'year':
-                        return "Year";
+                        return 'find.sort_year'.tr();
                       default:
-                        return "Date";
+                        return 'find.sort_date'.tr();
                     }
                   },
                 ),
@@ -489,7 +492,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              "SORT BY",
+                              'find.sort_by'.tr().toUpperCase(),
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
@@ -549,7 +552,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
         title: Row(
           children: [
             Text(
-              "Select $title",
+              'find.select'.tr(args: [title]),
               style: AppTextStyles.headlineSmall.copyWith(color: Colors.white),
             ),
             const Spacer(),
@@ -577,7 +580,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     final item = items[index];
                     final isSelected = item == selectedValue;
                     final label = item == null
-                        ? "All"
+                        ? 'find.filter_all'.tr()
                         : (itemLabel != null ? itemLabel(item) : item.toString());
 
                     return ListTile(
@@ -652,14 +655,14 @@ class _FindScreenState extends ConsumerState<FindScreen> {
   ) {
     if (items.isEmpty) {
       return SliverToBoxAdapter(
-        child: const Center(
+        child: Center(
           child: Column(
             children: [
-              Icon(Icons.search_off, size: 64, color: Colors.grey),
-              SizedBox(height: 16),
+              const Icon(Icons.search_off, size: 64, color: Colors.grey),
+              const SizedBox(height: 16),
               Text(
-                "No results found matching your filters.",
-                style: TextStyle(color: Colors.grey),
+                'find.no_results'.tr(),
+                style: const TextStyle(color: Colors.grey),
               ),
             ],
           ),

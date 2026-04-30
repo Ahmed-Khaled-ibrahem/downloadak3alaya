@@ -99,12 +99,13 @@ class WebsiteFooter extends ConsumerWidget {
   }
 
   Widget _buildCategoriesSection(WidgetRef ref, BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     return _buildFooterColumn(
       'footer.categories'.tr(),
       ItemsCategories.values
           .map(
             (e) => _FooterLink(
-              label: e.nameEn,
+              label: isArabic ? e.nameAr : e.nameEn,
               onTap: () => _navigateToFind(ref, context, category: e.name),
             ),
           )
@@ -135,7 +136,7 @@ class WebsiteFooter extends ConsumerWidget {
                   onTap: () =>
                       _navigateToFind(ref, context, subCategory: e.name),
                   child: Text(
-                    e.nameEn,
+                    context.locale.languageCode == 'ar' ? e.nameAr : e.nameEn,
                     style: const TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                 ),

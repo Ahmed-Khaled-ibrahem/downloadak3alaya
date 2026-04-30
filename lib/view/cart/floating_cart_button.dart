@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/cart/cart_provider.dart';
 import 'cart_summary_dialog.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class FloatingCartButton extends ConsumerWidget {
   const FloatingCartButton({super.key});
@@ -11,12 +12,14 @@ class FloatingCartButton extends ConsumerWidget {
     final cart = ref.watch(cartProvider);
     final itemCount = cart.itemCount;
     final totalSize = cart.totalSize;
+    final isArabic = context.locale.languageCode == 'ar';
 
     if (itemCount == 0) return const SizedBox.shrink();
 
     return Positioned(
       bottom: 24,
-      right: 24,
+      right: isArabic ? null : 24,
+      left: isArabic ? 24 : null,
       child: Material(
         elevation: 8,
         borderRadius: BorderRadius.circular(16),

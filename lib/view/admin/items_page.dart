@@ -78,6 +78,7 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
     final notifier = ref.read(itemFilterProvider.notifier);
     final filtered = ref.watch(filteredItemsProvider);
     final count = filtered.whenOrNull(data: (l) => l.length) ?? 0;
+    final isArabic = context.locale.languageCode == 'ar';
 
     // Sync controller if search cleared elsewhere
     if (_searchCtrl.text != filter.search && filter.search.isEmpty) {
@@ -192,11 +193,12 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                     ),
                   ),
                 ),
+
                 ...ItemsCategories.values.map(
                   (cat) => Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: _FilterChip(
-                      label: cat.nameEn,
+                      label: isArabic ? cat.nameAr : cat.nameEn,
                       selected: filter.category == cat.name,
                       onTap: () => notifier.setCategory(
                         filter.category == cat.name ? null : cat.name,
@@ -221,7 +223,7 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                   (q) => Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: _FilterChip(
-                      label: q.nameEn,
+                      label: isArabic ? q.nameAr : q.nameEn,
                       selected: filter.quality == q.name,
                       onTap: () => notifier.setQuality(
                         filter.quality == q.name ? null : q.name,
@@ -1180,7 +1182,10 @@ class _CatDropdown extends StatelessWidget {
         ),
       ),
       items: ItemsCategories.values
-          .map((i) => DropdownMenuItem(value: i.name, child: Text(i.nameEn)))
+          .map((i) => DropdownMenuItem(
+            value: i.name,
+            child: Text(context.locale.languageCode == 'ar' ? i.nameAr : i.nameEn),
+          ))
           .toList(),
     );
   }
@@ -1234,7 +1239,10 @@ class _QualityDropdown extends StatelessWidget {
         ),
       ),
       items: ItemQuality.values
-          .map((i) => DropdownMenuItem(value: i.name, child: Text(i.nameEn)))
+          .map((i) => DropdownMenuItem(
+            value: i.name,
+            child: Text(context.locale.languageCode == 'ar' ? i.nameAr : i.nameEn),
+          ))
           .toList(),
     );
   }
