@@ -31,4 +31,9 @@ class ItemsRepository {
     final res = await Supabase.instance.client.from('frequent_items').select('id');
     return (res as List).map((e) => e['id'] as String).toList();
   }
+
+  static Future<Map<String, dynamic>> getStats() async {
+    final res = await Supabase.instance.client.rpc('get_item_stats');
+    return res as Map<String, dynamic>;
+  }
 }

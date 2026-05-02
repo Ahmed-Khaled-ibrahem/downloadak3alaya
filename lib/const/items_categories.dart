@@ -39,11 +39,11 @@ extension ItemCategoryToString on ItemsCategories {
       case ItemsCategories.arabicMovies:
         return 'أفلام عربية';
       case ItemsCategories.englishMovies:
-        return 'أفلام إنجليزية';
+        return 'أفلام اجنبي';
       case ItemsCategories.arabicSeries:
         return 'مسلسلات عربية';
       case ItemsCategories.englishSeries:
-        return 'مسلسلات إنجليزية';
+        return 'مسلسلات اجنبي';
       case ItemsCategories.turkishSeries:
         return 'مسلسلات تركية';
       case ItemsCategories.cartoonMovies:

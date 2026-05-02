@@ -28,7 +28,7 @@ class HomeScreen extends ConsumerWidget {
                 child: RepaintBoundary(
                   child: Consumer(
                     builder: (context, ref, child) {
-                      final recentItems = ref.watch(itemsStreamProvider);
+                      final recentItems = ref.watch(recentItemsFutureProvider);
                       return recentItems.when(
                         data: (items) => HeroSection(
                           featuredItem: items.isNotEmpty ? items.first : null,
@@ -56,7 +56,7 @@ class HomeScreen extends ConsumerWidget {
                 child: RepaintBoundary(
                   child: Consumer(
                     builder: (context, ref, child) {
-                      final recentItems = ref.watch(itemsStreamProvider);
+                      final recentItems = ref.watch(recentItemsFutureProvider);
                       return recentItems.when(
                         data: (items) => MovieHorizontalList(
                           title: 'home.recently_added'.tr(),
@@ -86,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
                   child: Consumer(
                     builder: (context, ref, child) {
                       final mostOrderedItems = ref.watch(
-                        mostOrderedStreamProvider,
+                        mostOrderedFutureProvider,
                       );
                       return mostOrderedItems.when(
                         data: (items) => MovieHorizontalList(
@@ -117,7 +117,7 @@ class HomeScreen extends ConsumerWidget {
                   child: Consumer(
                     builder: (context, ref, child) {
                       return ref
-                          .watch(frequentItemsStreamProvider)
+                          .watch(frequentItemsFutureProvider)
                           .when(
                             data: (items) => items.isEmpty
                                 ? const SizedBox()

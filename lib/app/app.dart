@@ -14,11 +14,12 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final GoRouter router = ref.watch(appRouterProvider);
+    final isArabic = context.locale.languageCode == 'ar';
 
     return ToastificationWrapper(
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        title: 'Downloadak 3alaya',
+        title: 'app.title'.tr(),
         locale: context.locale,
         supportedLocales: context.supportedLocales,
         localizationsDelegates: context.localizationDelegates,

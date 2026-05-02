@@ -12,7 +12,7 @@ class OrderItemsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final itemsAsync = ref.watch(itemsStreamProvider);
+    final itemsAsync = ref.watch(itemsByIdsProvider(order.itemsIds));
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
     final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
@@ -38,11 +38,7 @@ class OrderItemsScreen extends ConsumerWidget {
         ),
       ),
       body: itemsAsync.when(
-        data: (allItems) {
-          final orderItems = allItems
-              .where((item) => order.itemsIds.contains(item.id))
-              .toList();
-          
+        data: (orderItems) {
           if (orderItems.isEmpty) {
             return Center(
               child: Text(

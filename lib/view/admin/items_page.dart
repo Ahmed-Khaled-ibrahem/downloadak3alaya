@@ -76,8 +76,7 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
   Widget build(BuildContext context) {
     final filter = ref.watch(itemFilterProvider);
     final notifier = ref.read(itemFilterProvider.notifier);
-    final filtered = ref.watch(filteredItemsProvider);
-    final count = filtered.whenOrNull(data: (l) => l.length) ?? 0;
+    final countAsync = ref.watch(totalItemsCountProvider);
     final isArabic = context.locale.languageCode == 'ar';
 
     // Sync controller if search cleared elsewhere
@@ -235,16 +234,52 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
             ),
           ),
           const SizedBox(height: 6),
-          // Result count
           Row(
             children: [
+              countAsync.when(
+                data: (count) => Text(
+                  'admin.results_count'.tr(args: [count.toString()]),
+                  style: const TextStyle(
+                    fontFamily: 'DM Sans',
+                    fontSize: 11,
+                    color: AdminColors.textDisabled,
+                  ),
+                ),
+                loading: () => const SizedBox(
+                  width: 10,
+                  height: 10,
+                  child: CircularProgressIndicator(strokeWidth: 1),
+                ),
+                error: (_, __) => const SizedBox(),
+              ),
+              const Spacer(),
+              // Pagination
+              IconButton(
+                onPressed: filter.page > 1
+                    ? () => notifier.setPage(filter.page - 1)
+                    : null,
+                icon: const Icon(Icons.chevron_left_rounded, size: 20),
+                visualDensity: VisualDensity.compact,
+              ),
               Text(
-                'admin.results_count'.tr(args: [count.toString()]),
+                '${filter.page}',
                 style: const TextStyle(
                   fontFamily: 'DM Sans',
-                  fontSize: 11,
-                  color: AdminColors.textDisabled,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AdminColors.primary,
                 ),
+              ),
+              IconButton(
+                onPressed: countAsync.when(
+                  data: (count) => filter.page * filter.pageSize < count
+                      ? () => notifier.setPage(filter.page + 1)
+                      : null,
+                  loading: () => null,
+                  error: (_, __) => null,
+                ),
+                icon: const Icon(Icons.chevron_right_rounded, size: 20),
+                visualDensity: VisualDensity.compact,
               ),
             ],
           ),
@@ -389,9 +424,6 @@ class _SortButton extends StatelessWidget {
   }
 }
 
-// ──────────────────────────────────────────────
-//  ITEMS LIST
-// ──────────────────────────────────────────────
 class _ItemsList extends ConsumerWidget {
   final void Function(ItemModel) onEdit;
   final void Function(ItemModel) onDelete;
@@ -400,7 +432,7 @@ class _ItemsList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(filteredItemsProvider);
+    final async = ref.watch(paginatedFindProvider);
 
     return async.when(
       loading: () => const Center(
@@ -885,9 +917,17 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                       : const BouncingScrollPhysics(),
                   padding: const EdgeInsets.all(20),
                   children: [
-                    _DField(ctrl: _titleCtrl, label: 'admin.title'.tr(), required: true),
+                    _DField(
+                      ctrl: _titleCtrl,
+                      label: 'admin.title'.tr(),
+                      required: true,
+                    ),
                     const SizedBox(height: 12),
-                    _DField(ctrl: _descCtrl, label: 'admin.description'.tr(), maxLines: 3),
+                    _DField(
+                      ctrl: _descCtrl,
+                      label: 'admin.description'.tr(),
+                      maxLines: 3,
+                    ),
                     const SizedBox(height: 12),
                     if (_category == ItemsCategories.collections.name) ...[
                       const SizedBox(height: 12),
@@ -963,7 +1003,8 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                             validator: (v) {
                               final d = double.tryParse(v ?? '');
                               if (d == null) return 'admin.invalid'.tr();
-                              if (d < 0 || d > 5) return 'admin.rate_range'.tr();
+                              if (d < 0 || d > 5)
+                                return 'admin.rate_range'.tr();
                               return null;
                             },
                           ),
@@ -979,7 +1020,8 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                                 return 'admin.year_required'.tr();
                               }
                               final year = int.tryParse(v);
-                              if (year == null) return 'admin.invalid_year'.tr();
+                              if (year == null)
+                                return 'admin.invalid_year'.tr();
                               if (year < 1900 || year > 2100) {
                                 return 'admin.year_range'.tr();
                               }
@@ -1040,7 +1082,9 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                           ),
                           onPressed: _submit,
                           child: Text(
-                            isEdit ? 'admin.save_changes'.tr() : 'admin.add_item'.tr(),
+                            isEdit
+                                ? 'admin.save_changes'.tr()
+                                : 'admin.add_item'.tr(),
                             style: const TextStyle(
                               fontFamily: 'Bebas Neue',
                               fontSize: 16,
@@ -1182,10 +1226,14 @@ class _CatDropdown extends StatelessWidget {
         ),
       ),
       items: ItemsCategories.values
-          .map((i) => DropdownMenuItem(
-            value: i.name,
-            child: Text(context.locale.languageCode == 'ar' ? i.nameAr : i.nameEn),
-          ))
+          .map(
+            (i) => DropdownMenuItem(
+              value: i.name,
+              child: Text(
+                context.locale.languageCode == 'ar' ? i.nameAr : i.nameEn,
+              ),
+            ),
+          )
           .toList(),
     );
   }
@@ -1239,10 +1287,14 @@ class _QualityDropdown extends StatelessWidget {
         ),
       ),
       items: ItemQuality.values
-          .map((i) => DropdownMenuItem(
-            value: i.name,
-            child: Text(context.locale.languageCode == 'ar' ? i.nameAr : i.nameEn),
-          ))
+          .map(
+            (i) => DropdownMenuItem(
+              value: i.name,
+              child: Text(
+                context.locale.languageCode == 'ar' ? i.nameAr : i.nameEn,
+              ),
+            ),
+          )
           .toList(),
     );
   }

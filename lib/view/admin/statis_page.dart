@@ -2,9 +2,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../model/item_model.dart';
 import '../../providers/items/states_provider.dart';
-import '../../providers/items/stream_items_provider.dart';
 import 'colors.dart';
 
 class StatsTab extends ConsumerWidget {
@@ -13,7 +11,6 @@ class StatsTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(statsProvider);
-    final itemsAsync = ref.watch(itemsStreamProvider);
 
     return statsAsync.when(
       loading: () => const Center(
@@ -115,11 +112,7 @@ class StatsTab extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           // Rate distribution
-          itemsAsync.when(
-            loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
-            data: (items) => _RateDistributionCard(items: items),
-          ),
+          _RateDistributionCard(buckets: stats.rateDistribution),
         ],
       ),
     );
@@ -352,19 +345,13 @@ class _BarRow extends StatelessWidget {
 //  RATE DISTRIBUTION CARD
 // ──────────────────────────────────────────────
 class _RateDistributionCard extends StatelessWidget {
-  final List<ItemModel> items;
+  final List<int> buckets;
 
-  const _RateDistributionCard({required this.items});
+  const _RateDistributionCard({required this.buckets});
 
   @override
   Widget build(BuildContext context) {
-    // Bucket rates into 0-1, 1-2, 2-3, 3-4, 4-5
-    final buckets = List<int>.filled(5, 0);
-    for (final i in items) {
-      final b = (i.rate.clamp(0, 4.99)).floor();
-      buckets[b]++;
-    }
-    final maxB = buckets.reduce(math.max).toDouble();
+    final maxB = buckets.isEmpty ? 0.0 : buckets.reduce(math.max).toDouble();
 
     return Container(
       padding: const EdgeInsets.all(16),

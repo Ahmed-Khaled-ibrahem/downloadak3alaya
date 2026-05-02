@@ -33,7 +33,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
 
   @override
   Widget build(BuildContext context) {
-    final frequentItemsAsync = ref.watch(frequentItemsStreamProvider);
+    final frequentItemsAsync = ref.watch(frequentItemsFutureProvider);
     final filter = ref.watch(itemFilterProvider);
 
     // Sync controller if search cleared elsewhere
@@ -209,7 +209,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
                 onPressed: () async {
                   await ItemsRepository.removeFromFrequent(item.id);
                   AppToast.info('Removed from frequent items');
-                  ref.invalidate(frequentItemsStreamProvider);
+                  ref.invalidate(frequentItemsFutureProvider);
                 },
                 icon: const Icon(Icons.remove_circle_outline, color: AdminColors.error, size: 20),
                 tooltip: 'Remove',
@@ -274,7 +274,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
     }
 
     final itemsAsync = ref.watch(paginatedFindProvider);
-    final frequentItemsAsync = ref.watch(frequentItemsStreamProvider);
+    final frequentItemsAsync = ref.watch(frequentItemsFutureProvider);
 
     return itemsAsync.when(
       data: (items) {
@@ -319,7 +319,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
                     onPressed: isAdded ? null : () async {
                       await ItemsRepository.addToFrequent(item.id);
                       AppToast.success('Added to frequent items');
-                      ref.invalidate(frequentItemsStreamProvider);
+                      ref.invalidate(frequentItemsFutureProvider);
                     },
                     icon: Icon(
                       isAdded ? Icons.check_circle : Icons.add_circle_outline,

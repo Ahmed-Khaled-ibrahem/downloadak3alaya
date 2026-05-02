@@ -7,7 +7,6 @@ import '../../model/item_model.dart';
 import '../../model/order_model.dart';
 import '../../model/profile_model.dart';
 import '../../providers/global/global_provider.dart';
-import '../../providers/items/stream_items_provider.dart';
 import '../../repo/profiles_repo.dart';
 import 'order_items_screen.dart';
 
@@ -81,7 +80,6 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final itemsAsync = ref.watch(itemsStreamProvider);
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
