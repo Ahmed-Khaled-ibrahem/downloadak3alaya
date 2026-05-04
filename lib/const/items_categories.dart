@@ -37,21 +37,21 @@ extension ItemCategoryToString on ItemsCategories {
   String get nameAr{
     switch (this) {
       case ItemsCategories.arabicMovies:
-        return 'أفلام عربية';
+        return 'أفلام عربي';
       case ItemsCategories.englishMovies:
         return 'أفلام اجنبي';
       case ItemsCategories.arabicSeries:
-        return 'مسلسلات عربية';
+        return 'مسلسلات عربي';
       case ItemsCategories.englishSeries:
         return 'مسلسلات اجنبي';
       case ItemsCategories.turkishSeries:
-        return 'مسلسلات تركية';
+        return 'مسلسلات تركي';
       case ItemsCategories.cartoonMovies:
         return 'أفلام كرتون';
       case ItemsCategories.collections:
         return 'مكتبات وسلاسل';
       case ItemsCategories.hindiMovies:
-        return 'أفلام هندية';
+        return 'أفلام هندي';
       case ItemsCategories.plays:
         return 'مسرحيات';
     }

@@ -72,9 +72,9 @@ extension ItemsSubCategoryToString on ItemsSubCategories {
       case ItemsSubCategories.mystery:
         return 'غموض';
       case ItemsSubCategories.dubbedInArabic:
-        return 'مدبلج للعربية';
+        return 'مدبلج فصحى';
       case ItemsSubCategories.dubbedInEgyptian:
-        return 'مبلج بالمصرية';
+        return 'مدبلج مصري';
     }
   }
 }
