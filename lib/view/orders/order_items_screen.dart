@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/order_model.dart';
@@ -27,7 +28,7 @@ class OrderItemsScreen extends ConsumerWidget {
         backgroundColor: bgColor,
         elevation: 0,
         leading: IconButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: textPrimary),
         ),
         title: Text(

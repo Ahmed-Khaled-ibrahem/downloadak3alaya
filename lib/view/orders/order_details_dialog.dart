@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../app/helpers/error_widget.dart';
@@ -214,7 +215,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => context.pop(),
             child: Text('orders.close'.tr()),
           ),
         ],
@@ -273,7 +274,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         ),
         const SizedBox(height: 8),
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
           child: Text('orders.close'.tr()),
         ),
       ],

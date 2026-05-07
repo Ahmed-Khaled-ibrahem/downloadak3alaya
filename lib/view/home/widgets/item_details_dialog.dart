@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../model/item_model.dart';
 import '../../../providers/cart/cart_provider.dart';
@@ -206,7 +207,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                         top: 16,
                         right: 16,
                         child: IconButton(
-                          onPressed: () => Navigator.pop(context),
+                          onPressed: () => context.pop(),
                           icon: const Icon(Icons.close, color: Colors.white),
                           style: IconButton.styleFrom(
                             backgroundColor: Colors.black54,
@@ -367,7 +368,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                             const SizedBox(width: 16),
                             Expanded(
                               child: OutlinedButton.icon(
-                                onPressed: () => Navigator.pop(context),
+                                onPressed: () => context.pop(),
                                 icon: const Icon(Icons.close),
                                 label: Text('item.close'.tr()),
                                 style: OutlinedButton.styleFrom(

@@ -892,7 +892,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                   ),
                   const Spacer(),
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => context.pop(),
                     icon: const Icon(
                       Icons.close_rounded,
                       color: AdminColors.textSecondary,
@@ -1602,11 +1602,11 @@ class _CollectionImageManagerState extends State<_CollectionImageManager> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
             child: const Text('CANCEL'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, ctrl.text.trim()),
+            onPressed: () => context.pop(ctrl.text.trim()),
             child: const Text('ADD'),
           ),
         ],

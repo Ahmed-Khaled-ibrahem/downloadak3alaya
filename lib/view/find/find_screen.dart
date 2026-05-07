@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_qualities.dart';
@@ -557,7 +558,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
             ),
             const Spacer(),
             IconButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => context.pop(),
               icon: const Icon(Icons.close_rounded, size: 20),
             ),
           ],
@@ -586,7 +587,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     return ListTile(
                       onTap: () {
                         onChanged(item);
-                        Navigator.pop(context);
+                        context.pop();
                       },
                       contentPadding:
                           const EdgeInsets.symmetric(horizontal: 24),

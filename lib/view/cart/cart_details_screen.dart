@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../providers/cart/cart_provider.dart';
 
@@ -34,7 +35,7 @@ class CartDetailsScreen extends ConsumerWidget {
                       Row(
                         children: [
                           IconButton(
-                            onPressed: () => Navigator.pop(context),
+                            onPressed: () => context.pop(),
                             icon: Icon(
                               Icons.arrow_back_ios_new_rounded,
                               color: textPrimary,
@@ -323,7 +324,7 @@ class CartDetailsScreen extends ConsumerWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
             child: Text(
               'cart.keep_items'.tr(),
               style: TextStyle(color: Colors.grey),
@@ -332,7 +333,7 @@ class CartDetailsScreen extends ConsumerWidget {
           ElevatedButton(
             onPressed: () {
               ref.read(cartProvider.notifier).clearCart();
-              Navigator.pop(context);
+              context.pop();
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,

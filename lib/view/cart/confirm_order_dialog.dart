@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/theme/app_theme.dart';
@@ -108,7 +109,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                           ],
                         ),
                         IconButton(
-                          onPressed: () => Navigator.pop(context),
+                          onPressed: () => context.pop(),
                           icon: Icon(Icons.close, color: textSecondary),
                         ),
                       ],
@@ -168,7 +169,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                       children: [
                         Expanded(
                           child: OutlinedButton(
-                            onPressed: () => Navigator.pop(context),
+                            onPressed: () => context.pop(),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: textPrimary,
                               side: BorderSide(color: borderColor),
@@ -616,7 +617,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
       ref.read(cartProvider.notifier).clearCart();
 
       if (mounted) {
-        Navigator.pop(context);
+        context.pop();
         AppToast.success('order.order_placed'.tr());
       }
     } catch (e) {

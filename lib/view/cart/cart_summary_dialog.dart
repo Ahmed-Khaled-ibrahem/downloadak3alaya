@@ -3,6 +3,7 @@ import 'package:downloadak3alaya/app/helpers/app_toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../const/items_categories.dart';
@@ -269,7 +270,7 @@ Widget _buildHeader(
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
-            onTap: () => Navigator.pop(context),
+            onTap: () => context.pop(),
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Icon(Icons.close_rounded, color: textSecondary, size: 18),
@@ -390,7 +391,7 @@ Widget _buildMoreDetailsButton(
     width: double.infinity,
     child: OutlinedButton.icon(
       onPressed: () {
-        Navigator.pop(context);
+        context.pop();
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const CartDetailsScreen()),
@@ -519,7 +520,7 @@ void _openDiskSelectionDialog(
           return;
         }
         ref.read(cartProvider.notifier).setDisk(disk);
-        Navigator.pop(context);
+        context.pop();
       },
     ),
   );
@@ -732,7 +733,7 @@ Widget _buildConfirmButton(
                 _showError(context, 'cart.disk_small_error'.tr());
                 return;
               }
-              Navigator.pop(context);
+              context.pop();
               _showConfirmOrderDialog(context);
             },
             child: Padding(
@@ -1252,7 +1253,7 @@ class _DiskSelectionGridDialog extends StatelessWidget {
                   ],
                 ),
                 IconButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => context.pop(),
                   icon: Icon(Icons.close_rounded, color: textTertiary),
                 ),
               ],

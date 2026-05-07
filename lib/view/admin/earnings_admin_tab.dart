@@ -111,7 +111,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
             ),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () => ctx.pop(true),
             style: ElevatedButton.styleFrom(
               backgroundColor: AdminColors.primary,
               foregroundColor: Colors.white,
