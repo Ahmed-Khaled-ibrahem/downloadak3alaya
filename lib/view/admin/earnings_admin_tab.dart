@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../app/helpers/error_widget.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../model/withdrawal_model.dart';
 import '../../providers/earnings/earnings_provider.dart';
 import '../../repo/withdrawals_repo.dart';
@@ -18,9 +19,7 @@ class EarningsTab extends ConsumerWidget {
 
     return earningsAsync.when(
       data: (summary) => _EarningsView(summary: summary),
-      loading: () => const Center(
-        child: CircularProgressIndicator(color: AdminColors.primary),
-      ),
+      loading: () => LoadingIcon(),
       error: (_, _) => Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -276,14 +275,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
                   ? null
                   : _confirmWithdraw,
               icon: _withdrawing
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
+                  ? LoadingIcon()
                   : const Icon(Icons.savings_rounded),
               label: Text(
                 _withdrawing

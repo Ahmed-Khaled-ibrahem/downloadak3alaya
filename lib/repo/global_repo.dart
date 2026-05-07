@@ -4,7 +4,7 @@ import '../model/global_variables_model.dart';
 
 class GlobalRepository {
   static Future<GlobalVariablesModel> fetchGlobal() async {
-    print('[Database] Fetching global settings...');
+    debugPrint('[Database] Fetching global settings...');
     final response = await Supabase.instance.client
         .from('global')
         .select()

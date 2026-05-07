@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../app/helpers/app_toast.dart';
+import '../../../app/helpers/loading_widget.dart';
 
 class GoogleLoginScreen extends StatefulWidget {
   const GoogleLoginScreen({super.key, required this.onEmailLoginTab});
@@ -93,14 +94,7 @@ class GoogleLoginButton extends StatelessWidget {
           ),
         ),
         child: isLoading
-            ? const SizedBox(
-                height: 24,
-                width: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.grey),
-                ),
-              )
+            ? LoadingIcon()
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

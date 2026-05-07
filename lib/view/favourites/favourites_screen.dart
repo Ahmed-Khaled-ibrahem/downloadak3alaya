@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/favourites/favourites_items_provider.dart';
 import '../../app/helpers/error_widget.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../footer/footer.dart';
 import '../nav_bar/nav_bar.dart';
 import '../home/widgets/movie_card.dart';
@@ -75,12 +76,7 @@ class FavouritesScreen extends ConsumerWidget {
                         itemBuilder: (context, index) => ItemCard(item: items[index]),
                       );
                     },
-                    loading: () => const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(64.0),
-                        child: CircularProgressIndicator(color: Colors.red),
-                      ),
-                    ),
+                    loading: () =>LoadingIcon(),
                     error: (e, s) => ErrorIcon(),
                   ),
                 ],

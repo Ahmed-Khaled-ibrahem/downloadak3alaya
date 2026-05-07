@@ -3,6 +3,7 @@ import 'package:downloadak3alaya/model/item_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../app/helpers/loading_widget.dart';
 import '../../../providers/cart/cart_provider.dart';
 import '../../../providers/favourites/favourites_provider.dart';
 import '../../../providers/global/global_provider.dart';
@@ -79,9 +80,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                             cacheWidth: 480,
                             loadingBuilder: (context, child, progress) {
                               if (progress == null) return child;
-                              return const Center(
-                                child: CircularProgressIndicator(),
-                              );
+                              return LoadingIcon();
                             },
                             errorBuilder: (context, error, stackTrace) {
                               return const Icon(Icons.movie, size: 50);

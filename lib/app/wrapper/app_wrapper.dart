@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -20,12 +21,18 @@ class AppWrapperState extends ConsumerState<AppWrapper> {
     Supabase.instance.client.auth.onAuthStateChange.listen((data) {
       final event = data.event;
       final session = data.session;
-      print('Event: $event');
+      if (kDebugMode) {
+        print('Event: $event');
+      }
       if (session != null) {
         ref.refresh(profileProvider);
-        print('User logged in: ${session.user.email}');
+        if (kDebugMode) {
+          print('User logged in: ${session.user.email}');
+        }
       } else {
-        print('User logged out');
+        if (kDebugMode) {
+          print('User logged out');
+        }
       }
     });
   }

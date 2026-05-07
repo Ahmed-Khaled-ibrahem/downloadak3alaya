@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/helpers/app_toast.dart';
 import '../../app/helpers/error_widget.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_qualities.dart';
 import '../../const/items_subcategories.dart';
@@ -246,11 +247,7 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                     color: AdminColors.textDisabled,
                   ),
                 ),
-                loading: () => const SizedBox(
-                  width: 10,
-                  height: 10,
-                  child: CircularProgressIndicator(strokeWidth: 1),
-                ),
+                loading: () => LoadingIcon(),
                 error: (_, __) => const SizedBox(),
               ),
               const Spacer(),
@@ -436,9 +433,7 @@ class _ItemsList extends ConsumerWidget {
     final async = ref.watch(paginatedFindProvider);
 
     return async.when(
-      loading: () => const Center(
-        child: CircularProgressIndicator(color: AdminColors.primary),
-      ),
+      loading: () =>LoadingIcon(),
       error: (_, _) => ErrorIcon(),
       data: (items) {
         if (items.isEmpty) {
@@ -537,9 +532,7 @@ class _ItemGridCard extends StatelessWidget {
                         fit: BoxFit.cover,
                         loadingBuilder: (context, child, progress) {
                           if (progress == null) return child;
-                          return const Center(
-                            child: CircularProgressIndicator(),
-                          );
+                          return LoadingIcon();
                         },
                         errorBuilder: (context, error, stackTrace) {
                           return const Icon(Icons.movie, size: 50);
@@ -1056,13 +1049,9 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
               padding: const EdgeInsets.all(16),
               child: SizedBox(
                 width: double.infinity,
-                height: 46,
+                height: 70,
                 child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                          color: AdminColors.primary,
-                        ),
-                      )
+                    ? LoadingIcon()
                     : DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: AdminColors.primaryGrad,
@@ -1414,9 +1403,7 @@ class _ImageLinkPreview extends StatelessWidget {
                 },
                 loadingBuilder: (context, child, progress) {
                   if (progress == null) return child;
-                  return const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  );
+                  return LoadingIcon();
                 },
               ),
             ),

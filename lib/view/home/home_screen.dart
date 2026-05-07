@@ -3,6 +3,7 @@ import 'package:downloadak3alaya/view/home/widgets/home_sections.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../providers/items/filter_provider.dart';
 import '../../providers/items/stream_items_provider.dart';
 import '../admin/admin_bar.dart';
@@ -69,8 +70,7 @@ class HomeScreen extends ConsumerWidget {
                             context.goNamed('find');
                           },
                         ),
-                        loading: () =>
-                            const Center(child: CircularProgressIndicator()),
+                        loading: () =>LoadingIcon(),
                         error: (e, s) => Center(
                           child: Text('common.error'.tr(args: [''])),
                         ),
@@ -101,7 +101,7 @@ class HomeScreen extends ConsumerWidget {
                           },
                         ),
                         loading: () =>
-                            const Center(child: CircularProgressIndicator()),
+                            LoadingIcon(),
                         error: (e, s) => Center(
                           child: Text('common.error'.tr(args: [''])),
                         ),
@@ -126,9 +126,7 @@ class HomeScreen extends ConsumerWidget {
                                     movies: items,
                                     onSeeAll: null,
                                   ),
-                            loading: () => const Center(
-                              child: CircularProgressIndicator(),
-                            ),
+                            loading: () => LoadingIcon(),
                             error: (e, s) => Center(
                               child: Text(
                                 'common.error'.tr(args: ['']),

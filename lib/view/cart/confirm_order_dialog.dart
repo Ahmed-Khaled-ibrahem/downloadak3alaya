@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../app/helpers/error_widget.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/global_variables_model.dart';
 import '../../model/order_model.dart';
@@ -145,14 +146,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                             surfaceColor: surfaceColor,
                           );
                         },
-                        loading: () => const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(32),
-                            child: CircularProgressIndicator(
-                              color: Colors.green,
-                            ),
-                          ),
-                        ),
+                        loading: () => LoadingIcon(),
                         error: (_, __) => _buildPhoneInputSection(
                           isDark: isDark,
                           textPrimary: textPrimary,
@@ -197,14 +191,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                               elevation: 0,
                             ),
                             child: _isLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
+                                ? LoadingIcon()
                                 : Text('order.place_order'.tr()),
                           ),
                         ),
@@ -213,12 +200,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                   ),
                 ],
               ),
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(40),
-                  child: CircularProgressIndicator(),
-                ),
-              ),
+              loading: () => LoadingIcon(),
               error: (e, s) => ErrorIcon(),
             ),
           ),
@@ -296,14 +278,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                 ? null
                 : () => _savePhoneAndContinue(context, ref),
             icon: _isLoading
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
+                ? LoadingIcon()
                 : const Icon(Icons.save),
             label: Text('order.save_continue'.tr()),
             style: ElevatedButton.styleFrom(

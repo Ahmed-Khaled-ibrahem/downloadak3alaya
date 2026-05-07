@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../app/helpers/error_widget.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../model/item_model.dart';
 import '../../model/order_model.dart';
 import '../../model/profile_model.dart';
@@ -197,7 +198,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                   ? const Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
-                        child: CircularProgressIndicator(),
+                        child: LoadingIcon(),
                       ),
                     )
                   : _buildFooterActions(),
@@ -392,11 +393,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
           const SizedBox(
             height: 40,
             child: Center(
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+              child: LoadingIcon(),
             ),
           )
         else if (_clientProfile?.phone != null)
@@ -526,7 +523,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
       loading: () => const Center(
         child: Padding(
           padding: EdgeInsets.all(40),
-          child: CircularProgressIndicator(),
+          child: LoadingIcon(),
         ),
       ),
       error: (e, s) => ErrorIcon(),

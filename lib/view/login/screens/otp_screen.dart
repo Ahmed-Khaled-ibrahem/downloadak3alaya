@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../app/helpers/app_toast.dart';
+import '../../../app/helpers/loading_widget.dart';
 import '../../../model/profile_model.dart';
 import '../../../providers/profile/profile_provider.dart';
 import '../../../service/auth_service.dart';
@@ -83,7 +85,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       ref.refresh(profileProvider);
       AppToast.success('auth.account_created'.tr());
     } catch (e) {
-      print(e);
+      if (kDebugMode) {
+        print(e);
+      }
       setState(() => _error = 'auth.invalid_code'.tr());
     } finally {
       setState(() => _loading = false);
@@ -157,14 +161,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 ElevatedButton(
                   onPressed: _loading ? null : _verify,
                   child: _loading
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
+                      ? LoadingIcon()
                       : Text('auth.verify'.tr()),
                 ),
 

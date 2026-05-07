@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../app/helpers/app_toast.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../model/order_model.dart';
 import '../../providers/orders/admin_orders_provider.dart';
 import '../../repo/orders_repo.dart';
@@ -48,9 +49,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
                           _updateStatus(orders[index].id, status),
                     ),
                   ),
-            loading: () => const Center(
-              child: CircularProgressIndicator(color: AdminColors.primary),
-            ),
+            loading: () => LoadingIcon(),
             error: (_, _) => Center(
               child: Text(
                 'common.error'.tr(args: ['']),

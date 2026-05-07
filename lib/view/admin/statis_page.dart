@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../providers/items/states_provider.dart';
 import 'colors.dart';
 
@@ -13,9 +14,7 @@ class StatsTab extends ConsumerWidget {
     final statsAsync = ref.watch(statsProvider);
 
     return statsAsync.when(
-      loading: () => const Center(
-        child: CircularProgressIndicator(color: AdminColors.primary),
-      ),
+      loading: () =>LoadingIcon(),
       error: (_, _) => Center(
         child: Text(
           'common.error'.tr(args: ['']),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/helpers/error_widget.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../model/disk_model.dart';
 import '../../providers/disks/disks_provider.dart';
 import '../../repo/disks_repo.dart';
@@ -51,9 +52,7 @@ class DisksTab extends ConsumerWidget {
                   onDelete: () => _confirmDelete(context, ref, disks[i]),
                 ),
               ),
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AdminColors.primary),
-        ),
+        loading: () => LoadingIcon(),
         error: (e, _) => ErrorIcon(),
       ),
     );
@@ -595,14 +594,7 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
                     elevation: 0,
                   ),
                   child: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
+                      ? LoadingIcon()
                       : Text(
                           isEdit ? 'admin.save_changes'.tr() : 'admin.add_disk'.tr(),
                           style: const TextStyle(

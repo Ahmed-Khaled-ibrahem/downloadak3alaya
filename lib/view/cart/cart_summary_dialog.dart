@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/helpers/error_widget.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../const/items_categories.dart';
 import '../../model/disk_model.dart';
@@ -197,12 +198,7 @@ class CartSummaryDialog extends ConsumerWidget {
                   ),
                 ],
               ),
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(40),
-                  child: CircularProgressIndicator(),
-                ),
-              ),
+              loading: () => LoadingIcon(),
               error: (e, s) => ErrorIcon(),
             ),
           ),
@@ -1319,7 +1315,7 @@ class _DiskSelectionGridDialog extends StatelessWidget {
                     },
                   );
                 },
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => LoadingIcon(),
                 error: (e, s) => ErrorIcon(),
               ),
             ),

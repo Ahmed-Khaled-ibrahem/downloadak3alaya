@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
-class LoadingWidget extends StatelessWidget {
-  const LoadingWidget({super.key});
+import 'package:loading_animation_widget/loading_animation_widget.dart';
+
+class LoadingIcon extends StatelessWidget {
+  const LoadingIcon({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: CircularProgressIndicator(),
+    return Center(
+      child: LoadingAnimationWidget.staggeredDotsWave(
+        size: 50,
+        color: Colors.red,
+      ),
     );
   }
 }

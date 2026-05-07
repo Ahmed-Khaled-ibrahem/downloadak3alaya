@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/helpers/app_toast.dart';
 import '../../app/helpers/error_widget.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../model/item_model.dart';
 import '../../providers/items/filtered_items_provider.dart';
 import '../../providers/items/stream_items_provider.dart';
@@ -73,8 +74,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
                       Expanded(
                         child: frequentItemsAsync.when(
                           data: (items) => _buildFrequentList(items, ref),
-                          loading: () =>
-                              const Center(child: CircularProgressIndicator()),
+                          loading: () =>LoadingIcon(),
                           error: (_, _) => ErrorIcon(),
                         ),
                       ),
@@ -334,7 +334,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
           },
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => LoadingIcon(),
       error: (_, _) => ErrorIcon(),
     );
   }

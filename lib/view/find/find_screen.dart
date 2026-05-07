@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_qualities.dart';
@@ -90,9 +91,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                           _buildResultsGrid(context, items, isMobile),
                       loading: () => const SliverFillRemaining(
                         hasScrollBody: false,
-                        child: Center(
-                          child: CircularProgressIndicator(color: Colors.red),
-                        ),
+                        child: LoadingIcon(),
                       ),
                       error: (e, s) => SliverToBoxAdapter(
                         child: Center(child: Text("Error")),
@@ -704,7 +703,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     const int maxVisiblePages = 5;
 
     if (totalPages <= maxVisiblePages) {
-      for (int i = 1; i <= totalPages; i++) pages.add(i);
+      for (int i = 1; i <= totalPages; i++) {
+        pages.add(i);
+      }
     } else {
       pages.add(1);
 
@@ -736,7 +737,6 @@ class _FindScreenState extends ConsumerState<FindScreen> {
         Text(
           'find.page_info'.tr(args: [currentPage.toString(), totalPages.toString()]),
           style: TextStyle(
-            color: Colors.white.withOpacity(0.5),
             fontSize: 12,
             letterSpacing: 1,
             fontWeight: FontWeight.w500,
@@ -842,9 +842,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
       icon: Icon(icon, size: 20),
       tooltip: tooltip,
       style: IconButton.styleFrom(
-        foregroundColor: Colors.white,
-        disabledForegroundColor: Colors.white10,
-        backgroundColor: Colors.white.withOpacity(0.05),
+        // foregroundColor: Colors.white,
+        // disabledForegroundColor: Colors.grey,
+        // backgroundColor: Colors.white.withOpacity(0.05),
         padding: const EdgeInsets.all(8),
       ),
     );
@@ -881,7 +881,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
         child: Text(
           number.toString(),
           style: TextStyle(
-            color: isCurrent ? Colors.white : Colors.white.withOpacity(0.7),
+            color: isCurrent ? Colors.white : Colors.black.withOpacity(0.7),
             fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
             fontSize: 14,
           ),

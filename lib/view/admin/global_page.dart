@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/helpers/app_toast.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../model/global_variables_model.dart';
 import '../../providers/global/global_provider.dart';
 import '../../repo/global_repo.dart';
@@ -25,9 +26,7 @@ class GlobalTab extends ConsumerWidget {
             },
           ),
       loading: () =>
-      const Center(
-        child: CircularProgressIndicator(color: AdminColors.primary),
-      ),
+          LoadingIcon(),
       error: (_, _) =>
           Center(
             child: Column(
@@ -306,14 +305,7 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
           elevation: 0,
         ),
         child: _isSaving
-            ? const SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Colors.white,
-          ),
-        )
+            ? LoadingIcon()
             : Text(
           'admin.save_changes'.tr(),
           style: TextStyle(

@@ -1,7 +1,9 @@
 import 'package:downloadak3alaya/model/profile_model.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../app/helpers/loading_widget.dart';
 import '../../../app/helpers/validators.dart';
 import '../../../service/auth_service.dart';
 
@@ -69,7 +71,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         );
       });
     } catch (e) {
-      print(e);
+      if (kDebugMode) {
+        print(e);
+      }
       if (e is AuthException) {
         setState(() => _error = e.message);
       } else {
@@ -170,14 +174,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ElevatedButton(
                     onPressed: _loading ? null : _submit,
                     child: _loading
-                        ? const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
+                        ? LoadingIcon()
                         : Text('auth.create_account'.tr()),
                   ),
 
