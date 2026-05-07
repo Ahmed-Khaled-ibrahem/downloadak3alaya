@@ -344,7 +344,10 @@ Widget _buildSummaryCards(
 
 // ── Category Sizes ─────────────────────────────────────────────────────────
 
-Widget _buildCategorySizes(BuildContext context, Map<String, double> categorySizes) {
+Widget _buildCategorySizes(
+  BuildContext context,
+  Map<String, double> categorySizes,
+) {
   return Wrap(
     spacing: 6,
     runSpacing: 6,

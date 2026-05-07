@@ -20,7 +20,7 @@ class ItemFilter {
     this.sortBy = 'added_at',
     this.sortAsc = false,
     this.page = 1,
-    this.pageSize = 12,
+    this.pageSize = 30,
   });
 
   ItemFilter copyWith({
