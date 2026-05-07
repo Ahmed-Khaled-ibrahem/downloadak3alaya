@@ -77,15 +77,30 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                             fit: BoxFit.cover,
                             height: double.infinity,
                             width: double.infinity,
-                            cacheWidth: 480,
-                            loadingBuilder: (context, child, progress) {
-                              if (progress == null) return child;
-                              return LoadingIcon();
+                            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                              if (wasSynchronouslyLoaded || frame != null) {
+                                return child;
+                              }
+                              return const LoadingIcon();
                             },
                             errorBuilder: (context, error, stackTrace) {
                               return const Icon(Icons.movie, size: 50);
                             },
                           ),
+                          // Image.network(
+                          //   widget.item.image,
+                          //   fit: BoxFit.cover,
+                          //   height: double.infinity,
+                          //   width: double.infinity,
+                          //   cacheWidth: 480,
+                          //   loadingBuilder: (context, child, progress) {
+                          //     if (progress == null) return child;
+                          //     return LoadingIcon();
+                          //   },
+                          //   errorBuilder: (context, error, stackTrace) {
+                          //     return const Icon(Icons.movie, size: 50);
+                          //   },
+                          // ),
                           Positioned(
                             top: 8,
                             right: 8,
