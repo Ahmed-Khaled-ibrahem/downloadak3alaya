@@ -72,7 +72,7 @@ class HomeScreen extends ConsumerWidget {
                         loading: () =>
                             const Center(child: CircularProgressIndicator()),
                         error: (e, s) => Center(
-                          child: Text('common.error'.tr(args: [e.toString()])),
+                          child: Text('common.error'.tr(args: [''])),
                         ),
                       );
                     },
@@ -103,7 +103,7 @@ class HomeScreen extends ConsumerWidget {
                         loading: () =>
                             const Center(child: CircularProgressIndicator()),
                         error: (e, s) => Center(
-                          child: Text('common.error'.tr(args: [e.toString()])),
+                          child: Text('common.error'.tr(args: [''])),
                         ),
                       );
                     },
@@ -131,7 +131,7 @@ class HomeScreen extends ConsumerWidget {
                             ),
                             error: (e, s) => Center(
                               child: Text(
-                                'common.error'.tr(args: [e.toString()]),
+                                'common.error'.tr(args: ['']),
                               ),
                             ),
                           );

@@ -78,6 +78,11 @@
   "find.sort_name": "Name",
   "find.sort_rate": "Rate",
   "find.sort_year": "Year",
+  "find.page_info": "Page {} of {}",
+  "find.first_page": "First Page",
+  "find.last_page": "Last Page",
+  "find.prev_page": "Previous Page",
+  "find.next_page": "Next Page",
 
   "favourites.title": "My Favourites",
   "favourites.empty": "No favourites added yet.",

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/helpers/app_toast.dart';
+import '../../app/helpers/error_widget.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_qualities.dart';
 import '../../const/items_subcategories.dart';
@@ -438,12 +439,7 @@ class _ItemsList extends ConsumerWidget {
       loading: () => const Center(
         child: CircularProgressIndicator(color: AdminColors.primary),
       ),
-      error: (e, _) => Center(
-        child: Text(
-          'common.error'.tr(args: [e.toString()]),
-          style: const TextStyle(color: AdminColors.error),
-        ),
-      ),
+      error: (_, _) => ErrorIcon(),
       data: (items) {
         if (items.isEmpty) {
           return Center(
@@ -836,7 +832,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'common.error'.tr(args: [e.toString()]),
+              'common.error'.tr(args: ['']),
               style: const TextStyle(
                 color: AdminColors.textPrimary,
                 fontFamily: 'DM Sans',

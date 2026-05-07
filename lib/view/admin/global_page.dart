@@ -28,7 +28,7 @@ class GlobalTab extends ConsumerWidget {
       const Center(
         child: CircularProgressIndicator(color: AdminColors.primary),
       ),
-      error: (e, _) =>
+      error: (_, _) =>
           Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -109,7 +109,7 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
       );
       await widget.onSave(updated);
     } catch (e) {
-      AppToast.error('admin.failed_update'.tr(args: [e.toString()]));
+      AppToast.error('admin.failed_update'.tr(args: ['']));
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);

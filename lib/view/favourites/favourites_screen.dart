@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/favourites/favourites_items_provider.dart';
+import '../../app/helpers/error_widget.dart';
 import '../footer/footer.dart';
 import '../nav_bar/nav_bar.dart';
 import '../home/widgets/movie_card.dart';
@@ -80,7 +81,7 @@ class FavouritesScreen extends ConsumerWidget {
                         child: CircularProgressIndicator(color: Colors.red),
                       ),
                     ),
-                    error: (e, s) => Center(child: Text('common.error'.tr(args: [e.toString()]))),
+                    error: (e, s) => ErrorIcon(),
                   ),
                 ],
               ),

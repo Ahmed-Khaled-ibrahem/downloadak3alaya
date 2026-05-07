@@ -16,7 +16,6 @@ class AdminOrderFilter {
     this.showArchived = false,
   });
 
-  // Use a dedicated clearDate() in the notifier instead of copyWith for nullables.
   AdminOrderFilter copyWith({
     OrderStatus? status,
     String? orderId,
@@ -51,7 +50,6 @@ class AdminOrderFilterNotifier extends StateNotifier<AdminOrderFilter> {
 
   void setDate(DateTime? date) {
     if (date == null) {
-      // Explicitly clear date using the clearDate flag
       state = state.copyWith(clearDate: true);
     } else {
       state = state.copyWith(date: date);

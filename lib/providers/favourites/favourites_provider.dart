@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -63,7 +64,9 @@ class FavouritesNotifier extends StateNotifier<AsyncValue<List<String>>> {
     } catch (e) {
       // Revert on failure
       state = AsyncValue.data(currentList);
-      print("Error updating favourites: $e");
+      if (kDebugMode) {
+        print("Error updating favourites: $e");
+      }
     }
   }
 }

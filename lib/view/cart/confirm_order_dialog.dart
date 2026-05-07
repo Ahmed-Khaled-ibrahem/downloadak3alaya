@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../app/helpers/error_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/global_variables_model.dart';
 import '../../model/order_model.dart';
@@ -217,7 +218,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                   child: CircularProgressIndicator(),
                 ),
               ),
-              error: (e, s) => Center(child: Text('common.error'.tr(args: [e.toString()]))),
+              error: (e, s) => ErrorIcon(),
             ),
           ),
         ),
@@ -619,7 +620,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
         AppToast.success('order.order_placed'.tr());
       }
     } catch (e) {
-      AppToast.error('order.failed'.tr(args: [e.toString()]));
+      AppToast.error('order.failed'.tr(args: [""]));
     } finally {
       setState(() => _isLoading = false);
     }

@@ -94,7 +94,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                         ),
                       ),
                       error: (e, s) => SliverToBoxAdapter(
-                        child: Center(child: Text("Error: $e")),
+                        child: Center(child: Text("Error")),
                       ),
                     );
                   },
@@ -695,63 +695,197 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     final totalPages = (totalCount / filter.pageSize).ceil();
     if (totalPages <= 1) return const SizedBox();
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    final currentPage = filter.page;
+    final isMobile = MediaQuery.of(context).size.width < 600;
+
+    // Logic to determine which pages to show
+    List<int?> pages = [];
+    const int maxVisiblePages = 5;
+
+    if (totalPages <= maxVisiblePages) {
+      for (int i = 1; i <= totalPages; i++) pages.add(i);
+    } else {
+      pages.add(1);
+
+      int start = currentPage - 1;
+      int end = currentPage + 1;
+
+      if (currentPage <= 2) {
+        start = 2;
+        end = 3;
+      } else if (currentPage >= totalPages - 1) {
+        start = totalPages - 2;
+        end = totalPages - 1;
+      }
+
+      if (start > 2) pages.add(null); // ellipsis
+
+      for (int i = start; i <= end; i++) {
+        if (i > 1 && i < totalPages) pages.add(i);
+      }
+
+      if (end < totalPages - 1) pages.add(null); // ellipsis
+
+      pages.add(totalPages);
+    }
+
+    return Column(
       children: [
-        IconButton(
-          onPressed: filter.page > 1
-              ? () => ref
-                    .read(itemFilterProvider.notifier)
-                    .setPage(filter.page - 1)
-              : null,
-          icon: const Icon(Icons.chevron_left),
+        // Page Info
+        Text(
+          'find.page_info'.tr(args: [currentPage.toString(), totalPages.toString()]),
+          style: TextStyle(
+            color: Colors.white.withOpacity(0.5),
+            fontSize: 12,
+            letterSpacing: 1,
+            fontWeight: FontWeight.w500,
+          ),
         ),
-        const SizedBox(width: 16),
-        Wrap(
-          children: List.generate(totalPages, (index) {
-            final pageNum = index + 1;
-            final isCurrent = pageNum == filter.page;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-              child: InkWell(
-                onTap: () =>
-                    ref.read(itemFilterProvider.notifier).setPage(pageNum),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isCurrent ? Colors.red : Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isCurrent ? Colors.red : Colors.white10,
-                    ),
-                  ),
-                  child: Text(
-                    pageNum.toString(),
-                    style: TextStyle(
-                      color: isCurrent ? Colors.white : Colors.grey,
-                      fontWeight: isCurrent
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                    ),
-                  ),
-                ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // First Page
+            if (!isMobile)
+              _buildPaginationButton(
+                icon: Icons.first_page_rounded,
+                onPressed: currentPage > 1
+                    ? () => ref.read(itemFilterProvider.notifier).setPage(1)
+                    : null,
+                tooltip: 'find.first_page'.tr(),
               ),
-            );
-          }),
-        ),
-        const SizedBox(width: 16),
-        IconButton(
-          onPressed: filter.page < totalPages
-              ? () => ref
-                    .read(itemFilterProvider.notifier)
-                    .setPage(filter.page + 1)
-              : null,
-          icon: const Icon(Icons.chevron_right),
+
+            // Previous
+            _buildPaginationButton(
+              icon: Icons.chevron_left_rounded,
+              onPressed: currentPage > 1
+                  ? () => ref
+                      .read(itemFilterProvider.notifier)
+                      .setPage(currentPage - 1)
+                  : null,
+              tooltip: 'find.prev_page'.tr(),
+            ),
+
+            const SizedBox(width: 8),
+
+            // Page Numbers
+            Flexible(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: pages.map((p) {
+                  if (p == null) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        '...',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.3),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    );
+                  }
+                  final isCurrent = p == currentPage;
+                  return _buildPageNumber(
+                    number: p,
+                    isCurrent: isCurrent,
+                    onTap: () =>
+                        ref.read(itemFilterProvider.notifier).setPage(p),
+                  );
+                }).toList(),
+              ),
+            ),
+
+            const SizedBox(width: 8),
+
+            // Next
+            _buildPaginationButton(
+              icon: Icons.chevron_right_rounded,
+              onPressed: currentPage < totalPages
+                  ? () => ref
+                      .read(itemFilterProvider.notifier)
+                      .setPage(currentPage + 1)
+                  : null,
+              tooltip: 'find.next_page'.tr(),
+            ),
+
+            // Last Page
+            if (!isMobile)
+              _buildPaginationButton(
+                icon: Icons.last_page_rounded,
+                onPressed: currentPage < totalPages
+                    ? () => ref
+                        .read(itemFilterProvider.notifier)
+                        .setPage(totalPages)
+                    : null,
+                tooltip: 'find.last_page'.tr(),
+              ),
+          ],
         ),
       ],
+    );
+  }
+
+  Widget _buildPaginationButton({
+    required IconData icon,
+    required VoidCallback? onPressed,
+    required String tooltip,
+  }) {
+    return IconButton(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 20),
+      tooltip: tooltip,
+      style: IconButton.styleFrom(
+        foregroundColor: Colors.white,
+        disabledForegroundColor: Colors.white10,
+        backgroundColor: Colors.white.withOpacity(0.05),
+        padding: const EdgeInsets.all(8),
+      ),
+    );
+  }
+
+  Widget _buildPageNumber({
+    required int number,
+    required bool isCurrent,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: isCurrent ? AppColors.primary : Colors.white.withOpacity(0.03),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isCurrent ? AppColors.primary : Colors.white.withOpacity(0.1),
+            width: 1,
+          ),
+          boxShadow: isCurrent
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.3),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  )
+                ]
+              : [],
+        ),
+        child: Text(
+          number.toString(),
+          style: TextStyle(
+            color: isCurrent ? Colors.white : Colors.white.withOpacity(0.7),
+            fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+            fontSize: 14,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../app/helpers/error_widget.dart';
 import '../../model/withdrawal_model.dart';
 import '../../providers/earnings/earnings_provider.dart';
 import '../../repo/withdrawals_repo.dart';
@@ -19,21 +21,19 @@ class EarningsTab extends ConsumerWidget {
       loading: () => const Center(
         child: CircularProgressIndicator(color: AdminColors.primary),
       ),
-      error: (e, _) => Center(
+      error: (_, _) => Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, color: AdminColors.error, size: 48),
-            const SizedBox(height: 16),
-            Text('common.error'.tr(args: [e.toString()]),
-                style: const TextStyle(color: AdminColors.textSecondary)),
+            ErrorIcon(),
             const SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: () => ref.invalidate(earningsProvider),
               icon: const Icon(Icons.refresh),
               label: Text('admin.retry'.tr()),
               style: ElevatedButton.styleFrom(
-                  backgroundColor: AdminColors.primary),
+                backgroundColor: AdminColors.primary,
+              ),
             ),
           ],
         ),
@@ -44,6 +44,7 @@ class EarningsTab extends ConsumerWidget {
 
 class _EarningsView extends ConsumerStatefulWidget {
   final EarningsSummary summary;
+
   const _EarningsView({required this.summary});
 
   @override
@@ -63,10 +64,11 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
         title: Text(
           'admin.confirm_withdrawal'.tr(),
           style: TextStyle(
-              color: AdminColors.textPrimary,
-              fontFamily: 'Bebas Neue',
-              fontSize: 20,
-              letterSpacing: 1.5),
+            color: AdminColors.textPrimary,
+            fontFamily: 'Bebas Neue',
+            fontSize: 20,
+            letterSpacing: 1.5,
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -74,30 +76,39 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
           children: [
             Text(
               'admin.withdrawal_message'.tr(),
-              style:
-                  TextStyle(color: AdminColors.textSecondary, fontFamily: 'DM Sans'),
+              style: TextStyle(
+                color: AdminColors.textSecondary,
+                fontFamily: 'DM Sans',
+              ),
             ),
             const SizedBox(height: 16),
-            _dialogRow('admin.orders_since_last'.tr(),
-                '${widget.summary.sinceLastOrders}'),
+            _dialogRow(
+              'admin.orders_since_last'.tr(),
+              '${widget.summary.sinceLastOrders}',
+            ),
             const SizedBox(height: 8),
-            _dialogRow('admin.amount'.tr(),
-                '${widget.summary.sinceLastMoney.toStringAsFixed(2)} EGP'),
+            _dialogRow(
+              'admin.amount'.tr(),
+              '${widget.summary.sinceLastMoney.toStringAsFixed(2)} EGP',
+            ),
             const SizedBox(height: 16),
             Text(
               'admin.withdrawal_record_note'.tr(),
               style: TextStyle(
-                  color: AdminColors.textDisabled,
-                  fontSize: 12,
-                  fontFamily: 'DM Sans'),
+                color: AdminColors.textDisabled,
+                fontSize: 12,
+                fontFamily: 'DM Sans',
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('admin.cancel'.tr(),
-                style: TextStyle(color: AdminColors.textSecondary)),
+            onPressed: () => ctx.pop(false),
+            child: Text(
+              'admin.cancel'.tr(),
+              style: TextStyle(color: AdminColors.textSecondary),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -105,10 +116,13 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
               backgroundColor: AdminColors.primary,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            child: Text('admin.withdraw'.tr(),
-                style: TextStyle(fontFamily: 'Bebas Neue', letterSpacing: 1.2)),
+            child: Text(
+              'admin.withdraw'.tr(),
+              style: TextStyle(fontFamily: 'Bebas Neue', letterSpacing: 1.2),
+            ),
           ),
         ],
       ),
@@ -149,14 +163,21 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: const TextStyle(
-                color: AdminColors.textSecondary, fontFamily: 'DM Sans')),
-        Text(value,
-            style: const TextStyle(
-                color: AdminColors.textPrimary,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'DM Sans')),
+        Text(
+          label,
+          style: const TextStyle(
+            color: AdminColors.textSecondary,
+            fontFamily: 'DM Sans',
+          ),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            color: AdminColors.textPrimary,
+            fontWeight: FontWeight.bold,
+            fontFamily: 'DM Sans',
+          ),
+        ),
       ],
     );
   }
@@ -184,9 +205,10 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
           Text(
             'admin.earnings_subtitle'.tr(),
             style: TextStyle(
-                fontFamily: 'DM Sans',
-                fontSize: 13,
-                color: AdminColors.textSecondary),
+              fontFamily: 'DM Sans',
+              fontSize: 13,
+              color: AdminColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 24),
 
@@ -258,13 +280,20 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Icon(Icons.savings_rounded),
               label: Text(
-                _withdrawing ? 'admin.processing'.tr() : 'admin.create_withdrawal'.tr(),
+                _withdrawing
+                    ? 'admin.processing'.tr()
+                    : 'admin.create_withdrawal'.tr(),
                 style: const TextStyle(
-                    fontFamily: 'Bebas Neue', fontSize: 16, letterSpacing: 1.5),
+                  fontFamily: 'Bebas Neue',
+                  fontSize: 16,
+                  letterSpacing: 1.5,
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AdminColors.primary,
@@ -273,7 +302,8 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
                 disabledForegroundColor: AdminColors.textDisabled,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 elevation: 0,
               ),
             ),
@@ -284,9 +314,10 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
               child: Text(
                 'admin.no_orders_withdrawal'.tr(),
                 style: TextStyle(
-                    color: AdminColors.textDisabled,
-                    fontSize: 12,
-                    fontFamily: 'DM Sans'),
+                  color: AdminColors.textDisabled,
+                  fontSize: 12,
+                  fontFamily: 'DM Sans',
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -306,23 +337,26 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
               ),
               child: Column(
                 children: [
-                  Icon(Icons.history_rounded,
-                      size: 40, color: AdminColors.textDisabled),
+                  Icon(
+                    Icons.history_rounded,
+                    size: 40,
+                    color: AdminColors.textDisabled,
+                  ),
                   SizedBox(height: 12),
                   Text(
                     'admin.no_withdrawals'.tr(),
                     style: TextStyle(
-                        color: AdminColors.textSecondary, fontFamily: 'DM Sans'),
+                      color: AdminColors.textSecondary,
+                      fontFamily: 'DM Sans',
+                    ),
                   ),
                 ],
               ),
             )
           else
-            ...s.recentWithdrawals
-                .map((w) => _WithdrawalCard(
-                      withdrawal: w,
-                      dateFormat: _dateFormat,
-                    )),
+            ...s.recentWithdrawals.map(
+              (w) => _WithdrawalCard(withdrawal: w, dateFormat: _dateFormat),
+            ),
         ],
       ),
     );
@@ -410,10 +444,7 @@ class _WithdrawalCard extends StatelessWidget {
   final WithdrawalModel withdrawal;
   final DateFormat dateFormat;
 
-  const _WithdrawalCard({
-    required this.withdrawal,
-    required this.dateFormat,
-  });
+  const _WithdrawalCard({required this.withdrawal, required this.dateFormat});
 
   @override
   Widget build(BuildContext context) {
@@ -433,8 +464,11 @@ class _WithdrawalCard extends StatelessWidget {
               color: AdminColors.primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.savings_rounded,
-                color: AdminColors.primary, size: 20),
+            child: const Icon(
+              Icons.savings_rounded,
+              color: AdminColors.primary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -442,7 +476,9 @@ class _WithdrawalCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'admin.withdrawal_number'.tr(args: [withdrawal.id.toString()]),
+                  'admin.withdrawal_number'.tr(
+                    args: [withdrawal.id.toString()],
+                  ),
                   style: const TextStyle(
                     fontFamily: 'DM Sans',
                     fontWeight: FontWeight.w700,
@@ -476,7 +512,9 @@ class _WithdrawalCard extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'admin.orders_count'.tr(args: [(withdrawal.orders ?? 0).toString()]),
+                'admin.orders_count'.tr(
+                  args: [(withdrawal.orders ?? 0).toString()],
+                ),
                 style: const TextStyle(
                   fontFamily: 'DM Sans',
                   fontSize: 11,

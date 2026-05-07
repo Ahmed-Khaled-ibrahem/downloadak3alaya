@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../app/helpers/error_widget.dart';
 import '../../model/disk_model.dart';
 import '../../providers/disks/disks_provider.dart';
 import '../../repo/disks_repo.dart';
@@ -53,12 +54,7 @@ class DisksTab extends ConsumerWidget {
         loading: () => const Center(
           child: CircularProgressIndicator(color: AdminColors.primary),
         ),
-        error: (e, _) => Center(
-          child: Text(
-            'common.error'.tr(args: [e.toString()]),
-            style: const TextStyle(color: AdminColors.error),
-          ),
-        ),
+        error: (e, _) => ErrorIcon(),
       ),
     );
   }
@@ -432,7 +428,7 @@ class _DiskFormDialogState extends State<DiskFormDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('common.error'.tr(args: [e.toString()])),
+            content: Text('common.error'.tr(args: [''])),
             backgroundColor: AdminColors.error,
           ),
         );

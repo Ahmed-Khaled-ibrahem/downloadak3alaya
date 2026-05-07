@@ -16,9 +16,9 @@ class StatsTab extends ConsumerWidget {
       loading: () => const Center(
         child: CircularProgressIndicator(color: AdminColors.primary),
       ),
-      error: (e, _) => Center(
+      error: (_, _) => Center(
         child: Text(
-          'common.error'.tr(args: [e.toString()]),
+          'common.error'.tr(args: ['']),
           style: const TextStyle(color: AdminColors.error),
         ),
       ),

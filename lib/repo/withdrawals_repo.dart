@@ -4,7 +4,6 @@ import '../model/withdrawal_model.dart';
 class WithdrawalsRepository {
   static final _db = Supabase.instance.client;
 
-  /// Fetch the last [limit] withdrawals ordered by newest first.
   static Future<List<WithdrawalModel>> fetchWithdrawals({int limit = 3}) async {
     final response = await _db
         .from('withdrawals')
@@ -17,7 +16,6 @@ class WithdrawalsRepository {
         .toList();
   }
 
-  /// Fetch all-time totals for completed orders: count + sum of total.
   static Future<({int count, double money})> fetchAllTimeTotals() async {
     final response = await _db
         .from('orders')
@@ -33,7 +31,6 @@ class WithdrawalsRepository {
     return (count: count, money: money);
   }
 
-  /// Fetch completed order totals SINCE the last withdrawal (or all-time if none).
   static Future<({int count, double money})> fetchSinceLastWithdrawal(
       DateTime? lastWithdrawalAt) async {
     var query = _db.from('orders').select('total').eq('status', 'completed');
@@ -52,7 +49,6 @@ class WithdrawalsRepository {
     return (count: count, money: money);
   }
 
-  /// Insert a new withdrawal row with current since-last-withdrawal values.
   static Future<void> createWithdrawal({
     required int orders,
     required int money,

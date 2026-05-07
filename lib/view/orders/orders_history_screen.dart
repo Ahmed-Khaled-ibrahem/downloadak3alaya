@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../app/helpers/error_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/order_model.dart';
 import '../../providers/orders/orders_provider.dart';
@@ -87,7 +88,7 @@ class OrdersHistoryScreen extends ConsumerWidget {
                   );
                 },
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => Center(child: Text('common.error'.tr(args: [error.toString()]))),
+                error: (error, _) => ErrorIcon(),
               ),
             ),
           ],

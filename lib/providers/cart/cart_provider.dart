@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../model/cart_model.dart';
@@ -32,7 +33,9 @@ class CartNotifier extends StateNotifier<CartModel> {
         state = CartModel.fromJson(data);
       }
     } catch (e) {
-      print('Error loading cart: $e');
+      if (kDebugMode) {
+        print('Error loading cart: $e');
+      }
     }
   }
 
@@ -43,7 +46,9 @@ class CartNotifier extends StateNotifier<CartModel> {
       cartData['id'] = userId;
       await _supabase.from('carts').upsert(cartData);
     } catch (e) {
-      print('Error saving cart: $e');
+      if (kDebugMode) {
+        print('Error saving cart: $e');
+      }
     }
   }
 

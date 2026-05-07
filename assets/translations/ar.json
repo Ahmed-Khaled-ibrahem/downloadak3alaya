@@ -78,6 +78,11 @@
   "find.sort_name": "الاسم",
   "find.sort_rate": "التقييم",
   "find.sort_year": "السنة",
+  "find.page_info": "صفحة {} من {}",
+  "find.first_page": "الصفحة الأولى",
+  "find.last_page": "الصفحة الأخيرة",
+  "find.prev_page": "الصفحة السابقة",
+  "find.next_page": "الصفحة التالية",
 
   "favourites.title": "المفضلة",
   "favourites.empty": "لم تضف أي عناصر للمفضلة بعد.",

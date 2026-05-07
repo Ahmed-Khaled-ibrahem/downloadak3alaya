@@ -18,6 +18,6 @@ final favouriteItemsProvider = FutureProvider<List<ItemModel>>((ref) async {
       return response.map((json) => ItemModel.fromJson(json)).toList();
     },
     loading: () => [],
-    error: (_, __) => [],
+    error: (_, _) => [],
   );
 });

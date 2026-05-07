@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../app/helpers/error_widget.dart';
 import '../../model/item_model.dart';
 import '../../model/order_model.dart';
 import '../../model/profile_model.dart';
@@ -527,7 +528,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
           child: CircularProgressIndicator(),
         ),
       ),
-      error: (e, s) => Center(child: Text('Error: $e')),
+      error: (e, s) => ErrorIcon(),
     );
   }
 

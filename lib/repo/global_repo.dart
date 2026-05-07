@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../model/global_variables_model.dart';
 
@@ -15,7 +16,9 @@ class GlobalRepository {
   }
 
   static Future<void> updateGlobal(GlobalVariablesModel global) async {
-    print('[Database]  Updating global settings...');
+    if (kDebugMode) {
+      print('[Database]  Updating global settings...');
+    }
     await Supabase.instance.client.from('global').upsert(global.toUpdate());
   }
 }

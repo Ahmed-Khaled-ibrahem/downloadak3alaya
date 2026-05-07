@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../app/helpers/error_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/order_model.dart';
 import '../../providers/items/stream_items_provider.dart';
@@ -61,7 +62,7 @@ class OrderItemsScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, s) => Center(child: Text('Error: $e')),
+        error: (e, s) => ErrorIcon(),
       ),
     );
   }

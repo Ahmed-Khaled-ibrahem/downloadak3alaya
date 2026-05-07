@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/helpers/app_toast.dart';
+import '../../app/helpers/error_widget.dart';
 import '../../model/item_model.dart';
 import '../../providers/items/filtered_items_provider.dart';
 import '../../providers/items/stream_items_provider.dart';
@@ -74,7 +75,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
                           data: (items) => _buildFrequentList(items, ref),
                           loading: () =>
                               const Center(child: CircularProgressIndicator()),
-                          error: (e, _) => Center(child: Text('common.error'.tr(args: [e.toString()]))),
+                          error: (_, _) => ErrorIcon(),
                         ),
                       ),
                     ],
@@ -334,7 +335,7 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Error: $e')),
+      error: (_, _) => ErrorIcon(),
     );
   }
 }
