@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:downloadak3alaya/providers/items/filter_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -194,48 +195,56 @@ class BrowseSection extends StatelessWidget {
         const SizedBox(height: 16),
         SizedBox(
           height: 100,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
-            itemCount: ItemsSubCategories.values.length,
-            itemBuilder: (context, index) {
-              final sub = ItemsSubCategories.values[index];
-              return InkWell(
-                onTap: () => onItemTap(sub.name),
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: 110,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white10),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset(
-                        iconMapper(sub),
-                        width: 30,
-                        height: 30,
-                        colorFilter: ColorFilter.mode(
-                          Colors.red,
-                          BlendMode.srcIn,
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context).copyWith(
+              dragDevices: {
+                PointerDeviceKind.touch,
+                PointerDeviceKind.mouse,
+              },
+            ),
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
+              itemCount: ItemsSubCategories.values.length,
+              itemBuilder: (context, index) {
+                final sub = ItemsSubCategories.values[index];
+                return InkWell(
+                  onTap: () => onItemTap(sub.name),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    width: 110,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(
+                          iconMapper(sub),
+                          width: 30,
+                          height: 30,
+                          colorFilter: ColorFilter.mode(
+                            Colors.red,
+                            BlendMode.srcIn,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        context.locale.languageCode == 'ar'
-                            ? sub.nameAr
-                            : sub.nameEn,
-                        style: const TextStyle(fontSize: 12),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        Text(
+                          context.locale.languageCode == 'ar'
+                              ? sub.nameAr
+                              : sub.nameEn,
+                          style: const TextStyle(fontSize: 12),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -271,49 +280,57 @@ class BrowseCategorySection extends StatelessWidget {
         const SizedBox(height: 16),
         SizedBox(
           height: 100,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
-            itemCount: ItemsCategories.values.length,
-            itemBuilder: (context, index) {
-              final cat = ItemsCategories.values[index];
-              return InkWell(
-                onTap: () => onItemTap(cat.name),
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: 150,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white10),
-                  ),
-                  child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SvgPicture.asset(
-                          iconMapper(cat),
-                          width: 40,
-                          height: 40,
-                          colorFilter: const ColorFilter.mode(
-                            Colors.red,
-                            BlendMode.srcIn,
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context).copyWith(
+              dragDevices: {
+                PointerDeviceKind.touch,
+                PointerDeviceKind.mouse,
+              },
+            ),
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
+              itemCount: ItemsCategories.values.length,
+              itemBuilder: (context, index) {
+                final cat = ItemsCategories.values[index];
+                return InkWell(
+                  onTap: () => onItemTap(cat.name),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    width: 150,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SvgPicture.asset(
+                            iconMapper(cat),
+                            width: 40,
+                            height: 40,
+                            colorFilter: const ColorFilter.mode(
+                              Colors.red,
+                              BlendMode.srcIn,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          context.locale.languageCode == 'ar'
-                              ? cat.nameAr
-                              : cat.nameEn,
-                          style: const TextStyle(fontSize: 14),
-                        ),
-                      ],
+                          const SizedBox(height: 8),
+                          Text(
+                            context.locale.languageCode == 'ar'
+                                ? cat.nameAr
+                                : cat.nameEn,
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -399,6 +416,12 @@ class SubCategorySection extends ConsumerWidget {
             return 'assets/svg/translate2.svg';
           case ItemsSubCategories.dubbedInEgyptian:
             return 'assets/svg/translated1.svg';
+          case ItemsSubCategories.survival:
+            return 'assets/svg/survival.svg';
+          case ItemsSubCategories.medical:
+            return 'assets/svg/medical.svg';
+          case ItemsSubCategories.prison:
+            return 'assets/svg/prison.svg';
         }
       },
     );

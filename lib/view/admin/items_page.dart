@@ -433,7 +433,7 @@ class _ItemsList extends ConsumerWidget {
     final async = ref.watch(paginatedFindProvider);
 
     return async.when(
-      loading: () =>LoadingIcon(),
+      loading: () => LoadingIcon(),
       error: (_, _) => ErrorIcon(),
       data: (items) {
         if (items.isEmpty) {
@@ -992,8 +992,9 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                             validator: (v) {
                               final d = double.tryParse(v ?? '');
                               if (d == null) return 'admin.invalid'.tr();
-                              if (d < 0 || d > 5)
+                              if (d < 0 || d > 10) {
                                 return 'admin.rate_range'.tr();
+                              }
                               return null;
                             },
                           ),
@@ -1009,8 +1010,9 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                                 return 'admin.year_required'.tr();
                               }
                               final year = int.tryParse(v);
-                              if (year == null)
+                              if (year == null) {
                                 return 'admin.invalid_year'.tr();
+                              }
                               if (year < 1900 || year > 2100) {
                                 return 'admin.year_range'.tr();
                               }

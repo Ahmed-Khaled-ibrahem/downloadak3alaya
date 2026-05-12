@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
@@ -182,7 +181,9 @@ class _OrderCompactTile extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            'orders.order_number'.tr(args: [order.id.toString()]),
+                            'orders.order_number'.tr(
+                              args: [order.id.toString()],
+                            ),
                             style: AppTextStyles.bodyLarge.copyWith(
                               color: textPrimary,
                               fontWeight: FontWeight.w600,
@@ -211,7 +212,9 @@ class _OrderCompactTile extends StatelessWidget {
                           ),
                           const Spacer(),
                           Text(
-                            'orders.items_count'.tr(args: [order.itemsIds.length.toString()]),
+                            'orders.items_count'.tr(
+                              args: [order.itemsIds.length.toString()],
+                            ),
                             style: AppTextStyles.bodySmall.copyWith(
                               color: textSecondary,
                             ),

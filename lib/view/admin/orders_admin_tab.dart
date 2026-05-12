@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../app/helpers/app_toast.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../model/order_model.dart';
@@ -270,7 +269,11 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
     try {
       await OrdersRepository.updateOrderStatus(orderId, status);
       ref.invalidate(adminOrdersProvider);
-      AppToast.info('admin.order_status_updated'.tr(args: [orderId.toString(), status.name]));
+      AppToast.info(
+        'admin.order_status_updated'.tr(
+          args: [orderId.toString(), status.name],
+        ),
+      );
     } catch (e) {
       AppToast.error('admin.failed_update_status'.tr());
     }
@@ -322,7 +325,9 @@ class _OrderCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'admin.client'.tr(args: ['${order.clientId.substring(0, 8)}...']),
+                'admin.client'.tr(
+                  args: ['${order.clientId.substring(0, 8)}...'],
+                ),
                 style: const TextStyle(
                   color: AdminColors.textSecondary,
                   fontSize: 13,
@@ -373,7 +378,13 @@ class _OrderCard extends StatelessWidget {
                     ),
                   ] else ...[
                     Text(
-                      'admin.last_updated'.tr(args: [order.updatedAt != null ? dateFormat.format(order.updatedAt!) : 'admin.na'.tr()]),
+                      'admin.last_updated'.tr(
+                        args: [
+                          order.updatedAt != null
+                              ? dateFormat.format(order.updatedAt!)
+                              : 'admin.na'.tr(),
+                        ],
+                      ),
                       style: const TextStyle(
                         color: AdminColors.textDisabled,
                         fontSize: 11,

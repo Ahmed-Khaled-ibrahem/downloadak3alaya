@@ -77,6 +77,12 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                             fit: BoxFit.cover,
                             height: double.infinity,
                             width: double.infinity,
+                            cacheWidth: 480,
+                            cacheHeight: 480,
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              return const LoadingIcon();
+                            },
                             frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
                               if (wasSynchronouslyLoaded || frame != null) {
                                 return child;

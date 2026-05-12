@@ -374,13 +374,18 @@ class _RateDistributionCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
-            children: List.generate(5, (i) {
+            children: List.generate(10, (i) {
               final pct = maxB > 0 ? buckets[i] / maxB : 0.0;
               final colors = [
                 AdminColors.error,
+                AdminColors.error,
+                AdminColors.warning,
                 AdminColors.warning,
                 AdminColors.accent,
+                AdminColors.accent,
                 AdminColors.info,
+                AdminColors.info,
+                AdminColors.success,
                 AdminColors.success,
               ];
               return Expanded(

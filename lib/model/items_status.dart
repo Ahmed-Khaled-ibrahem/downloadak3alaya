@@ -30,7 +30,7 @@ class Stats {
         totalSize: 0,
         byCategory: {},
         byQuality: {},
-        rateDistribution: [0, 0, 0, 0, 0],
+        rateDistribution: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         addedThisMonth: 0,
       );
     }
@@ -42,7 +42,7 @@ class Stats {
     double sizeSum = 0;
     int thisMonth = 0;
 
-    final buckets = List<int>.filled(5, 0);
+    final buckets = List<int>.filled(10, 0);
     for (final i in items) {
       rateSum += i.rate;
       if (i.rate > maxR) maxR = i.rate;
@@ -52,7 +52,7 @@ class Stats {
       if (i.addedAt.year == now.year && i.addedAt.month == now.month) {
         thisMonth++;
       }
-      final b = (i.rate.clamp(0, 4.99)).floor();
+      final b = (i.rate.clamp(0, 9.99)).floor();
       buckets[b]++;
     }
 
@@ -76,7 +76,7 @@ class Stats {
       totalSize: (json['totalSize'] ?? 0).toDouble(),
       byCategory: Map<String, int>.from(json['byCategory'] ?? {}),
       byQuality: Map<String, int>.from(json['byQuality'] ?? {}),
-      rateDistribution: List<int>.from(json['rateDistribution'] ?? [0, 0, 0, 0, 0]),
+      rateDistribution: List<int>.from(json['rateDistribution'] ?? [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
       addedThisMonth: json['addedThisMonth'] ?? 0,
     );
   }

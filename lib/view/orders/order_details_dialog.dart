@@ -2,11 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
-import '../../model/item_model.dart';
 import '../../model/order_model.dart';
 import '../../model/profile_model.dart';
 import '../../providers/global/global_provider.dart';
@@ -83,7 +81,6 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
 
   @override
   Widget build(BuildContext context) {
-
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
@@ -390,12 +387,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         ),
         const SizedBox(height: 12),
         if (_loadingProfile)
-          const SizedBox(
-            height: 40,
-            child: Center(
-              child: LoadingIcon(),
-            ),
-          )
+          const SizedBox(height: 40, child: Center(child: LoadingIcon()))
         else if (_clientProfile?.phone != null)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -495,20 +487,29 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
               '\$${(widget.order.total + widget.order.discount).toStringAsFixed(2)}',
             ),
             if (widget.order.discount > 0) ...[
-              Builder(builder: (context) {
-                final double diskP = (widget.order.diskOrdered && widget.order.selectedDisk != null) ? widget.order.selectedDisk!.price : 0.0;
-                final double delP = widget.order.deliveryOrdered ? globals.priceForDelivery.toDouble() : 0.0;
-                final double itemsBeforeDiscount = widget.order.total + widget.order.discount - diskP - delP;
-                final double discountPct = itemsBeforeDiscount > 0 ? (widget.order.discount / itemsBeforeDiscount * 100) : 0.0;
+              Builder(
+                builder: (context) {
+                  final double diskP =
+                      (widget.order.diskOrdered &&
+                          widget.order.selectedDisk != null)
+                      ? widget.order.selectedDisk!.price
+                      : 0.0;
+                  final double delP = widget.order.deliveryOrdered
+                      ? globals.priceForDelivery.toDouble()
+                      : 0.0;
+                  final double itemsBeforeDiscount =
+                      widget.order.total + widget.order.discount - diskP - delP;
+                  final double discountPct = itemsBeforeDiscount > 0
+                      ? (widget.order.discount / itemsBeforeDiscount * 100)
+                      : 0.0;
 
-                return _buildSummaryRow(
-                  'cart.discount'.tr(
-                    args: [discountPct.toStringAsFixed(0)],
-                  ),
-                  '-\$${widget.order.discount.toStringAsFixed(2)}',
-                  valueColor: Colors.orange,
-                );
-              }),
+                  return _buildSummaryRow(
+                    'cart.discount'.tr(args: [discountPct.toStringAsFixed(0)]),
+                    '-\$${widget.order.discount.toStringAsFixed(2)}',
+                    valueColor: Colors.orange,
+                  );
+                },
+              ),
             ],
             const Divider(height: 16),
             _buildSummaryRow(
@@ -521,10 +522,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         );
       },
       loading: () => const Center(
-        child: Padding(
-          padding: EdgeInsets.all(40),
-          child: LoadingIcon(),
-        ),
+        child: Padding(padding: EdgeInsets.all(40), child: LoadingIcon()),
       ),
       error: (e, s) => ErrorIcon(),
     );

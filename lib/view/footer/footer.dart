@@ -177,86 +177,88 @@ class WebsiteFooter extends ConsumerWidget {
         vertical: 40,
       ),
       color: const Color(0xFF0A0A0A),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Logo and Tagline
-              Expanded(flex: 2, child: _buildLogoSection()),
-              if (!isMobile) ...[
-                const SizedBox(width: 48),
-                // Categories
-                Expanded(child: _buildCategoriesSection(ref, context)),
-                const SizedBox(width: 20),
-                // Genres
-                Expanded(flex: 2, child: _buildGenresSection(ref, context)),
-                const SizedBox(width: 20),
-                // Contact
-                Expanded(flex: 2, child: _buildContactSection(context)),
-                // Links
-                Expanded(
-                  child: _buildFooterColumn(
-                    'footer.information'.tr(),
-                    _getInfoLinks(context),
+      child: SelectionArea(
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Logo and Tagline
+                Expanded(flex: 2, child: _buildLogoSection()),
+                if (!isMobile) ...[
+                  const SizedBox(width: 48),
+                  // Categories
+                  Expanded(child: _buildCategoriesSection(ref, context)),
+                  const SizedBox(width: 20),
+                  // Genres
+                  Expanded(flex: 2, child: _buildGenresSection(ref, context)),
+                  const SizedBox(width: 20),
+                  // Contact
+                  Expanded(flex: 2, child: _buildContactSection(context)),
+                  // Links
+                  Expanded(
+                    child: _buildFooterColumn(
+                      'footer.information'.tr(),
+                      _getInfoLinks(context),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            if (isMobile) ...[
+              SizedBox(
+                width: MediaQuery.of(context).size.width,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 48),
+                      // Mobile contact info - using reusable widget
+                      _buildFooterColumn('footer.contact_us'.tr(), _getContactLinks()),
+                      const SizedBox(height: 16),
+                      Text(
+                        'footer.social_media'.tr(),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: Colors.white,
+                        ),
+                      ),
+                      _buildSocialMediaIcons(),
+                      const SizedBox(height: 25),
+                      _buildFooterColumn('footer.information'.tr(), _getInfoLinks(context)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
+            const Divider(color: Colors.white10),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'app.copyright'.tr(),
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.3),
+                    fontSize: 12,
+                  ),
+                ),
+                Text(
+                  'app.version'.tr(args: ['6.0.0']),
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.3),
+                    fontSize: 12,
                   ),
                 ),
               ],
-            ],
-          ),
-          if (isMobile) ...[
-            SizedBox(
-              width: MediaQuery.of(context).size.width,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 48),
-                    // Mobile contact info - using reusable widget
-                    _buildFooterColumn('footer.contact_us'.tr(), _getContactLinks()),
-                    const SizedBox(height: 16),
-                    Text(
-                      'footer.social_media'.tr(),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: Colors.white,
-                      ),
-                    ),
-                    _buildSocialMediaIcons(),
-                    const SizedBox(height: 25),
-                    _buildFooterColumn('footer.information'.tr(), _getInfoLinks(context)),
-                  ],
-                ),
-              ),
             ),
           ],
-          const SizedBox(height: 20),
-          const Divider(color: Colors.white10),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'app.copyright'.tr(),
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.3),
-                  fontSize: 12,
-                ),
-              ),
-              Text(
-                'app.version'.tr(args: ['5.0.0']),
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.3),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -265,7 +267,7 @@ class WebsiteFooter extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        SelectableText(
           title,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
