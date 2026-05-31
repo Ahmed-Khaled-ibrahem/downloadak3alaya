@@ -78,6 +78,7 @@
   "find.sort_name": "Name",
   "find.sort_rate": "Rate",
   "find.sort_year": "Year",
+  "find.sort_size": "Size",
   "find.page_info": "Page {} of {}",
   "find.first_page": "First Page",
   "find.last_page": "Last Page",

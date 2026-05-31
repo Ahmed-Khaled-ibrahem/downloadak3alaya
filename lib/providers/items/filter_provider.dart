@@ -42,7 +42,19 @@ class ItemFilterNotifier extends StateNotifier<ItemFilter> {
     );
   }
 
-  void setSortBy(String v) => state = state.copyWith(sortBy: v, page: 1);
+  void setSortBy(String v) {
+    bool asc = state.sortAsc;
+    if (v != state.sortBy) {
+      if (v == 'title') {
+        asc = true;
+      } else if (v == 'added_at' || v == 'rate' || v == 'size' || v == 'year') {
+        asc = false;
+      }
+    }
+    state = state.copyWith(sortBy: v, sortAsc: asc, page: 1);
+  }
+
+  void setSortAsc(bool v) => state = state.copyWith(sortAsc: v, page: 1);
 
   void setPage(int p) => state = state.copyWith(page: p);
 

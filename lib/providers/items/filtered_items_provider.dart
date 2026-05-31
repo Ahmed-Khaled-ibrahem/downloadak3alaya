@@ -44,6 +44,9 @@ final filteredItemsProvider = Provider<AsyncValue<List<ItemModel>>>((ref) {
         case 'title':
           cmp = a.title.compareTo(b.title);
           break;
+        case 'year':
+          cmp = a.year.compareTo(b.year);
+          break;
         default:
           cmp = a.addedAt.compareTo(b.addedAt);
       }

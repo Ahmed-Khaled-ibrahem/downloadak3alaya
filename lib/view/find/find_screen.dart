@@ -59,7 +59,8 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     Text(
                       'find.title'.tr(),
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                      style: Theme.of(context).textTheme.displayMedium
+                          ?.copyWith(
                             fontSize: isMobile ? 28 : 40,
                             fontWeight: FontWeight.bold,
                           ),
@@ -193,11 +194,14 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                               },
                             ),
                           IconButton(
-                            icon: const Icon(Icons.arrow_forward_rounded,
-                                size: 20),
+                            icon: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 20,
+                            ),
                             onPressed: () {
-                              final currentSearch =
-                                  ref.read(itemFilterProvider).search;
+                              final currentSearch = ref
+                                  .read(itemFilterProvider)
+                                  .search;
                               final newSearch = _searchController.text;
                               if (newSearch.trim() != currentSearch) {
                                 ref
@@ -251,7 +255,11 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               final isMobile = width < 700;
               final isTablet = width >= 700 && width < 1100;
 
-              int crossAxisCount = isMobile ? 1 : isTablet ? 2 : 4;
+              int crossAxisCount = isMobile
+                  ? 1
+                  : isTablet
+                  ? 2
+                  : 4;
 
               // Calculate card width based on spacing and count
               const spacing = 16.0;
@@ -279,8 +287,12 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     onChanged: (v) =>
                         ref.read(itemFilterProvider.notifier).setCategory(v),
                     itemLabel: (v) {
-                      final cat = ItemsCategories.values.firstWhere((e) => e.name == v);
-                      return context.locale.languageCode == 'ar' ? cat.nameAr : cat.nameEn;
+                      final cat = ItemsCategories.values.firstWhere(
+                        (e) => e.name == v,
+                      );
+                      return context.locale.languageCode == 'ar'
+                          ? cat.nameAr
+                          : cat.nameEn;
                     },
                   ),
                   _buildFilterCard<String?>(
@@ -288,12 +300,19 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     label: 'find.filter_sub_category'.tr(),
                     icon: Icons.movie_filter_rounded,
                     value: itemFilter.subCategory,
-                    items: [null, ...ItemsSubCategories.values.map((e) => e.name)],
+                    items: [
+                      null,
+                      ...ItemsSubCategories.values.map((e) => e.name),
+                    ],
                     onChanged: (v) =>
                         ref.read(itemFilterProvider.notifier).setSubCategory(v),
                     itemLabel: (v) {
-                      final sub = ItemsSubCategories.values.firstWhere((e) => e.name == v);
-                      return context.locale.languageCode == 'ar' ? sub.nameAr : sub.nameEn;
+                      final sub = ItemsSubCategories.values.firstWhere(
+                        (e) => e.name == v,
+                      );
+                      return context.locale.languageCode == 'ar'
+                          ? sub.nameAr
+                          : sub.nameEn;
                     },
                   ),
                   _buildFilterCard<String?>(
@@ -305,8 +324,12 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     onChanged: (v) =>
                         ref.read(itemFilterProvider.notifier).setQuality(v),
                     itemLabel: (v) {
-                      final q = ItemQuality.values.firstWhere((e) => e.name == v);
-                      return context.locale.languageCode == 'ar' ? q.nameAr : q.nameEn;
+                      final q = ItemQuality.values.firstWhere(
+                        (e) => e.name == v,
+                      );
+                      return context.locale.languageCode == 'ar'
+                          ? q.nameAr
+                          : q.nameEn;
                     },
                   ),
                   _buildSortCard(context, ref, itemFilter),
@@ -374,8 +397,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               Icon(
                 icon,
                 size: 20,
-                color:
-                    isActive ? AppColors.primary : Colors.white.withOpacity(0.4),
+                color: isActive
+                    ? AppColors.primary
+                    : Colors.white.withOpacity(0.4),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -427,7 +451,10 @@ class _FindScreenState extends ConsumerState<FindScreen> {
   }
 
   Widget _buildSortCard(
-      BuildContext context, WidgetRef ref, dynamic itemFilter) {
+    BuildContext context,
+    WidgetRef ref,
+    dynamic itemFilter,
+  ) {
     final displayValue = () {
       switch (itemFilter.sortBy) {
         case 'title':
@@ -436,6 +463,8 @@ class _FindScreenState extends ConsumerState<FindScreen> {
           return 'find.sort_rate'.tr();
         case 'year':
           return 'find.sort_year'.tr();
+        case 'size':
+          return 'find.sort_size'.tr();
         default:
           return 'find.sort_date'.tr();
       }
@@ -456,7 +485,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                 onTap: () => _showSelectionDialog<String>(
                   context: context,
                   title: 'find.sort_by'.tr(),
-                  items: const ['added_at', 'title', 'rate', 'year'],
+                  items: const ['title', 'size', 'year', 'added_at', 'rate'],
                   selectedValue: itemFilter.sortBy,
                   onChanged: (v) =>
                       ref.read(itemFilterProvider.notifier).setSortBy(v!),
@@ -468,16 +497,21 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                         return 'find.sort_rate'.tr();
                       case 'year':
                         return 'find.sort_year'.tr();
+                      case 'size':
+                        return 'find.sort_size'.tr();
                       default:
                         return 'find.sort_date'.tr();
                     }
                   },
                 ),
-                borderRadius:
-                    const BorderRadius.horizontal(left: Radius.circular(16)),
+                borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(16),
+                ),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   child: Row(
                     children: [
                       Icon(
@@ -581,15 +615,18 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     final isSelected = item == selectedValue;
                     final label = item == null
                         ? 'find.filter_all'.tr()
-                        : (itemLabel != null ? itemLabel(item) : item.toString());
+                        : (itemLabel != null
+                              ? itemLabel(item)
+                              : item.toString());
 
                     return ListTile(
                       onTap: () {
                         onChanged(item);
                         context.pop();
                       },
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 24),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                      ),
                       leading: Icon(
                         isSelected
                             ? Icons.radio_button_checked_rounded
@@ -601,13 +638,17 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                         label,
                         style: TextStyle(
                           color: isSelected ? Colors.white : Colors.white70,
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                       ),
                       trailing: isSelected
-                          ? const Icon(Icons.check_rounded,
-                              color: AppColors.primary, size: 20)
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: AppColors.primary,
+                              size: 20,
+                            )
                           : null,
                     );
                   },
@@ -735,7 +776,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
       children: [
         // Page Info
         Text(
-          'find.page_info'.tr(args: [currentPage.toString(), totalPages.toString()]),
+          'find.page_info'.tr(
+            args: [currentPage.toString(), totalPages.toString()],
+          ),
           style: TextStyle(
             fontSize: 12,
             letterSpacing: 1,
@@ -761,8 +804,8 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               icon: Icons.chevron_left_rounded,
               onPressed: currentPage > 1
                   ? () => ref
-                      .read(itemFilterProvider.notifier)
-                      .setPage(currentPage - 1)
+                        .read(itemFilterProvider.notifier)
+                        .setPage(currentPage - 1)
                   : null,
               tooltip: 'find.prev_page'.tr(),
             ),
@@ -809,8 +852,8 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               icon: Icons.chevron_right_rounded,
               onPressed: currentPage < totalPages
                   ? () => ref
-                      .read(itemFilterProvider.notifier)
-                      .setPage(currentPage + 1)
+                        .read(itemFilterProvider.notifier)
+                        .setPage(currentPage + 1)
                   : null,
               tooltip: 'find.next_page'.tr(),
             ),
@@ -821,8 +864,8 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                 icon: Icons.last_page_rounded,
                 onPressed: currentPage < totalPages
                     ? () => ref
-                        .read(itemFilterProvider.notifier)
-                        .setPage(totalPages)
+                          .read(itemFilterProvider.notifier)
+                          .setPage(totalPages)
                     : null,
                 tooltip: 'find.last_page'.tr(),
               ),
@@ -865,7 +908,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
           color: isCurrent ? AppColors.primary : Colors.white.withOpacity(0.03),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isCurrent ? AppColors.primary : Colors.white.withOpacity(0.1),
+            color: isCurrent
+                ? AppColors.primary
+                : Colors.white.withOpacity(0.1),
             width: 1,
           ),
           boxShadow: isCurrent
@@ -874,7 +919,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
-                  )
+                  ),
                 ]
               : [],
         ),

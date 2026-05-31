@@ -17,8 +17,8 @@ class ItemFilter {
     this.quality,
     this.minRate,
     this.maxRate,
-    this.sortBy = 'added_at',
-    this.sortAsc = false,
+    this.sortBy = 'title',
+    this.sortAsc = true,
     this.page = 1,
     this.pageSize = 30,
   });

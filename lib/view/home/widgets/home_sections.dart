@@ -422,6 +422,8 @@ class SubCategorySection extends ConsumerWidget {
             return 'assets/svg/medical.svg';
           case ItemsSubCategories.prison:
             return 'assets/svg/prison.svg';
+          case ItemsSubCategories.fantasy:
+            return 'assets/svg/fantasy2.svg';
         }
       },
     );
@@ -464,9 +466,9 @@ class MovieHorizontalList extends StatelessWidget {
               if (onSeeAll != null)
                 TextButton(
                   onPressed: onSeeAll,
-                  child: const Text(
-                    "See All",
-                    style: TextStyle(color: Colors.red),
+                  child: Text(
+                    'home.see_all'.tr(),
+                    style: const TextStyle(color: Colors.red),
                   ),
                 ),
             ],

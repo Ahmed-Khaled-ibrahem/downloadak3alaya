@@ -1,20 +1,21 @@
 enum ItemsSubCategories {
-  drama,
+  comedy,
   action,
   crime,
-  war,
-  scienceFiction,
   horror,
-  romance,
+  scienceFiction,
+  fantasy,
   adventure,
-  comedy,
   mystery,
-  dubbedInArabic,
-  dubbedInEgyptian,
+  excitement,
+  war,
+  romance,
+  drama,
   survival,
   medical,
   prison,
-  excitement,
+  dubbedInArabic,
+  dubbedInEgyptian,
 }
 
 
@@ -53,6 +54,8 @@ extension ItemsSubCategoryToString on ItemsSubCategories {
         return 'Medical';
       case ItemsSubCategories.prison:
         return 'Prison';
+      case ItemsSubCategories.fantasy:
+        return 'Fantasy';
     }
   }
 
@@ -61,7 +64,7 @@ extension ItemsSubCategoryToString on ItemsSubCategories {
       case ItemsSubCategories.drama:
         return 'دراما';
       case ItemsSubCategories.excitement:
-        return 'اثاره';
+        return 'تشويق و اثاره';
       case ItemsSubCategories.action:
         return 'اكشن';
       case ItemsSubCategories.crime:
@@ -90,6 +93,8 @@ extension ItemsSubCategoryToString on ItemsSubCategories {
         return 'طبي';
       case ItemsSubCategories.prison:
         return 'سجن';
+      case ItemsSubCategories.fantasy:
+        return 'فانتازيا';
     }
   }
 }
