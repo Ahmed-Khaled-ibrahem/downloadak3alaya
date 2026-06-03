@@ -309,7 +309,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
           children: [
             if (hasDiscount) ...[
               Text(
-                "${basePrice.toStringAsFixed(0)} EGP",
+                "${basePrice.toStringAsFixed(2)} EGP",
                 style: const TextStyle(
                   color: Colors.grey,
                   fontSize: 11,
@@ -319,7 +319,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
               const SizedBox(width: 6),
             ],
             Text(
-              "${discountedPrice.toStringAsFixed(0)} EGP",
+              "${discountedPrice.toStringAsFixed(2)} EGP",
               style: const TextStyle(
                 color: Colors.redAccent,
                 fontSize: 13,

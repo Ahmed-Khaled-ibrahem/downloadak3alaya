@@ -249,7 +249,7 @@ class WebsiteFooter extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  'app.version'.tr(args: ['7.0.0']),
+                  'app.version'.tr(args: ['7.1.0']),
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.3),
                     fontSize: 12,

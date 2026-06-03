@@ -13,7 +13,8 @@ class ItemFilterNotifier extends StateNotifier<ItemFilter> {
 
   void setCategory(String? v) => state = _updateNullable(category: () => v);
 
-  void setSubCategory(String? v) => state = _updateNullable(subCategory: () => v);
+  void setSubCategory(String? v) =>
+      state = _updateNullable(subCategory: () => v);
 
   void setQuality(String? v) => state = _updateNullable(quality: () => v);
 
