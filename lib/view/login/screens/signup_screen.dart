@@ -94,99 +94,101 @@ class _SignUpScreenState extends State<SignUpScreen> {
             padding: const EdgeInsets.all(32),
             child: Form(
               key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'auth.create_account'.tr(),
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'auth.check_email'.tr(),
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 32),
-
-                  TextFormField(
-                    controller: _nameCtrl,
-                    keyboardType: TextInputType.name,
-                    decoration: InputDecoration(
-                      labelText: 'auth.name'.tr(),
-                      border: OutlineInputBorder(),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'auth.create_account'.tr(),
+                      style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                     ),
-                    validator: validateName,
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextFormField(
-                    controller: _emailCtrl,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(
-                      labelText: 'auth.email'.tr(),
-                      border: OutlineInputBorder(),
+                    const SizedBox(height: 8),
+                    Text(
+                      'auth.check_email'.tr(),
+                      style: TextStyle(color: Colors.grey),
                     ),
-                    validator: validateEmail,
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextFormField(
-                    controller: _phoneCtrl,
-                    keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(
-                      labelText: 'auth.phone'.tr(),
-                      border: OutlineInputBorder(),
+                    const SizedBox(height: 32),
+                
+                    TextFormField(
+                      controller: _nameCtrl,
+                      keyboardType: TextInputType.name,
+                      decoration: InputDecoration(
+                        labelText: 'auth.name'.tr(),
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: validateName,
                     ),
-                    validator: validateEgyptianPhone,
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextFormField(
-                    controller: _passwordCtrl,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      labelText: 'auth.password'.tr(),
-                      border: OutlineInputBorder(),
+                    const SizedBox(height: 16),
+                
+                    TextFormField(
+                      controller: _emailCtrl,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        labelText: 'auth.email'.tr(),
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: validateEmail,
                     ),
-                    validator: validatePassword,
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  TextFormField(
-                    controller: _passwordConfirmCtrl,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      labelText: 'auth.confirm_password'.tr(),
-                      border: OutlineInputBorder(),
+                    const SizedBox(height: 16),
+                
+                    TextFormField(
+                      controller: _phoneCtrl,
+                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        labelText: 'auth.phone'.tr(),
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: validateEgyptianPhone,
                     ),
-                    validator: (val) =>
-                        validateConfirmPassword(val, _passwordCtrl.text),
-                  ),
-                  const SizedBox(height: 8),
-
-                  if (_error != null)
-                    Text(_error!, style: const TextStyle(color: Colors.red)),
-
-                  const SizedBox(height: 16),
-
-                  ElevatedButton(
-                    onPressed: _loading ? null : _submit,
-                    child: _loading
-                        ? LoadingIcon()
-                        : Text('auth.create_account'.tr()),
-                  ),
-
-                  const SizedBox(height: 25),
-                  Text('auth.have_account'.tr()),
-                  TextButton(
-                    onPressed: () {
-                      widget.onLoginClicked();
-                    },
-                    child: Text('auth.login'.tr()),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                
+                    TextFormField(
+                      controller: _passwordCtrl,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: 'auth.password'.tr(),
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: validatePassword,
+                    ),
+                
+                    const SizedBox(height: 16),
+                
+                    TextFormField(
+                      controller: _passwordConfirmCtrl,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: 'auth.confirm_password'.tr(),
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (val) =>
+                          validateConfirmPassword(val, _passwordCtrl.text),
+                    ),
+                    const SizedBox(height: 8),
+                
+                    if (_error != null)
+                      Text(_error!, style: const TextStyle(color: Colors.red)),
+                
+                    const SizedBox(height: 16),
+                
+                    ElevatedButton(
+                      onPressed: _loading ? null : _submit,
+                      child: _loading
+                          ? LoadingIcon()
+                          : Text('auth.create_account'.tr()),
+                    ),
+                
+                    const SizedBox(height: 25),
+                    Text('auth.have_account'.tr()),
+                    TextButton(
+                      onPressed: () {
+                        widget.onLoginClicked();
+                      },
+                      child: Text('auth.login'.tr()),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

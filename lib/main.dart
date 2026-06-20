@@ -15,7 +15,7 @@ void main() {
         url: 'https://emhyndeyhocmnpjxewpf.supabase.co',
         anonKey: 'sb_publishable_sNo4aKPpy4dBnaoqAs6DSg_16IFQXX2',
       );
-
+      // http://192.168.1.83:8080
       // Initialize Easy Localization
       await EasyLocalization.ensureInitialized();
       // setting orientation

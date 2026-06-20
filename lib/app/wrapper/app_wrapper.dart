@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -17,7 +18,6 @@ class AppWrapperState extends ConsumerState<AppWrapper> {
   @override
   void initState() {
     super.initState();
-
     Supabase.instance.client.auth.onAuthStateChange.listen((data) {
       final event = data.event;
       final session = data.session;
@@ -39,6 +39,12 @@ class AppWrapperState extends ConsumerState<AppWrapper> {
 
   @override
   Widget build(BuildContext context) {
-    return widget.child;
+    final isNotDesktop = MediaQuery.of(context).size.width < 1024;
+    return InteractiveViewer(
+      scaleEnabled: isNotDesktop,
+      trackpadScrollCausesScale: true,
+      panEnabled: isNotDesktop,
+      child: widget.child,
+    );
   }
 }

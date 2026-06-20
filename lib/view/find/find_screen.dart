@@ -46,80 +46,85 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          CustomScrollView(
-            slivers: [
-              const SliverToBoxAdapter(child: NavBar(onlyLogo: true)),
-              SliverPadding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isMobile ? 16 : 64,
-                  vertical: 24,
-                ),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    Text(
-                      'find.title'.tr(),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displayMedium
-                          ?.copyWith(
-                            fontSize: isMobile ? 28 : 40,
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    const SizedBox(height: 32),
-                    RepaintBoundary(
-                      child: Consumer(
-                        builder: (context, ref, child) {
-                          final filter = ref.watch(itemFilterProvider);
-                          // Sync controller if provider changed externally (e.g. reset)
-                          if (_searchController.text != filter.search) {
-                            _searchController.text = filter.search;
-                          }
-                          return _buildFilters(context, ref, filter, isMobile);
-                        },
+          RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(paginatedFindProvider);
+            },
+            child: CustomScrollView(
+              slivers: [
+                const SliverToBoxAdapter(child: NavBar(onlyLogo: true)),
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 16 : 64,
+                    vertical: 24,
+                  ),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      Text(
+                        'find.title'.tr(),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.displayMedium
+                            ?.copyWith(
+                              fontSize: isMobile ? 28 : 40,
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
-                    ),
-                    const SizedBox(height: 48),
-                  ]),
-                ),
-              ),
-              SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
-                sliver: Consumer(
-                  builder: (context, ref, child) {
-                    final itemsAsync = ref.watch(paginatedFindProvider);
-                    return itemsAsync.when(
-                      data: (items) =>
-                          _buildResultsGrid(context, items, isMobile),
-                      loading: () => const SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: LoadingIcon(),
+                      const SizedBox(height: 32),
+                      RepaintBoundary(
+                        child: Consumer(
+                          builder: (context, ref, child) {
+                            final filter = ref.watch(itemFilterProvider);
+                            // Sync controller if provider changed externally (e.g. reset)
+                            if (_searchController.text != filter.search) {
+                              _searchController.text = filter.search;
+                            }
+                            return _buildFilters(context, ref, filter, isMobile);
+                          },
+                        ),
                       ),
-                      error: (e, s) => SliverToBoxAdapter(
-                        child: Center(child: Text("Error")),
-                      ),
-                    );
-                  },
+                      const SizedBox(height: 48),
+                    ]),
+                  ),
                 ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(vertical: 48),
-                sliver: SliverToBoxAdapter(
-                  child: Consumer(
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
+                  sliver: Consumer(
                     builder: (context, ref, child) {
-                      final countAsync = ref.watch(totalItemsCountProvider);
-                      final filter = ref.watch(itemFilterProvider);
-                      return countAsync.when(
-                        data: (count) =>
-                            _buildPagination(context, ref, filter, count),
-                        loading: () => const SizedBox(),
-                        error: (e, s) => const SizedBox(),
+                      final itemsAsync = ref.watch(paginatedFindProvider);
+                      return itemsAsync.when(
+                        data: (items) =>
+                            _buildResultsGrid(context, items, isMobile),
+                        loading: () => const SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: LoadingIcon(),
+                        ),
+                        error: (e, s) => SliverToBoxAdapter(
+                          child: Center(child: Text("Error")),
+                        ),
                       );
                     },
                   ),
                 ),
-              ),
-              const SliverToBoxAdapter(child: WebsiteFooter()),
-            ],
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(vertical: 48),
+                  sliver: SliverToBoxAdapter(
+                    child: Consumer(
+                      builder: (context, ref, child) {
+                        final countAsync = ref.watch(totalItemsCountProvider);
+                        final filter = ref.watch(itemFilterProvider);
+                        return countAsync.when(
+                          data: (count) =>
+                              _buildPagination(context, ref, filter, count),
+                          loading: () => const SizedBox(),
+                          error: (e, s) => const SizedBox(),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: WebsiteFooter()),
+              ],
+            ),
           ),
           // Floating Cart Button
           const FloatingCartButton(),

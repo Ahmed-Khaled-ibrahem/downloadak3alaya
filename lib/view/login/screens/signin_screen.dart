@@ -66,61 +66,63 @@ class _SignInScreenState extends State<SignInScreen> {
           padding: const EdgeInsets.all(32),
           child: Form(
             key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'auth.login'.tr(),
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'auth.welcome'.tr(),
-                  style: TextStyle(color: Colors.grey),
-                ),
-                const SizedBox(height: 32),
-
-                TextFormField(
-                  controller: _emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: 'auth.email'.tr(),
-                    border: OutlineInputBorder(),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'auth.login'.tr(),
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                   ),
-                  validator: validateEmail,
-                ),
-                const SizedBox(height: 16),
-
-                TextFormField(
-                  controller: _passwordCtrl,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: 'auth.password'.tr(),
-                    border: OutlineInputBorder(),
+                  const SizedBox(height: 8),
+                  Text(
+                    'auth.welcome'.tr(),
+                    style: TextStyle(color: Colors.grey),
                   ),
-                  validator: validatePassword,
-                ),
-                const SizedBox(height: 8),
+                  const SizedBox(height: 32),
 
-                if (_error != null)
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
+                  TextFormField(
+                    controller: _emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: 'auth.email'.tr(),
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: validateEmail,
+                  ),
+                  const SizedBox(height: 16),
 
-                const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _passwordCtrl,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      labelText: 'auth.password'.tr(),
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: validatePassword,
+                  ),
+                  const SizedBox(height: 8),
 
-                ElevatedButton(
-                  onPressed: _loading ? null : _submit,
-                  child: _loading
-                      ? LoadingIcon()
-                      : Text('auth.sign_in'.tr()),
-                ),
-                const SizedBox(height: 25),
-                Text('auth.no_account'.tr(), textAlign: TextAlign.center,),
-                TextButton(onPressed: () {
-                  widget.onSignUpClicked();
-                }, child: Text('auth.create_account'.tr())),
-              ],
+                  if (_error != null)
+                    Text(_error!, style: const TextStyle(color: Colors.red)),
+
+                  const SizedBox(height: 16),
+
+                  ElevatedButton(
+                    onPressed: _loading ? null : _submit,
+                    child: _loading
+                        ? LoadingIcon()
+                        : Text('auth.sign_in'.tr()),
+                  ),
+                  const SizedBox(height: 25),
+                  Text('auth.no_account'.tr(), textAlign: TextAlign.center,),
+                  TextButton(onPressed: () {
+                    widget.onSignUpClicked();
+                  }, child: Text('auth.create_account'.tr())),
+                ],
+              ),
             ),
           ),
         ),
