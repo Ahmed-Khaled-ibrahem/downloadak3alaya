@@ -277,9 +277,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
             onPressed: _isLoading
                 ? null
                 : () => _savePhoneAndContinue(context, ref),
-            icon: _isLoading
-                ? LoadingIcon()
-                : const Icon(Icons.save),
+            icon: _isLoading ? LoadingIcon() : const Icon(Icons.save),
             label: Text('order.save_continue'.tr()),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue,
@@ -511,6 +509,13 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
       return;
     }
 
+    // Validate phone number: 11 digits starting with 012, 011, or 010
+    final phoneRegex = RegExp(r'^(012|011|010)\d{8}$');
+    if (!phoneRegex.hasMatch(phone)) {
+      AppToast.error('order.invalid_phone'.tr());
+      return;
+    }
+
     setState(() => _isLoading = true);
     try {
       final user = Supabase.instance.client.auth.currentUser;
@@ -536,6 +541,14 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     GlobalVariablesModel globals,
   ) async {
     final cart = ref.read(cartProvider);
+    final profileAsync = ref.read(profileProvider);
+
+    // Check if user has phone number
+    final profile = profileAsync.value;
+    if (profile == null || profile.phone == null || profile.phone!.isEmpty) {
+      AppToast.error('order.phone_required_message'.tr());
+      return;
+    }
 
     // Final Validations
     if (cart.diskOrdered && cart.selectedDisk == null) {

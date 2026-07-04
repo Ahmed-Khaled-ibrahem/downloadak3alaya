@@ -5,9 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
+import '../../app/helpers/app_toast.dart';
 import '../../model/order_model.dart';
 import '../../model/profile_model.dart';
 import '../../providers/global/global_provider.dart';
+import '../../providers/items/stream_items_provider.dart';
+import '../../providers/cart/cart_provider.dart';
 import '../../repo/profiles_repo.dart';
 import 'order_items_screen.dart';
 
@@ -31,12 +34,15 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
   bool _updating = false;
   ProfileModel? _clientProfile;
   bool _loadingProfile = false;
+  double _totalItemsSize = 0.0;
+  bool _loadingItems = false;
 
   @override
   void initState() {
     super.initState();
     _currentStatus = widget.order.status;
     _loadClientProfile();
+    _loadItemsSize();
   }
 
   Future<void> _loadClientProfile() async {
@@ -48,6 +54,50 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
       if (mounted) setState(() => _clientProfile = profile);
     } finally {
       if (mounted) setState(() => _loadingProfile = false);
+    }
+  }
+
+  Future<void> _loadItemsSize() async {
+    setState(() => _loadingItems = true);
+    try {
+      final itemsAsync = ref.read(itemsByIdsProvider(widget.order.itemsIds));
+      final items = itemsAsync.value ?? [];
+      final totalSize = items.fold<double>(0.0, (sum, item) => sum + item.size);
+      if (mounted) setState(() => _totalItemsSize = totalSize);
+    } finally {
+      if (mounted) setState(() => _loadingItems = false);
+    }
+  }
+
+  Future<void> _reorder() async {
+    setState(() => _loadingItems = true);
+    try {
+      final itemsAsync = ref.read(itemsByIdsProvider(widget.order.itemsIds));
+      final items = itemsAsync.value ?? [];
+      
+      final cartNotifier = ref.read(cartProvider.notifier);
+      int addedCount = 0;
+      
+      for (final item in items) {
+        if (!cartNotifier.isInCart(item.id)) {
+          cartNotifier.addItem(item);
+          addedCount++;
+        }
+      }
+      
+      if (mounted) {
+        if (addedCount > 0) {
+          AppToast.success('orders.reorder_success'.tr(args: [addedCount.toString()]));
+        } else {
+          AppToast.info('orders.reorder_all_in_cart'.tr());
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        AppToast.error('orders.reorder_failed'.tr());
+      }
+    } finally {
+      if (mounted) setState(() => _loadingItems = false);
     }
   }
 
@@ -210,8 +260,30 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     // No callback → just close button (user-facing dialog)
     if (widget.onStatusChange == null) {
       return Row(
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
+          Expanded(
+            child: ElevatedButton.icon(
+              onPressed: _loadingItems ? null : _reorder,
+              icon: _loadingItems
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.shopping_cart_outlined),
+              label: Text('orders.reorder'.tr()),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).primaryColor,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
           TextButton(
             onPressed: () => context.pop(),
             child: Text('orders.close'.tr()),
@@ -409,19 +481,20 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                     ),
                   ),
                 ),
-                IconButton(
-                  onPressed: _openWhatsApp,
-                  icon: Image.asset(
-                    'assets/images/whatsapp.png',
-                    width: 28,
-                    height: 28,
-                    errorBuilder: (_, __, ___) =>
-                        const Icon(Icons.chat, color: Color(0xFF25D366)),
+                if (widget.onStatusChange != null)
+                  IconButton(
+                    onPressed: _openWhatsApp,
+                    icon: Image.asset(
+                      'assets/svg/whatsapp.svg',
+                      width: 28,
+                      height: 28,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.chat, color: Color(0xFF25D366)),
+                    ),
+                    tooltip: 'orders.open_whatsapp'.tr(),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                   ),
-                  tooltip: 'orders.open_whatsapp'.tr(),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
               ],
             ),
           )
@@ -476,6 +549,13 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
               'orders.payment_method'.tr(),
               widget.order.paymentMethodLabel,
             ),
+            if (_loadingItems)
+              _buildSummaryRow('order.total_size'.tr(), '...')
+            else
+              _buildSummaryRow(
+                'order.total_size'.tr(),
+                '${_totalItemsSize.toStringAsFixed(1)} GB',
+              ),
             if (widget.order.diskOrdered && widget.order.selectedDisk != null)
               _buildSummaryRow(
                 'order.disk'.tr(),

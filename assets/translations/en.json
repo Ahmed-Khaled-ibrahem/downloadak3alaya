@@ -150,6 +150,7 @@
   "order.phone_saved": "Phone number saved",
   "order.phone_save_failed": "Failed to save phone number",
   "order.enter_phone": "Please enter a phone number",
+  "order.invalid_phone": "Please enter a valid 11-digit phone number starting with 012, 011, or 010",
   "order.user_not_authenticated": "User not authenticated",
 
   "orders.history_title": "Order History",
@@ -180,6 +181,10 @@
   "orders.status_pending": "Pending",
   "orders.status_completed": "Completed",
   "orders.status_cancelled": "Cancelled",
+  "orders.reorder": "Reorder",
+  "orders.reorder_success": "{} items added to cart",
+  "orders.reorder_all_in_cart": "All items are already in your cart",
+  "orders.reorder_failed": "Failed to add items to cart",
 
   "item.description": "Description",
   "item.no_description": "No description available for this content.",

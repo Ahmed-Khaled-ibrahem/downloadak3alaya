@@ -3,8 +3,9 @@ enum ItemsCategories {
   arabicSeries,
   englishSeries,
   turkishSeries,
+  englishMovies, // english series collection
+  englishMovie, // english movie
   arabicMovies,
-  englishMovies,
   cartoonMovies,
   hindiMovies,
   plays,
@@ -16,6 +17,8 @@ extension ItemCategoryToString on ItemsCategories {
       case ItemsCategories.arabicMovies:
         return 'Arabic Movies';
       case ItemsCategories.englishMovies:
+        return 'English Movies Collection';
+      case ItemsCategories.englishMovie:
         return 'English Movies';
       case ItemsCategories.arabicSeries:
         return 'Arabic Series';
@@ -34,11 +37,13 @@ extension ItemCategoryToString on ItemsCategories {
     }
   }
 
-  String get nameAr{
+  String get nameAr {
     switch (this) {
       case ItemsCategories.arabicMovies:
         return 'أفلام عربي';
       case ItemsCategories.englishMovies:
+        return 'سلاسل أفلام اجنبي';
+      case ItemsCategories.englishMovie:
         return 'أفلام اجنبي';
       case ItemsCategories.arabicSeries:
         return 'مسلسلات عربي';
@@ -49,7 +54,7 @@ extension ItemCategoryToString on ItemsCategories {
       case ItemsCategories.cartoonMovies:
         return 'أفلام كرتون';
       case ItemsCategories.collections:
-        return 'مكتبات وسلاسل';
+        return 'مكتبات';
       case ItemsCategories.hindiMovies:
         return 'أفلام هندي';
       case ItemsCategories.plays:

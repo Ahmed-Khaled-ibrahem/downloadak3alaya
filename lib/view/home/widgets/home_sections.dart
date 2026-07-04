@@ -197,10 +197,7 @@ class BrowseSection extends StatelessWidget {
           height: 100,
           child: ScrollConfiguration(
             behavior: ScrollConfiguration.of(context).copyWith(
-              dragDevices: {
-                PointerDeviceKind.touch,
-                PointerDeviceKind.mouse,
-              },
+              dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
             ),
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
@@ -282,10 +279,7 @@ class BrowseCategorySection extends StatelessWidget {
           height: 100,
           child: ScrollConfiguration(
             behavior: ScrollConfiguration.of(context).copyWith(
-              dragDevices: {
-                PointerDeviceKind.touch,
-                PointerDeviceKind.mouse,
-              },
+              dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
             ),
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
@@ -361,6 +355,8 @@ class CategorySection extends ConsumerWidget {
           case ItemsCategories.collections:
             return 'assets/svg/collections.svg'; // Library/collection
           case ItemsCategories.englishMovies:
+            return 'assets/svg/english-movies.svg'; // Cinema/movies
+          case ItemsCategories.englishMovie:
             return 'assets/svg/english-movies.svg'; // Cinema/movies
           case ItemsCategories.englishSeries:
             return 'assets/svg/english-series.svg'; // TV series

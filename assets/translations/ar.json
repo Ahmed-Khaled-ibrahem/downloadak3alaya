@@ -150,6 +150,7 @@
   "order.phone_saved": "تم حفظ رقم الهاتف",
   "order.phone_save_failed": "فشل حفظ رقم الهاتف",
   "order.enter_phone": "يرجى إدخال رقم هاتف",
+  "order.invalid_phone": "يرجى إدخال رقم هاتف صحيح مكون من 11 رقم يبدأ بـ 012 أو 011 أو 010",
   "order.user_not_authenticated": "المستخدم غير مصادق عليه",
 
   "orders.history_title": "سجل الطلبات",
@@ -180,6 +181,10 @@
   "orders.status_pending": "معلق",
   "orders.status_completed": "مكتمل",
   "orders.status_cancelled": "ملغي",
+  "orders.reorder": "إعادة الطلب",
+  "orders.reorder_success": "تم إضافة {} عنصر إلى السلة",
+  "orders.reorder_all_in_cart": "جميع العناصر موجودة بالفعل في سلتك",
+  "orders.reorder_failed": "فشل إضافة العناصر إلى السلة",
 
   "admin.search_hint": "ابحث في العنوان، الوصف، الفئة...",
   "admin.search_order": "ابحث في رقم الطلب...",
