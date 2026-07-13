@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -15,10 +16,12 @@ class AppWrapper extends ConsumerStatefulWidget {
 }
 
 class AppWrapperState extends ConsumerState<AppWrapper> {
+  StreamSubscription? _authSubscription;
+
   @override
   void initState() {
     super.initState();
-    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
       final event = data.event;
       final session = data.session;
       if (kDebugMode) {
@@ -35,6 +38,12 @@ class AppWrapperState extends ConsumerState<AppWrapper> {
         }
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   @override

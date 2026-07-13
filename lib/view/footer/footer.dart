@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_subcategories.dart';
+import '../../model/profile_model.dart';
 import '../../providers/items/filter_provider.dart';
+import '../../providers/profile/profile_provider.dart';
 
 class WebsiteFooter extends ConsumerWidget {
   const WebsiteFooter({super.key});
@@ -40,11 +42,21 @@ class WebsiteFooter extends ConsumerWidget {
     ),
   ];
 
-  List<_FooterLink> _getInfoLinks(BuildContext context) => [
-    _FooterLink(label: 'footer.privacy_policy'.tr(), onTap: () => context.go('/privacy')),
-    _FooterLink(label: 'footer.terms_of_service'.tr(), onTap: () => context.go('/terms')),
-    _FooterLink(label: 'footer.faq'.tr(), onTap: () => context.go('/faq')),
-  ];
+  List<_FooterLink> _getInfoLinks(BuildContext context, ProfileModel? profile) {
+    final links = [
+      _FooterLink(label: 'footer.privacy_policy'.tr(), onTap: () => context.go('/privacy')),
+      _FooterLink(label: 'footer.terms_of_service'.tr(), onTap: () => context.go('/terms')),
+      _FooterLink(label: 'footer.faq'.tr(), onTap: () => context.go('/faq')),
+    ];
+
+    if (profile?.role == UserRole.admin) {
+      links.add(_FooterLink(
+        label: 'admin.admin_control'.tr(),
+        onTap: () => context.goNamed('admin_control'),
+      ));
+    }
+    return links;
+  }
 
   Widget _buildSocialMediaIcons() {
     return Wrap(
@@ -169,6 +181,7 @@ class WebsiteFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isMobile = MediaQuery.of(context).size.width < 900;
+    final profile = ref.watch(profileProvider).value;
 
     return Container(
       width: double.infinity,
@@ -200,7 +213,7 @@ class WebsiteFooter extends ConsumerWidget {
                   Expanded(
                     child: _buildFooterColumn(
                       'footer.information'.tr(),
-                      _getInfoLinks(context),
+                      _getInfoLinks(context, profile),
                     ),
                   ),
                 ],
@@ -229,7 +242,7 @@ class WebsiteFooter extends ConsumerWidget {
                       ),
                       _buildSocialMediaIcons(),
                       const SizedBox(height: 25),
-                      _buildFooterColumn('footer.information'.tr(), _getInfoLinks(context)),
+                      _buildFooterColumn('footer.information'.tr(), _getInfoLinks(context, profile)),
                     ],
                   ),
                 ),

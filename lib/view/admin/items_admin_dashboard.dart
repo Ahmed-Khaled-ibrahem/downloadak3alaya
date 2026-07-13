@@ -1,3 +1,5 @@
+import 'package:downloadak3alaya/model/profile_model.dart';
+import 'package:downloadak3alaya/providers/profile/profile_provider.dart';
 import 'package:downloadak3alaya/view/admin/statis_page.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -46,29 +48,58 @@ class _AdminPageState extends ConsumerState<AdminPage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AdminColors.bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _Header(),
-            _buildTabBar(),
-            Expanded(
-              child: TabBarView(
-                controller: _tab,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  StatsTab(),
-                  const OrdersTab(),
-                  const EarningsTab(),
-                  const DisksTab(),
-                  ItemsTab(onEdit: _showEditDialog, onDelete: _confirmDelete),
-                  const FrequentTab(),
-                  const GlobalTab(),
-                ],
+    final profile = ref.watch(profileProvider);
+
+    return profile.when(
+      data: (p) {
+        if (p == null || p.role != UserRole.admin) {
+          return const Scaffold(
+            body: Center(
+              child: Text(
+                "Access Denied",
+                style: TextStyle(color: Colors.white, fontSize: 18),
               ),
             ),
-          ],
+          );
+        }
+        return Scaffold(
+          backgroundColor: AdminColors.bg,
+          body: SafeArea(
+            child: Column(
+              children: [
+                _Header(),
+                _buildTabBar(),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tab,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: [
+                      StatsTab(),
+                      const OrdersTab(),
+                      const EarningsTab(),
+                      const DisksTab(),
+                      ItemsTab(onEdit: _showEditDialog, onDelete: _confirmDelete),
+                      const FrequentTab(),
+                      const GlobalTab(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+      loading: () => const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: AdminColors.primary),
+        ),
+      ),
+      error: (e, s) => Scaffold(
+        body: Center(
+          child: Text(
+            "Error: $e",
+            style: const TextStyle(color: Colors.red),
+          ),
         ),
       ),
     );

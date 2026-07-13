@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../model/profile_model.dart';
+import '../../providers/profile/profile_provider.dart';
 import '../../view/admin/items_admin_dashboard.dart';
 import '../../view/find/find_screen.dart';
 import '../../view/home/home_screen.dart';
@@ -19,9 +22,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     _rootNavigatorKeyProvider,
   );
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: '/',
+    redirect: (context, state) {
+      final isGoingToAdmin = state.matchedLocation.startsWith('/admin_control');
+      if (!isGoingToAdmin) return null;
+
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) return '/home';
+
+      // Use read instead of watch to avoid recreating the router
+      final profileAsync = ref.read(profileProvider);
+
+      return profileAsync.when(
+        data: (profile) {
+          if (profile?.role == UserRole.admin) return null;
+          return '/home';
+        },
+        loading: () => null, // Allow it to stay on page while loading if already there
+        error: (_, __) => '/home',
+      );
+    },
     routes: [
       ShellRoute(
         builder: (context, state, child) => AppWrapper(child: child),
@@ -89,6 +111,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  // Listen to profile changes and refresh the router when data is available
+  ref.listen(profileProvider, (previous, next) {
+    if (next is AsyncData) {
+      router.refresh();
+    }
+  });
+
+  return router;
 });
 
 // Define this once somewhere in your router file
