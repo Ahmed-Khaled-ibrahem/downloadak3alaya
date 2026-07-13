@@ -78,7 +78,12 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                             if (_searchController.text != filter.search) {
                               _searchController.text = filter.search;
                             }
-                            return _buildFilters(context, ref, filter, isMobile);
+                            return _buildFilters(
+                              context,
+                              ref,
+                              filter,
+                              isMobile,
+                            );
                           },
                         ),
                       ),
