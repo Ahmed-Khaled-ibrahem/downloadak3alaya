@@ -78,7 +78,9 @@ class HomeScreen extends ConsumerWidget {
                                   ref
                                       .read(itemFilterProvider.notifier)
                                       .setSortBy('added_at');
-                                  context.goNamed('find');
+                                  final filter = ref.read(itemFilterProvider);
+                                  final queryParams = filter.toQueryParams();
+                                  context.goNamed('find', queryParameters: queryParams);
                                 },
                               ),
                           loading: () => LoadingIcon(),
@@ -110,7 +112,9 @@ class HomeScreen extends ConsumerWidget {
                                   ref
                                       .read(itemFilterProvider.notifier)
                                       .setSortBy('rate');
-                                  context.goNamed('find');
+                                  final filter = ref.read(itemFilterProvider);
+                                  final queryParams = filter.toQueryParams();
+                                  context.goNamed('find', queryParameters: queryParams);
                                 },
                               ),
                           loading: () =>

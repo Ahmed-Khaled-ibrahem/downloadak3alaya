@@ -342,7 +342,9 @@ class CategorySection extends ConsumerWidget {
       onItemTap: (category) {
         ref.read(itemFilterProvider.notifier).reset();
         ref.read(itemFilterProvider.notifier).setCategory(category);
-        context.goNamed('find');
+        final filter = ref.read(itemFilterProvider);
+        final queryParams = filter.toQueryParams();
+        context.goNamed('find', queryParameters: queryParams);
       },
       iconMapper: (cat) {
         switch (cat) {
@@ -382,7 +384,9 @@ class SubCategorySection extends ConsumerWidget {
       onItemTap: (subCategory) {
         ref.read(itemFilterProvider.notifier).reset();
         ref.read(itemFilterProvider.notifier).setSubCategory(subCategory);
-        context.goNamed('find');
+        final filter = ref.read(itemFilterProvider);
+        final queryParams = filter.toQueryParams();
+        context.goNamed('find', queryParameters: queryParams);
       },
       iconMapper: (name) {
         switch (name) {

@@ -26,7 +26,9 @@ class WebsiteFooter extends ConsumerWidget {
     if (subCategory != null) {
       ref.read(itemFilterProvider.notifier).setSubCategory(subCategory);
     }
-    context.go('/find');
+    final filter = ref.read(itemFilterProvider);
+    final queryParams = filter.toQueryParams();
+    context.goNamed('find', queryParameters: queryParams);
   }
 
   // Data definitions - extracted to avoid duplication
