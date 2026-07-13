@@ -7,6 +7,7 @@ import '../../app/theme/app_theme.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_qualities.dart';
 import '../../const/items_subcategories.dart';
+import '../../model/item_filter.dart';
 import '../../model/item_model.dart';
 import '../../providers/items/filter_provider.dart';
 import '../../providers/items/filtered_items_provider.dart';
@@ -24,13 +25,32 @@ class FindScreen extends ConsumerStatefulWidget {
 
 class _FindScreenState extends ConsumerState<FindScreen> {
   late TextEditingController _searchController;
+  ItemFilter? _lastSyncedFilter;
 
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController(
-      text: ref.read(itemFilterProvider).search,
-    );
+    _searchController = TextEditingController();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    
+    // Initialize filter from URL parameters
+    final uri = GoRouterState.of(context).uri;
+    final urlFilter = ItemFilter.fromUri(uri);
+    
+    // Only update if the URL filter differs from current state
+    final currentFilter = ref.read(itemFilterProvider);
+    if (currentFilter != urlFilter) {
+      // Delay provider modification to avoid lifecycle error
+      Future.microtask(() {
+        ref.read(itemFilterProvider.notifier).setFromUrl(urlFilter);
+        _lastSyncedFilter = urlFilter;
+        _searchController.text = urlFilter.search;
+      });
+    }
   }
 
   @override
@@ -42,6 +62,15 @@ class _FindScreenState extends ConsumerState<FindScreen> {
   @override
   Widget build(BuildContext context) {
     final isMobile = MediaQuery.of(context).size.width < 700;
+
+    // Update URL when filter changes (only if not syncing from URL)
+    ref.listen<ItemFilter>(itemFilterProvider, (previous, next) {
+      if (_lastSyncedFilter == null || _lastSyncedFilter != next) {
+        final queryParams = next.toQueryParams();
+        context.goNamed('find', queryParameters: queryParams);
+        _lastSyncedFilter = next;
+      }
+    });
 
     return Scaffold(
       body: Stack(

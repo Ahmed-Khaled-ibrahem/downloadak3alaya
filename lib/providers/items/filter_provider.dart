@@ -3,11 +3,16 @@ import '../../model/item_filter.dart';
 
 final itemFilterProvider =
     StateNotifierProvider<ItemFilterNotifier, ItemFilter>(
-      (_) => ItemFilterNotifier(),
+      (ref) => ItemFilterNotifier(),
     );
 
 class ItemFilterNotifier extends StateNotifier<ItemFilter> {
-  ItemFilterNotifier() : super(const ItemFilter());
+  ItemFilterNotifier([ItemFilter? initialFilter]) 
+      : super(initialFilter ?? const ItemFilter());
+
+  void setFromUrl(ItemFilter filter) {
+    state = filter;
+  }
 
   void setSearch(String v) => state = state.copyWith(search: v, page: 1);
 
