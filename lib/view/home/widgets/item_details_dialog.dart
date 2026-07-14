@@ -180,7 +180,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                               ),
                             ),
                           ),
-                        if (showCarousel && !isMobile) ...[
+                        if (showCarousel) ...[
                           Positioned(
                             left: 16,
                             top: 0,
@@ -198,7 +198,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                                       }
                                     : null,
                                 icon: const Icon(
-                                  Icons.arrow_back_ios,
+                                  Icons.arrow_forward_ios,
                                   color: Colors.white,
                                 ),
                                 style: IconButton.styleFrom(
@@ -229,7 +229,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                                       }
                                     : null,
                                 icon: const Icon(
-                                  Icons.arrow_forward_ios,
+                                  Icons.arrow_back_ios,
                                   color: Colors.white,
                                 ),
                                 style: IconButton.styleFrom(

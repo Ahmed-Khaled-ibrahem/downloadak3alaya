@@ -2,16 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../model/item_model.dart';
 
-final itemsStreamProvider = StreamProvider<List<ItemModel>>((ref) {
-  final stream = Supabase.instance.client
-      .from('items')
-      .stream(primaryKey: ['id'])
-      .order('added_at', ascending: false)
-      .limit(15);
-
-  return stream.map((rows) => rows.map((r) => ItemModel.fromJson(r)).toList());
-});
-
 final recentItemsFutureProvider = FutureProvider<List<ItemModel>>((ref) async {
   final res = await Supabase.instance.client
       .from('items')
