@@ -118,7 +118,6 @@ class CartController {
       await supabase
           .from('cart_items')
           .upsert(items, onConflict: 'user_id,item_id', ignoreDuplicates: true);
-
     } catch (e) {
       if (kDebugMode) {
         print('Error adding items to cart: $e');

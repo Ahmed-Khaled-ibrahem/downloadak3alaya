@@ -21,14 +21,13 @@ class ItemCard extends ConsumerStatefulWidget {
 
 class _ItemCardState extends ConsumerState<ItemCard> {
   bool _isHovered = false;
+  bool isFavouriteLoading = false;
+  bool isCartLoading = false;
 
   @override
   Widget build(BuildContext context) {
-    final favouritesAsync = ref.watch(favouritesProvider);
-    final isFavourite =
-        favouritesAsync.value?.contains(widget.item.id) ?? false;
-    final cart = ref.watch(cartProvider);
-    final isInCart = ref.read(isInCartProvider(widget.item.id));
+    final isFavourite = ref.watch(isFavouriteProvider(widget.item.id));
+    final isInCart = ref.watch(isInCartProvider(widget.item.id));
 
     return RepaintBoundary(
       child: MouseRegion(
@@ -120,7 +119,9 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    widget.item.rate.toString(),
+                                    widget.item.rate.toString() == '0'
+                                        ? '--'
+                                        : widget.item.rate.toString(),
                                     style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -134,59 +135,110 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                             top: 4,
                             left: 4,
                             child: IconButton(
-                              icon: Icon(
-                                isFavourite
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
-                                color: isFavourite ? Colors.red : Colors.white,
-                                size: 25,
-                              ),
-                              onPressed: () {
-                                final user =
-                                    Supabase.instance.client.auth.currentUser;
-                                if (user == null) {
-                                  showGeneralDialog(
-                                    context: context,
-                                    barrierDismissible: true,
-                                    barrierLabel: '',
-                                    pageBuilder: (_, __, ___) =>
-                                        const LoginDialog(),
-                                  );
-                                  return;
-                                }
-                                ref
-                                    .read(favouritesControllerProvider)
-                                    .toggle(widget.item.id);
-                              },
+                              onPressed: isFavouriteLoading
+                                  ? null
+                                  : () async {
+                                      final user = Supabase
+                                          .instance
+                                          .client
+                                          .auth
+                                          .currentUser;
+
+                                      if (user == null) {
+                                        showGeneralDialog(
+                                          context: context,
+                                          barrierDismissible: true,
+                                          barrierLabel: '',
+                                          pageBuilder: (_, __, ___) =>
+                                              const LoginDialog(),
+                                        );
+                                        return;
+                                      }
+
+                                      setState(() {
+                                        isFavouriteLoading = true;
+                                      });
+
+                                      await ref
+                                          .read(favouritesControllerProvider)
+                                          .toggle(widget.item.id);
+
+                                      Future.delayed(
+                                        const Duration(seconds: 1),
+                                        () {
+                                          setState(() {
+                                            isFavouriteLoading = false;
+                                          });
+                                        },
+                                      );
+                                    },
+                              icon: isFavouriteLoading
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 4,
+                                        color: Colors.red,
+                                      ),
+                                    )
+                                  : Icon(
+                                      isFavourite
+                                          ? Icons.favorite
+                                          : Icons.favorite_border,
+                                      color: isFavourite
+                                          ? Colors.red
+                                          : Colors.white,
+                                      size: 25,
+                                    ),
                             ),
                           ),
                           Positioned(
                             bottom: 4,
                             right: 4,
                             child: GestureDetector(
-                              onTap: () {
-                                final user =
-                                    Supabase.instance.client.auth.currentUser;
-                                if (user == null) {
-                                  showGeneralDialog(
-                                    context: context,
-                                    barrierDismissible: true,
-                                    barrierLabel: '',
-                                    pageBuilder: (_, __, ___) =>
-                                        const LoginDialog(),
-                                  );
-                                  return;
-                                }
-                                if (isInCart) {
-                                  ref
-                                      .read(cartControllerProvider)
-                                      .removeItem(widget.item.id);
-                                } else {
-                                  ref
-                                      .read(cartControllerProvider)
-                                      .addItem(widget.item.id);
-                                }
-                              },
+                              onTap: isCartLoading
+                                  ? null
+                                  : () async {
+                                      final user = Supabase
+                                          .instance
+                                          .client
+                                          .auth
+                                          .currentUser;
+
+                                      if (user == null) {
+                                        showGeneralDialog(
+                                          context: context,
+                                          barrierDismissible: true,
+                                          barrierLabel: '',
+                                          pageBuilder: (_, __, ___) =>
+                                              const LoginDialog(),
+                                        );
+                                        return;
+                                      }
+
+                                      setState(() {
+                                        isCartLoading = true;
+                                      });
+
+                                      if (isInCart) {
+                                        await ref
+                                            .read(cartControllerProvider)
+                                            .removeItem(widget.item.id);
+                                      } else {
+                                        await ref
+                                            .read(cartControllerProvider)
+                                            .addItem(widget.item.id);
+                                      }
+
+                                      Future.delayed(
+                                        const Duration(seconds: 1),
+                                        () {
+                                          setState(() {
+                                            isCartLoading = false;
+                                          });
+                                        },
+                                      );
+                                    },
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 350),
                                 curve: Curves.easeInOut,
@@ -199,53 +251,77 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                   borderRadius: BorderRadius.circular(18),
                                 ),
                                 clipBehavior: Clip.antiAlias,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    AnimatedSwitcher(
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      transitionBuilder: (child, anim) =>
-                                          RotationTransition(
-                                            turns: anim,
-                                            child: ScaleTransition(
-                                              scale: anim,
-                                              child: child,
+                                child: Center(
+                                  child: AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 250),
+                                    child: isCartLoading
+                                        ? Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child:
+                                                  const CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    color: Colors.white,
+                                                  ),
                                             ),
-                                          ),
-                                      child: Icon(
-                                        isInCart
-                                            ? Icons.check_rounded
-                                            : Icons.add_rounded,
-                                        key: ValueKey(isInCart),
-                                        color: Colors.white,
-                                        size: 20,
-                                      ),
-                                    ),
-                                    AnimatedSize(
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      curve: Curves.easeInOut,
-                                      child: isInCart
-                                          ? const Padding(
-                                              padding: EdgeInsets.only(
-                                                left: 6,
-                                                right: 4,
-                                              ),
-                                              child: Text(
-                                                'Added to cart',
-                                                style: TextStyle(
+                                          )
+                                        : Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              AnimatedSwitcher(
+                                                duration: const Duration(
+                                                  milliseconds: 300,
+                                                ),
+                                                transitionBuilder:
+                                                    (child, anim) =>
+                                                        RotationTransition(
+                                                          turns: anim,
+                                                          child:
+                                                              ScaleTransition(
+                                                                scale: anim,
+                                                                child: child,
+                                                              ),
+                                                        ),
+                                                child: Icon(
+                                                  isInCart
+                                                      ? Icons.check_rounded
+                                                      : Icons.add_rounded,
+                                                  key: ValueKey(isInCart),
                                                   color: Colors.white,
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w500,
+                                                  size: 20,
                                                 ),
                                               ),
-                                            )
-                                          : const SizedBox.shrink(),
-                                    ),
-                                  ],
+
+                                              AnimatedSize(
+                                                duration: const Duration(
+                                                  milliseconds: 300,
+                                                ),
+                                                curve: Curves.easeInOut,
+                                                child: isInCart
+                                                    ? const Padding(
+                                                        padding:
+                                                            EdgeInsets.only(
+                                                              left: 6,
+                                                              right: 4,
+                                                            ),
+                                                        child: Text(
+                                                          'Added to cart',
+                                                          style: TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      )
+                                                    : const SizedBox.shrink(),
+                                              ),
+                                            ],
+                                          ),
+                                  ),
                                 ),
                               ),
                             ),

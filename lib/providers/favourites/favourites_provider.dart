@@ -62,7 +62,6 @@ final favouritesProvider = StreamProvider<List<ItemModel>>((ref) {
           if (kDebugMode) {
             print('Favourites realtime event: ${payload.eventType}');
           }
-
           await fetchFavourites();
         },
       )
