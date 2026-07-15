@@ -25,6 +25,7 @@ class FindScreen extends ConsumerStatefulWidget {
 
 class _FindScreenState extends ConsumerState<FindScreen> {
   late TextEditingController _searchController;
+  Uri? _lastUri;
 
   @override
   void initState() {
@@ -35,12 +36,13 @@ class _FindScreenState extends ConsumerState<FindScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
-    // Always sync from URL parameters to ensure state matches URL
+
     final uri = GoRouterState.of(context).uri;
+    if (uri == _lastUri) return;
+    _lastUri = uri;
+
     final urlFilter = ItemFilter.fromUri(uri);
-    
-    // Delay provider modification to avoid lifecycle error
+
     Future.microtask(() {
       ref.read(itemFilterProvider.notifier).setFromUrl(urlFilter);
       _searchController.text = urlFilter.search;
@@ -57,6 +59,13 @@ class _FindScreenState extends ConsumerState<FindScreen> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 700;
+
+    // Setup listener for filter changes to update URL automatically
+    ref.listen<ItemFilter>(itemFilterProvider, (previous, next) {
+      if (previous != next) {
+        context.goNamed('find', queryParameters: next.toQueryParams());
+      }
+    });
 
     return Scaffold(
       body: Stack(
@@ -98,6 +107,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                               ref,
                               filter,
                               isMobile,
+                              screenWidth,
                             );
                           },
                         ),
@@ -112,8 +122,12 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     builder: (context, ref, child) {
                       final itemsAsync = ref.watch(paginatedFindProvider);
                       return itemsAsync.when(
-                        data: (items) =>
-                            _buildResultsGrid(context, items, isMobile, screenWidth),
+                        data: (items) => _buildResultsGrid(
+                          context,
+                          items,
+                          isMobile,
+                          screenWidth,
+                        ),
                         loading: () => const SliverFillRemaining(
                           hasScrollBody: false,
                           child: LoadingIcon(),
@@ -134,8 +148,13 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                           final countAsync = ref.watch(totalItemsCountProvider);
                           final filter = ref.watch(itemFilterProvider);
                           return countAsync.when(
-                            data: (count) =>
-                                _buildPagination(context, ref, filter, count, screenWidth),
+                            data: (count) => _buildPagination(
+                              context,
+                              ref,
+                              filter,
+                              count,
+                              screenWidth,
+                            ),
                             loading: () => const SizedBox(),
                             error: (e, s) => const SizedBox(),
                           );
@@ -160,6 +179,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     WidgetRef ref,
     dynamic itemFilter,
     bool isMobile,
+    double screenWidth,
   ) {
     return Container(
       padding: const EdgeInsets.all(24),
@@ -192,10 +212,6 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                       final currentSearch = ref.read(itemFilterProvider).search;
                       if (v.trim() != currentSearch) {
                         ref.read(itemFilterProvider.notifier).setSearch(v);
-                        // Update URL after search
-                        final filter = ref.read(itemFilterProvider);
-                        final queryParams = filter.toQueryParams();
-                        context.goNamed('find', queryParameters: queryParams);
                       }
                     },
                     style: const TextStyle(color: Colors.white),
@@ -221,10 +237,6 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                                   ref
                                       .read(itemFilterProvider.notifier)
                                       .setSearch("");
-                                  // Update URL after clearing search
-                                  final filter = ref.read(itemFilterProvider);
-                                  final queryParams = filter.toQueryParams();
-                                  context.goNamed('find', queryParameters: queryParams);
                                 }
                               },
                             ),
@@ -242,10 +254,6 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                                 ref
                                     .read(itemFilterProvider.notifier)
                                     .setSearch(newSearch);
-                                // Update URL after search
-                                final filter = ref.read(itemFilterProvider);
-                                final queryParams = filter.toQueryParams();
-                                context.goNamed('find', queryParameters: queryParams);
                               }
                             },
                             color: AppColors.primary,
@@ -278,13 +286,8 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                 _buildActionButton(
                   icon: Icons.refresh_rounded,
                   label: 'find.reset'.tr(),
-                  onPressed: () {
-                    ref.read(itemFilterProvider.notifier).reset();
-                    // Update URL after reset
-                    final filter = ref.read(itemFilterProvider);
-                    final queryParams = filter.toQueryParams();
-                    context.goNamed('find', queryParameters: queryParams);
-                  },
+                  onPressed: () =>
+                      ref.read(itemFilterProvider.notifier).reset(),
                   color: Colors.white.withOpacity(0.05),
                   textColor: Colors.white70,
                 ),
@@ -293,19 +296,13 @@ class _FindScreenState extends ConsumerState<FindScreen> {
           ),
           const SizedBox(height: 24),
           // Advanced Filters Grid
-          _buildFiltersGrid(context, ref, itemFilter, isMobile),
+          _buildFiltersGrid(context, ref, itemFilter, isMobile, screenWidth),
           if (isMobile) ...[
             const SizedBox(height: 16),
             _buildActionButton(
               icon: Icons.refresh_rounded,
               label: 'find.reset_all'.tr(),
-              onPressed: () {
-                ref.read(itemFilterProvider.notifier).reset();
-                // Update URL after reset
-                final filter = ref.read(itemFilterProvider);
-                final queryParams = filter.toQueryParams();
-                context.goNamed('find', queryParameters: queryParams);
-              },
+              onPressed: () => ref.read(itemFilterProvider.notifier).reset(),
               color: Colors.white.withOpacity(0.05),
               textColor: Colors.white70,
               isFullWidth: true,
@@ -321,8 +318,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     WidgetRef ref,
     dynamic itemFilter,
     bool isMobile,
+    double screenWidth,
   ) {
-    final isTablet = !isMobile && MediaQuery.of(context).size.width < 1100;
+    final isTablet = !isMobile && screenWidth < 1100;
 
     int crossAxisCount = isMobile
         ? 1
@@ -333,7 +331,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     // Calculate card width based on spacing and count
     const spacing = 16.0;
     final totalSpacing = spacing * (crossAxisCount - 1);
-    final width = MediaQuery.of(context).size.width - (isMobile ? 32 : 128);
+    final width = screenWidth - (isMobile ? 32 : 128);
     final cardWidth = (width - totalSpacing) / crossAxisCount;
 
     // Fix height per card, derive ratio from it
@@ -354,17 +352,10 @@ class _FindScreenState extends ConsumerState<FindScreen> {
           icon: Icons.category_rounded,
           value: itemFilter.category,
           items: [null, ...ItemsCategories.values.map((e) => e.name)],
-          onChanged: (v) {
-            ref.read(itemFilterProvider.notifier).setCategory(v);
-            // Update URL after category change
-            final filter = ref.read(itemFilterProvider);
-            final queryParams = filter.toQueryParams();
-            context.goNamed('find', queryParameters: queryParams);
-          },
+          onChanged: (v) =>
+              ref.read(itemFilterProvider.notifier).setCategory(v),
           itemLabel: (v) {
-            final cat = ItemsCategories.values.firstWhere(
-              (e) => e.name == v,
-            );
+            final cat = ItemsCategories.values.firstWhere((e) => e.name == v);
             return context.locale.languageCode == 'ar'
                 ? cat.nameAr
                 : cat.nameEn;
@@ -375,17 +366,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
           label: 'find.filter_sub_category'.tr(),
           icon: Icons.movie_filter_rounded,
           value: itemFilter.subCategory,
-          items: [
-            null,
-            ...ItemsSubCategories.values.map((e) => e.name),
-          ],
-          onChanged: (v) {
-            ref.read(itemFilterProvider.notifier).setSubCategory(v);
-            // Update URL after subcategory change
-            final filter = ref.read(itemFilterProvider);
-            final queryParams = filter.toQueryParams();
-            context.goNamed('find', queryParameters: queryParams);
-          },
+          items: [null, ...ItemsSubCategories.values.map((e) => e.name)],
+          onChanged: (v) =>
+              ref.read(itemFilterProvider.notifier).setSubCategory(v),
           itemLabel: (v) {
             final sub = ItemsSubCategories.values.firstWhere(
               (e) => e.name == v,
@@ -401,20 +384,10 @@ class _FindScreenState extends ConsumerState<FindScreen> {
           icon: Icons.high_quality_rounded,
           value: itemFilter.quality,
           items: [null, ...ItemQuality.values.map((e) => e.name)],
-          onChanged: (v) {
-            ref.read(itemFilterProvider.notifier).setQuality(v);
-            // Update URL after quality change
-            final filter = ref.read(itemFilterProvider);
-            final queryParams = filter.toQueryParams();
-            context.goNamed('find', queryParameters: queryParams);
-          },
+          onChanged: (v) => ref.read(itemFilterProvider.notifier).setQuality(v),
           itemLabel: (v) {
-            final q = ItemQuality.values.firstWhere(
-              (e) => e.name == v,
-            );
-            return context.locale.languageCode == 'ar'
-                ? q.nameAr
-                : q.nameEn;
+            final q = ItemQuality.values.firstWhere((e) => e.name == v);
+            return context.locale.languageCode == 'ar' ? q.nameAr : q.nameEn;
           },
         ),
         _buildSortCard(context, ref, itemFilter),
@@ -556,13 +529,8 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                   title: 'find.sort_by'.tr(),
                   items: const ['title', 'size', 'year', 'added_at', 'rate'],
                   selectedValue: itemFilter.sortBy,
-                  onChanged: (v) {
-                    ref.read(itemFilterProvider.notifier).setSortBy(v!);
-                    // Update URL after sort change
-                    final filter = ref.read(itemFilterProvider);
-                    final queryParams = filter.toQueryParams();
-                    context.goNamed('find', queryParameters: queryParams);
-                  },
+                  onChanged: (v) =>
+                      ref.read(itemFilterProvider.notifier).setSortBy(v!),
                   itemLabel: (v) {
                     switch (v) {
                       case 'title':
@@ -628,13 +596,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
-            onPressed: () {
-              ref.read(itemFilterProvider.notifier).toggleSort();
-              // Update URL after sort toggle
-              final filter = ref.read(itemFilterProvider);
-              final queryParams = filter.toQueryParams();
-              context.goNamed('find', queryParameters: queryParams);
-            },
+            onPressed: () => ref.read(itemFilterProvider.notifier).toggleSort(),
             icon: Icon(
               itemFilter.sortAsc
                   ? Icons.arrow_upward_rounded
@@ -794,17 +756,14 @@ class _FindScreenState extends ConsumerState<FindScreen> {
 
     return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: isMobile
-            ? 2
-            : (screenWidth > 1200 ? 6 : 4),
+        crossAxisCount: isMobile ? 2 : (screenWidth > 1200 ? 6 : 4),
         crossAxisSpacing: 16,
         mainAxisSpacing: 24,
         childAspectRatio: 0.7,
       ),
       delegate: SliverChildBuilderDelegate(
-        (context, index) => RepaintBoundary(
-          child: ItemCard(item: items[index]),
-        ),
+        (context, index) =>
+            RepaintBoundary(child: ItemCard(item: items[index])),
         childCount: items.length,
       ),
     );
@@ -878,13 +837,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               _buildPaginationButton(
                 icon: Icons.first_page_rounded,
                 onPressed: currentPage > 1
-                    ? () {
-                        ref.read(itemFilterProvider.notifier).setPage(1);
-                        // Update URL after page change
-                        final filter = ref.read(itemFilterProvider);
-                        final queryParams = filter.toQueryParams();
-                        context.goNamed('find', queryParameters: queryParams);
-                      }
+                    ? () => ref.read(itemFilterProvider.notifier).setPage(1)
                     : null,
                 tooltip: 'find.first_page'.tr(),
               ),
@@ -893,13 +846,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
             _buildPaginationButton(
               icon: Icons.chevron_left_rounded,
               onPressed: currentPage > 1
-                  ? () {
-                      ref.read(itemFilterProvider.notifier).setPage(currentPage - 1);
-                      // Update URL after page change
-                      final filter = ref.read(itemFilterProvider);
-                      final queryParams = filter.toQueryParams();
-                      context.goNamed('find', queryParameters: queryParams);
-                    }
+                  ? () => ref
+                        .read(itemFilterProvider.notifier)
+                        .setPage(currentPage - 1)
                   : null,
               tooltip: 'find.prev_page'.tr(),
             ),
@@ -932,13 +881,8 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                   return _buildPageNumber(
                     number: p,
                     isCurrent: isCurrent,
-                    onTap: () {
-                      ref.read(itemFilterProvider.notifier).setPage(p);
-                      // Update URL after page change
-                      final filter = ref.read(itemFilterProvider);
-                      final queryParams = filter.toQueryParams();
-                      context.goNamed('find', queryParameters: queryParams);
-                    },
+                    onTap: () =>
+                        ref.read(itemFilterProvider.notifier).setPage(p),
                   );
                 }).toList(),
               ),
@@ -950,13 +894,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
             _buildPaginationButton(
               icon: Icons.chevron_right_rounded,
               onPressed: currentPage < totalPages
-                  ? () {
-                      ref.read(itemFilterProvider.notifier).setPage(currentPage + 1);
-                      // Update URL after page change
-                      final filter = ref.read(itemFilterProvider);
-                      final queryParams = filter.toQueryParams();
-                      context.goNamed('find', queryParameters: queryParams);
-                    }
+                  ? () => ref
+                        .read(itemFilterProvider.notifier)
+                        .setPage(currentPage + 1)
                   : null,
               tooltip: 'find.next_page'.tr(),
             ),
@@ -966,13 +906,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               _buildPaginationButton(
                 icon: Icons.last_page_rounded,
                 onPressed: currentPage < totalPages
-                    ? () {
-                        ref.read(itemFilterProvider.notifier).setPage(totalPages);
-                        // Update URL after page change
-                        final filter = ref.read(itemFilterProvider);
-                        final queryParams = filter.toQueryParams();
-                        context.goNamed('find', queryParameters: queryParams);
-                      }
+                    ? () => ref
+                          .read(itemFilterProvider.notifier)
+                          .setPage(totalPages)
                     : null,
                 tooltip: 'find.last_page'.tr(),
               ),
@@ -1008,8 +944,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+      child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: isCurrent ? AppColors.primary : Colors.white.withOpacity(0.03),

@@ -357,7 +357,7 @@ class CategorySection extends ConsumerWidget {
           case ItemsCategories.collections:
             return 'assets/svg/collections.svg'; // Library/collection
           case ItemsCategories.englishMovies:
-            return 'assets/svg/english-movies.svg'; // Cinema/movies
+            return 'assets/svg/new_m.svg'; // Cinema/movies
           case ItemsCategories.englishMovie:
             return 'assets/svg/english-movies.svg'; // Cinema/movies
           case ItemsCategories.englishSeries:

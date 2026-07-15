@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/theme/app_theme.dart';
+import '../../model/item_model.dart';
 import '../../providers/cart/cart_provider.dart';
 
 class CartDetailsScreen extends ConsumerWidget {
@@ -108,7 +109,7 @@ class CartDetailsScreen extends ConsumerWidget {
                     sliver: _buildItemsList(
                       context,
                       ref,
-                      cart,
+                      items,
                       surfaceColor,
                       borderColor,
                       textPrimary,
@@ -167,7 +168,7 @@ class CartDetailsScreen extends ConsumerWidget {
   Widget _buildItemsList(
     BuildContext context,
     WidgetRef ref,
-    dynamic cart,
+    List<ItemModel> items,
     Color surfaceColor,
     Color borderColor,
     Color textPrimary,
@@ -176,17 +177,17 @@ class CartDetailsScreen extends ConsumerWidget {
     final width = MediaQuery.of(context).size.width;
 
     // Significantly more compact responsive column count
-    int crossAxisCount = 3; // Minimum 3 on very small phones
+    int crossAxisCount = 2;
     if (width > 1600) {
-      crossAxisCount = 12;
+      crossAxisCount = 7;
     } else if (width > 1200) {
-      crossAxisCount = 10;
-    } else if (width > 900) {
-      crossAxisCount = 8;
-    } else if (width > 700) {
       crossAxisCount = 6;
-    } else if (width > 500) {
+    } else if (width > 900) {
+      crossAxisCount = 5;
+    } else if (width > 700) {
       crossAxisCount = 4;
+    } else if (width > 500) {
+      crossAxisCount = 3;
     }
 
     return SliverGrid(
@@ -194,10 +195,10 @@ class CartDetailsScreen extends ConsumerWidget {
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: 8,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.7, // Compact but vertical
+        childAspectRatio: 0.7,
       ),
       delegate: SliverChildBuilderDelegate((context, index) {
-        final item = cart.items[index];
+        final item = items[index];
         return RepaintBoundary(
           child: MouseRegion(
             cursor: SystemMouseCursors.click,
@@ -250,7 +251,7 @@ class CartDetailsScreen extends ConsumerWidget {
                         ),
                       ),
                       Expanded(
-                        flex: 2, // Info area
+                        flex: 1, // Info area
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
@@ -262,10 +263,9 @@ class CartDetailsScreen extends ConsumerWidget {
                             children: [
                               Text(
                                 item.title,
-                                style: AppTextStyles.bodySmall.copyWith(
+                                style: AppTextStyles.bodyLarge.copyWith(
                                   color: textPrimary,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 11,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -275,7 +275,6 @@ class CartDetailsScreen extends ConsumerWidget {
                                 '${item.year} • ${item.category}',
                                 style: TextStyle(
                                   color: textSecondary,
-                                  fontSize: 9,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 maxLines: 1,
@@ -286,7 +285,6 @@ class CartDetailsScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   color: AppColors.primary,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 9,
                                 ),
                               ),
                             ],
@@ -321,7 +319,7 @@ class CartDetailsScreen extends ConsumerWidget {
             ),
           ),
         );
-      }, childCount: cart.items.length),
+      }, childCount: items.length),
     );
   }
 

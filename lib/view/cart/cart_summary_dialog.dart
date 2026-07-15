@@ -22,6 +22,8 @@ class CartSummaryDialog extends ConsumerWidget {
     final cart = ref.watch(cartProvider);
     final categorySizes = ref.watch(cartCategorySizesProvider);
     final globalAsync = ref.watch(globalVariablesProvider);
+    final itemCount = ref.watch(cartItemIdsProvider).length;
+    final totalSize = ref.watch(cartTotalSizeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
 
@@ -88,7 +90,7 @@ class CartSummaryDialog extends ConsumerWidget {
                 children: [
                   _buildHeader(
                     context,
-                    cart,
+                    itemCount,
                     surfaceColor: surfaceColor,
                     borderColor: borderColor,
                     textPrimary: textPrimary,
@@ -102,7 +104,8 @@ class CartSummaryDialog extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildSummaryCards(
-                            cart,
+                            itemCount,
+                            totalSize,
                             surfaceColor: surfaceColor,
                             borderColor: borderColor,
                             textPrimary: textPrimary,
@@ -166,7 +169,8 @@ class CartSummaryDialog extends ConsumerWidget {
                           _buildConfirmButton(
                             context,
                             ref,
-                            cart,
+                            itemCount,
+                            totalSize,
                             globals,
                             surfaceColor: surfaceColor,
                             borderColor: borderColor,
@@ -194,7 +198,7 @@ class CartSummaryDialog extends ConsumerWidget {
 
 Widget _buildHeader(
   BuildContext context,
-  dynamic cart, {
+  int itemCount, {
   required Color surfaceColor,
   required Color borderColor,
   required Color textPrimary,
@@ -233,10 +237,10 @@ Widget _buildHeader(
               ),
             ),
             Text(
-              cart.itemCount == 1
-                  ? 'cart.items_selected'.tr(args: [cart.itemCount.toString()])
+              itemCount == 1
+                  ? 'cart.items_selected'.tr(args: [itemCount.toString()])
                   : 'cart.items_selected_plural'.tr(
-                      args: [cart.itemCount.toString()],
+                      args: [itemCount.toString()],
                     ),
               style: AppTextStyles.bodySmall.copyWith(color: textSecondary),
             ),
@@ -285,7 +289,8 @@ Widget _buildSectionHeader(
 // ── Summary Cards ──────────────────────────────────────────────────────────
 
 Widget _buildSummaryCards(
-  dynamic cart, {
+  int itemCount,
+  double totalSize, {
   required Color surfaceColor,
   required Color borderColor,
   required Color textPrimary,
@@ -298,7 +303,7 @@ Widget _buildSummaryCards(
           icon: Icons.movie_filter_rounded,
           iconColor: AppColors.primary,
           iconBg: AppColors.primary.withOpacity(0.1),
-          value: '${cart.itemCount}',
+          value: '$itemCount',
           label: 'order.items'.tr(),
           surfaceColor: surfaceColor,
           borderColor: borderColor,
@@ -312,7 +317,7 @@ Widget _buildSummaryCards(
           icon: Icons.storage_rounded,
           iconColor: AppColors.info,
           iconBg: AppColors.info.withOpacity(0.1),
-          value: _formatSize(cart.totalSize),
+          value: _formatSize(totalSize),
           label: 'order.total_size'.tr(),
           surfaceColor: surfaceColor,
           borderColor: borderColor,
@@ -397,28 +402,22 @@ Widget _buildMoreDetailsButton(
 Widget _buildConfirmButton(
   BuildContext context,
   WidgetRef ref,
-  dynamic cart,
+  int itemCount,
+  double totalSize,
   GlobalVariablesModel globals, {
   required Color surfaceColor,
   required Color borderColor,
   required Color textPrimary,
   required Color textSecondary,
 }) {
-  final double diskPrice = (cart.diskOrdered && cart.selectedDisk != null)
-      ? cart.selectedDisk!.price
-      : 0.0;
-  final double deliveryFee = cart.deliveryNeeded
-      ? globals.priceForDelivery.toDouble()
-      : 0.0;
-
   // Calculate items price
-  final double totalSizeGB = cart.totalSize;
+  final double totalSizeGB = totalSize;
   final double itemsPriceBeforeDiscount =
       totalSizeGB * (globals.pricePerGiGa / 100.0);
   final double discount = itemsPriceBeforeDiscount * globals.discountPercentage;
   final double itemsPriceAfterDiscount = itemsPriceBeforeDiscount - discount;
 
-  final double total = itemsPriceAfterDiscount + diskPrice + deliveryFee;
+  final double total = itemsPriceAfterDiscount;
 
   return Column(
     children: [
@@ -445,20 +444,6 @@ Widget _buildConfirmButton(
                 -discount,
                 color: AppColors.success,
                 textSecondary: textSecondary,
-              ),
-            if (cart.selectedDisk != null && cart.diskOrdered)
-              _buildPriceRow(
-                'cart.disk_price'.tr(),
-                diskPrice,
-                textSecondary: textSecondary,
-                color: textPrimary,
-              ),
-            if (cart.deliveryNeeded)
-              _buildPriceRow(
-                'cart.delivery_fee'.tr(),
-                deliveryFee,
-                textSecondary: textSecondary,
-                color: textPrimary,
               ),
             const Divider(height: 24),
             _buildPriceRow(
@@ -491,15 +476,6 @@ Widget _buildConfirmButton(
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: () {
-              if (cart.diskOrdered && cart.selectedDisk == null) {
-                _showError(context, 'cart.select_disk_first'.tr());
-                return;
-              }
-              if (cart.selectedDisk != null &&
-                  cart.selectedDisk.realSize < cart.totalSize) {
-                _showError(context, 'cart.disk_small_error'.tr());
-                return;
-              }
               context.pop();
               _showConfirmOrderDialog(context);
             },
