@@ -32,7 +32,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final user = Supabase.instance.client.auth.currentUser;
       if (user == null) return '/home';
 
-      // Use read instead of watch to avoid recreating the router
       final profileAsync = ref.read(profileProvider);
 
       return profileAsync.when(
@@ -40,7 +39,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           if (profile?.role == UserRole.admin) return null;
           return '/home';
         },
-        loading: () => null, // Allow it to stay on page while loading if already there
+        loading: () => null,
         error: (_, __) => '/home',
       );
     },
@@ -122,7 +121,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-// Define this once somewhere in your router file
 CustomTransitionPage<void> _fadePage({
   required GoRouterState state,
   required Widget child,

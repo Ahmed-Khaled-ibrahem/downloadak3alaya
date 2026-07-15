@@ -16,7 +16,6 @@ class AuthService {
     return res;
   }
 
-  /// Step 2: Verify the OTP code the user received
   Future<void> verifyOtp({
     required String email,
     required String otpCode,
@@ -24,7 +23,7 @@ class AuthService {
     final res = await _client.auth.verifyOTP(
       email: email,
       token: otpCode,
-      type: OtpType.signup, // use OtpType.email for sign-in re-verification
+      type: OtpType.signup,
     );
 
     if (res.session == null) {
@@ -32,12 +31,10 @@ class AuthService {
     }
   }
 
-  /// Sign In (existing users)
   Future<void> signIn({required String email, required String password}) async {
     await _client.auth.signInWithPassword(email: email, password: password);
   }
 
-  /// Resend OTP if user didn't receive it
   Future<void> resendOtp(String email) async {
     await _client.auth.resend(type: OtpType.signup, email: email);
   }
