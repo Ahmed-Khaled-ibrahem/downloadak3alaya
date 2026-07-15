@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/helpers/app_toast.dart';
@@ -442,12 +443,10 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                 if (widget.onStatusChange != null)
                   IconButton(
                     onPressed: _openWhatsApp,
-                    icon: Image.asset(
+                    icon: SvgPicture.asset(
                       'assets/svg/whatsapp.svg',
                       width: 28,
                       height: 28,
-                      errorBuilder: (_, __, ___) =>
-                          const Icon(Icons.chat, color: Color(0xFF25D366)),
                     ),
                     tooltip: 'orders.open_whatsapp'.tr(),
                     padding: EdgeInsets.zero,

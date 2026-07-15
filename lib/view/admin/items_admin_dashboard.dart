@@ -31,7 +31,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 7, vsync: this, initialIndex: 4);
+    _tab = TabController(length: 6, vsync: this, initialIndex: 4);
     _searchCtrl.addListener(
       () => ref.read(itemFilterProvider.notifier).setSearch(_searchCtrl.text),
     );
@@ -74,7 +74,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
                       StatsTab(),
-                      // const OrdersTab(),
+                      const OrdersTab(),
                       const EarningsTab(),
                       ItemsTab(onEdit: _showEditDialog, onDelete: _confirmDelete),
                       const FrequentTab(),
