@@ -125,10 +125,12 @@ class FavouritesController {
 }
 
 final isFavouriteProvider = Provider.family<bool, String>((ref, itemId) {
-  final favourites = ref.watch(favouritesProvider);
+  final favourites = ref.watch(favouritesProvider.select((asyncValue) => 
+    asyncValue.maybeWhen(
+      data: (items) => items.map((item) => item.id).toSet(),
+      orElse: () => <String>{},
+    )
+  ));
 
-  return favourites.maybeWhen(
-    data: (items) => items.any((item) => item.id == itemId),
-    orElse: () => false,
-  );
+  return favourites.contains(itemId);
 });

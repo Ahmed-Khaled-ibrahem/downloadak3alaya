@@ -159,50 +159,51 @@ class CartController {
 }
 
 final isInCartProvider = Provider.family<bool, String>((ref, itemId) {
-  final cart = ref.watch(cartProvider);
+  final cart = ref.watch(cartProvider.select((asyncValue) => 
+    asyncValue.maybeWhen(
+      data: (items) => items.map((item) => item.id).toSet(),
+      orElse: () => <String>{},
+    )
+  ));
 
-  return cart.maybeWhen(
-    data: (items) => items.any((item) => item.id == itemId),
-    orElse: () => false,
-  );
+  return cart.contains(itemId);
 });
 
 final cartCategorySizesProvider = Provider<Map<String, double>>((ref) {
-  final cart = ref.watch(cartProvider);
+  final cart = ref.watch(cartProvider.select((asyncValue) => 
+    asyncValue.maybeWhen(
+      data: (items) => items,
+      orElse: () => <ItemModel>[],
+    )
+  ));
 
-  return cart.maybeWhen(
-    data: (items) {
-      final Map<String, double> categorySizes = {};
+  final Map<String, double> categorySizes = {};
+  for (final item in cart) {
+    final category = item.category;
+    categorySizes[category] = (categorySizes[category] ?? 0) + item.size;
+  }
 
-      for (final item in items) {
-        final category = item.category;
-        categorySizes[category] = (categorySizes[category] ?? 0) + item.size;
-      }
-
-      return categorySizes;
-    },
-    orElse: () => {},
-  );
+  return categorySizes;
 });
 
 final cartItemIdsProvider = Provider<List<String>>((ref) {
-  final cart = ref.watch(cartProvider);
+  final cart = ref.watch(cartProvider.select((asyncValue) => 
+    asyncValue.maybeWhen(
+      data: (items) => items.map((item) => item.id).toList(),
+      orElse: () => <String>[],
+    )
+  ));
 
-  return cart.maybeWhen(
-    data: (items) {
-      return items.map((item) => item.id).toList();
-    },
-    orElse: () => [],
-  );
+  return cart;
 });
 
 final cartTotalSizeProvider = Provider<double>((ref) {
-  final cart = ref.watch(cartProvider);
+  final cart = ref.watch(cartProvider.select((asyncValue) => 
+    asyncValue.maybeWhen(
+      data: (items) => items.fold<double>(0, (total, item) => total + item.size),
+      orElse: () => 0.0,
+    )
+  ));
 
-  return cart.maybeWhen(
-    data: (items) {
-      return items.fold<double>(0, (total, item) => total + item.size);
-    },
-    orElse: () => 0,
-  );
+  return cart;
 });

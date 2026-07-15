@@ -28,6 +28,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
   Widget build(BuildContext context) {
     final isFavourite = ref.watch(isFavouriteProvider(widget.item.id));
     final isInCart = ref.watch(isInCartProvider(widget.item.id));
+    final globalAsync = ref.watch(globalVariablesProvider);
 
     return RepaintBoundary(
       child: MouseRegion(
@@ -345,7 +346,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                     style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                   const SizedBox(height: 4),
-                  _buildPrice(ref),
+                  _buildPrice(globalAsync),
                 ],
               ),
             ),
@@ -363,8 +364,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
     return isArabic ? cat.nameAr : cat.nameEn;
   }
 
-  Widget _buildPrice(WidgetRef ref) {
-    final globalAsync = ref.watch(globalVariablesProvider);
+  Widget _buildPrice(AsyncValue globalAsync) {
     return globalAsync.when(
       data: (global) {
         final double basePrice =
