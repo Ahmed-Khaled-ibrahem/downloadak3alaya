@@ -8,6 +8,7 @@ import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/global_variables_model.dart';
+import '../../model/item_model.dart';
 import '../../providers/cart/cart_provider.dart';
 import '../../providers/orders/orders_provider.dart';
 import '../../providers/profile/profile_provider.dart';
@@ -134,15 +135,19 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                             );
                           }
 
-                          return _buildConfirmationSection(
-                            context,
-                            cart,
-                            globals,
-                            profile.phone!,
-                            isDark: isDark,
-                            textPrimary: textPrimary,
-                            textSecondary: textSecondary,
-                            surfaceColor: surfaceColor,
+                          return cart.when(
+                            data: (items) => _buildConfirmationSection(
+                              context,
+                              items,
+                              globals,
+                              profile.phone!,
+                              isDark: isDark,
+                              textPrimary: textPrimary,
+                              textSecondary: textSecondary,
+                              surfaceColor: surfaceColor,
+                            ),
+                            loading: () => LoadingIcon(),
+                            error: (e, s) => ErrorIcon(),
                           );
                         },
                         loading: () => LoadingIcon(),
@@ -295,7 +300,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
 
   Widget _buildConfirmationSection(
     BuildContext context,
-    dynamic cart,
+    List<ItemModel> items,
     GlobalVariablesModel globals,
     String phone, {
     required bool isDark,
@@ -303,15 +308,14 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     required Color textSecondary,
     required Color surfaceColor,
   }) {
-    final double diskPrice = (cart.diskOrdered && cart.selectedDisk != null)
-        ? cart.selectedDisk!.price
-        : 0.0;
-    final double deliveryPrice = cart.deliveryNeeded
-        ? globals.priceForDelivery.toDouble()
-        : 0.0;
+
+    final bool diskOrdered = false;
+    final dynamic selectedDisk = null;
+    final bool deliveryNeeded = false;
 
     // Calculate items price
-    final double totalSizeGB = cart.totalSize;
+    final int itemCount = items.length;
+    final double totalSizeGB = items.fold(0, (sum, item) => sum + item.size);
     final double itemsPriceBeforeDiscount =
         totalSizeGB * (globals.pricePerGiGa / 100.0);
     final double discount =
@@ -319,7 +323,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     final double itemsPriceAfterDiscount = itemsPriceBeforeDiscount - discount;
 
     final double totalPrice =
-        itemsPriceAfterDiscount + diskPrice + deliveryPrice;
+        itemsPriceAfterDiscount ;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,13 +383,13 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
             children: [
               _buildSummaryRow(
                 'order.items'.tr(),
-                '${cart.itemCount}',
+                '$itemCount',
                 textSecondary: textSecondary,
                 textPrimary: textPrimary,
               ),
               _buildSummaryRow(
                 'order.total_size'.tr(),
-                _formatSize(cart.totalSize),
+                _formatSize(totalSizeGB),
                 textSecondary: textSecondary,
                 textPrimary: textPrimary,
               ),
@@ -395,41 +399,17 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                 textSecondary: textSecondary,
                 textPrimary: textPrimary,
               ),
-              if (cart.selectedDisk != null && cart.diskOrdered) ...[
-                Divider(height: 16, color: textSecondary.withOpacity(0.1)),
-                _buildSummaryRow(
-                  'order.disk'.tr(),
-                  cart.selectedDisk!.englishName,
-                  textSecondary: textSecondary,
-                  textPrimary: textPrimary,
-                ),
-                _buildSummaryRow(
-                  'cart.disk_price'.tr(),
-                  '${cart.selectedDisk!.price.toStringAsFixed(0)} EGP',
-                  textSecondary: textSecondary,
-                  textPrimary: textPrimary,
-                ),
-              ],
-              if (cart.selectedDisk != null && !cart.diskOrdered) ...[
+              if (selectedDisk != null && !diskOrdered) ...[
                 Divider(height: 16, color: textSecondary.withOpacity(0.1)),
                 _buildSummaryRow(
                   'order.disk_customer'.tr(),
-                  cart.selectedDisk!.englishName,
+                  selectedDisk.englishName,
                   textSecondary: textSecondary,
                   textPrimary: textPrimary,
                 ),
                 _buildSummaryRow(
                   'cart.disk_price'.tr(),
                   '0 EGP',
-                  textSecondary: textSecondary,
-                  textPrimary: textPrimary,
-                ),
-              ],
-              if (cart.deliveryNeeded) ...[
-                Divider(height: 16, color: textSecondary.withOpacity(0.1)),
-                _buildSummaryRow(
-                  'order.delivery'.tr(),
-                  '${globals.priceForDelivery} EGP',
                   textSecondary: textSecondary,
                   textPrimary: textPrimary,
                 ),
@@ -444,15 +424,6 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 24),
-
-        // Payment Method
-        _buildSummaryRow(
-          'order.payment_method'.tr(),
-          _getPaymentLabel(cart.paymentMethod),
-          textSecondary: textSecondary,
-          textPrimary: textPrimary,
         ),
       ],
     );
@@ -486,16 +457,6 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
 
   String _formatSize(double sizeInGB) {
     return '${sizeInGB.toStringAsFixed(1)} GB';
-  }
-
-  String _getPaymentLabel(String method) {
-    switch (method) {
-      case 'wallet':
-        return 'cart.wallet'.tr();
-      case 'cash':
-      default:
-        return 'cart.cash'.tr();
-    }
   }
 
   Future<void> _savePhoneAndContinue(

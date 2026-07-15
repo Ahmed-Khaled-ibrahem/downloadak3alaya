@@ -80,17 +80,17 @@ class OrderItemsScreen extends ConsumerWidget {
     final width = MediaQuery.of(context).size.width;
     
     // Compact responsive column count
-    int crossAxisCount = 3;
+    int crossAxisCount = 2;
     if (width > 1600) {
-      crossAxisCount = 12;
+      crossAxisCount = 7;
     } else if (width > 1200) {
-      crossAxisCount = 10;
-    } else if (width > 900) {
-      crossAxisCount = 8;
-    } else if (width > 700) {
       crossAxisCount = 6;
-    } else if (width > 500) {
+    } else if (width > 900) {
+      crossAxisCount = 5;
+    } else if (width > 700) {
       crossAxisCount = 4;
+    } else if (width > 500) {
+      crossAxisCount = 3;
     }
 
     return GridView.builder(
@@ -150,7 +150,7 @@ class OrderItemsScreen extends ConsumerWidget {
                 ),
               ),
               Expanded(
-                flex: 2,
+                flex: 1,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
@@ -162,10 +162,9 @@ class OrderItemsScreen extends ConsumerWidget {
                     children: [
                       Text(
                         item.title,
-                        style: AppTextStyles.bodySmall.copyWith(
+                        style: AppTextStyles.bodyLarge.copyWith(
                           color: textPrimary,
                           fontWeight: FontWeight.bold,
-                          fontSize: 11,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -175,7 +174,6 @@ class OrderItemsScreen extends ConsumerWidget {
                         '${item.year} • ${item.category}',
                         style: TextStyle(
                           color: textSecondary,
-                          fontSize: 9,
                           overflow: TextOverflow.ellipsis,
                         ),
                         maxLines: 1,
@@ -186,7 +184,6 @@ class OrderItemsScreen extends ConsumerWidget {
                         style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold,
-                          fontSize: 9,
                         ),
                       ),
                     ],

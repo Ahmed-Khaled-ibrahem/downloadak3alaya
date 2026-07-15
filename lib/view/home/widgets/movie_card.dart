@@ -167,9 +167,11 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                       Future.delayed(
                                         const Duration(seconds: 1),
                                         () {
-                                          setState(() {
-                                            isFavouriteLoading = false;
-                                          });
+                                          if (mounted) {
+                                            setState(() {
+                                              isFavouriteLoading = false;
+                                            });
+                                          }
                                         },
                                       );
                                     },
@@ -234,9 +236,11 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                       Future.delayed(
                                         const Duration(seconds: 1),
                                         () {
-                                          setState(() {
-                                            isCartLoading = false;
-                                          });
+                                          if (mounted) {
+                                            setState(() {
+                                              isCartLoading = false;
+                                            });
+                                          }
                                         },
                                       );
                                     },
