@@ -82,7 +82,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         name: widget.profile.name,
         phone: widget.profile.phone,
       );
-      ref.refresh(profileProvider);
+      ref.refresh(myProfileProvider);
       AppToast.success('auth.account_created'.tr());
     } catch (e) {
       if (kDebugMode) {

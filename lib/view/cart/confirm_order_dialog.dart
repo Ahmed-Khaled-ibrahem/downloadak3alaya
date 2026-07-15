@@ -8,11 +8,10 @@ import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/global_variables_model.dart';
-import '../../model/order_model.dart';
 import '../../providers/cart/cart_provider.dart';
+import '../../providers/orders/orders_provider.dart';
 import '../../providers/profile/profile_provider.dart';
 import '../../providers/global/global_provider.dart';
-import '../../repo/orders_repo.dart';
 import '../../app/helpers/app_toast.dart';
 
 class ConfirmOrderDialog extends ConsumerStatefulWidget {
@@ -35,7 +34,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
   @override
   Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
-    final profileAsync = ref.watch(profileProvider);
+    final profileAsync = ref.watch(myProfileProvider);
     final globalAsync = ref.watch(globalVariablesProvider);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -526,7 +525,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
           .update({'phone': phone})
           .eq('id', user.id);
 
-      ref.invalidate(profileProvider);
+      ref.invalidate(myProfileProvider);
       AppToast.success('order.phone_saved'.tr());
     } catch (e) {
       AppToast.error('order.phone_save_failed'.tr());
@@ -540,24 +539,15 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     WidgetRef ref,
     GlobalVariablesModel globals,
   ) async {
-    final cart = ref.read(cartProvider);
-    final profileAsync = ref.read(profileProvider);
+    // final cart = await ref.read(cartProvider.future);
+    final cartItemIds = ref.read(cartItemIdsProvider);
+    final cartTotalSize = ref.read(cartTotalSizeProvider);
+    final profileAsync = ref.read(myProfileProvider);
 
     // Check if user has phone number
     final profile = profileAsync.value;
     if (profile == null || profile.phone == null || profile.phone!.isEmpty) {
       AppToast.error('order.phone_required_message'.tr());
-      return;
-    }
-
-    // Final Validations
-    if (cart.diskOrdered && cart.selectedDisk == null) {
-      AppToast.error('cart.select_disk_first'.tr());
-      return;
-    }
-    if (cart.selectedDisk != null &&
-        cart.selectedDisk!.realSize < cart.totalSize) {
-      AppToast.error('cart.disk_small_error'.tr());
       return;
     }
 
@@ -568,41 +558,24 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
       if (user == null) throw Exception('User not authenticated');
 
       // Calculate total with same logic
-      final double totalSizeGB = cart.totalSize;
+      final double totalSizeGB = cartTotalSize;
       final double itemsPriceBeforeDiscount =
           totalSizeGB * (globals.pricePerGiGa / 100.0);
       final double discount =
           itemsPriceBeforeDiscount * globals.discountPercentage;
       final double itemsPriceAfterDiscount =
           itemsPriceBeforeDiscount - discount;
-      final double diskPrice = (cart.diskOrdered && cart.selectedDisk != null)
-          ? cart.selectedDisk!.price
-          : 0.0;
-      final double totalPrice =
-          itemsPriceAfterDiscount +
-          diskPrice +
-          (cart.deliveryNeeded ? globals.priceForDelivery.toDouble() : 0.0);
 
-      // Create order
-      final order = OrderModel(
-        id: 0,
-        // Will be assigned by database
-        clientId: user.id,
-        itemsIds: cart.itemsIds,
-        selectedDisk: cart.selectedDisk,
-        createdAt: DateTime.now(),
-        diskOrdered: cart.diskOrdered,
-        deliveryOrdered: cart.deliveryNeeded,
-        paymentMethod: cart.paymentMethod,
-        status: OrderStatus.pending,
-        total: totalPrice,
-        discount: discount,
-      );
-
-      await OrdersRepository.createOrder(order);
+      ref
+          .read(ordersControllerProvider)
+          .createOrder(
+            itemsIds: cartItemIds,
+            total: itemsPriceAfterDiscount,
+            discount: discount,
+          );
 
       // Clear cart
-      ref.read(cartProvider.notifier).clearCart();
+      ref.read(cartControllerProvider).clearCart();
 
       if (mounted) {
         context.pop();

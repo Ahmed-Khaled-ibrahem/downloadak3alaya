@@ -183,7 +183,7 @@ class WebsiteFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isMobile = MediaQuery.of(context).size.width < 900;
-    final profile = ref.watch(profileProvider).value;
+    final profile = ref.watch(myProfileProvider).value;
 
     return Container(
       width: double.infinity,

@@ -35,8 +35,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final cart = ref.watch(cartProvider);
-    final isInCart = cart.items.any((i) => i.id == widget.item.id);
+    final isInCart = ref.read(isInCartProvider(widget.item.id));
     final size = MediaQuery.of(context).size;
     final isMobile = size.width < 700;
 
@@ -85,14 +84,19 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                                 if (details.primaryVelocity! > 0) {
                                   if (_currentIndex > 0) {
                                     _pageController.previousPage(
-                                      duration: const Duration(milliseconds: 300),
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
                                       curve: Curves.easeInOut,
                                     );
                                   }
                                 } else {
-                                  if (_currentIndex < widget.item.images.length - 1) {
+                                  if (_currentIndex <
+                                      widget.item.images.length - 1) {
                                     _pageController.nextPage(
-                                      duration: const Duration(milliseconds: 300),
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
                                       curve: Curves.easeInOut,
                                     );
                                   }
@@ -399,12 +403,12 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                                     }
                                     if (isInCart) {
                                       ref
-                                          .read(cartProvider.notifier)
+                                          .read(cartControllerProvider)
                                           .removeItem(widget.item.id);
                                     } else {
                                       ref
-                                          .read(cartProvider.notifier)
-                                          .addItem(widget.item);
+                                          .read(cartControllerProvider)
+                                          .addItem(widget.item.id);
                                     }
                                   },
                                   icon: Icon(

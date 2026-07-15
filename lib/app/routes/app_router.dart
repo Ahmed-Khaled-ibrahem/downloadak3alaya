@@ -32,7 +32,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final user = Supabase.instance.client.auth.currentUser;
       if (user == null) return '/home';
 
-      final profileAsync = ref.read(profileProvider);
+      final profileAsync = ref.read(myProfileProvider);
 
       return profileAsync.when(
         data: (profile) {
@@ -112,7 +112,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 
   // Listen to profile changes and refresh the router when data is available
-  ref.listen(profileProvider, (previous, next) {
+  ref.listen(myProfileProvider, (previous, next) {
     if (next is AsyncData) {
       router.refresh();
     }

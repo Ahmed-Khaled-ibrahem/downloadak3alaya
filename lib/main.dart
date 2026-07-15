@@ -12,8 +12,8 @@ void main() {
       WidgetsFlutterBinding.ensureInitialized();
 
       await Supabase.initialize(
-        url: 'https://emhyndeyhocmnpjxewpf.supabase.co',
-        anonKey: 'sb_publishable_sNo4aKPpy4dBnaoqAs6DSg_16IFQXX2',
+        url: 'https://qnndatlqfaeudguiufuq.supabase.co',
+        publishableKey: 'sb_publishable_72V6PYdoWemy4bNklg-qvg_ivA50Al4',
       );
       // Initialize Easy Localization
       await EasyLocalization.ensureInitialized();

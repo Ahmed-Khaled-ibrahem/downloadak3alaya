@@ -58,7 +58,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       id: Supabase.instance.client.auth.currentUser!.id,
     );
 
-    ref.refresh(profileProvider);
+    ref.refresh(myProfileProvider);
 
     setState(() {
       _isEditing = false;
@@ -67,7 +67,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final profileAsync = ref.watch(profileProvider);
+    final profileAsync = ref.watch(myProfileProvider);
     final isArabic = context.locale.languageCode == 'ar';
 
     return Padding(

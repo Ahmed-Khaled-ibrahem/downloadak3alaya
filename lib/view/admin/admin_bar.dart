@@ -10,7 +10,7 @@ class AdminBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final profile = ref.watch(profileProvider);
+    final profile = ref.watch(myProfileProvider);
 
     return profile.when(
       data: (p) {

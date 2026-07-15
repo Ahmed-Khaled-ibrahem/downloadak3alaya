@@ -12,7 +12,6 @@ import '../../repo/items_repo.dart';
 import 'colors.dart';
 import 'global_page.dart';
 import 'items_page.dart';
-import 'disks_admin_tab.dart';
 import 'earnings_admin_tab.dart';
 import 'orders_admin_tab.dart';
 import 'frequent_items_tab.dart';
@@ -48,7 +47,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
 
   @override
   Widget build(BuildContext context) {
-    final profile = ref.watch(profileProvider);
+    final profile = ref.watch(myProfileProvider);
 
     return profile.when(
       data: (p) {
@@ -75,9 +74,8 @@ class _AdminPageState extends ConsumerState<AdminPage>
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
                       StatsTab(),
-                      const OrdersTab(),
+                      // const OrdersTab(),
                       const EarningsTab(),
-                      const DisksTab(),
                       ItemsTab(onEdit: _showEditDialog, onDelete: _confirmDelete),
                       const FrequentTab(),
                       const GlobalTab(),
@@ -126,7 +124,6 @@ class _AdminPageState extends ConsumerState<AdminPage>
           Tab(icon: Icon(Icons.bar_chart_rounded, size: 18), text: 'admin.tab_stats'.tr()),
           Tab(icon: Icon(Icons.shopping_bag_rounded, size: 18), text: 'admin.tab_orders'.tr()),
           Tab(icon: Icon(Icons.savings_rounded, size: 18), text: 'admin.tab_earnings'.tr()),
-          Tab(icon: Icon(Icons.disc_full_rounded, size: 18), text: 'admin.tab_disks'.tr()),
           Tab(icon: Icon(Icons.inventory_2_rounded, size: 18), text: 'admin.tab_items'.tr()),
           Tab(icon: Icon(Icons.favorite_rounded, size: 18), text: 'admin.tab_frequent'.tr()),
           Tab(icon: Icon(Icons.settings_rounded, size: 18), text: 'admin.tab_global'.tr()),

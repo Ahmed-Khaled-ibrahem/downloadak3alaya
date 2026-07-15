@@ -1,72 +1,135 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../model/item_model.dart';
 import '../auth/auth_provider.dart';
 
-final favouritesProvider =
-    StateNotifierProvider<FavouritesNotifier, AsyncValue<List<String>>>((ref) {
-      final user = ref.watch(currentUserProvider);
-      return FavouritesNotifier(user);
-    });
+final favouritesProvider = StreamProvider<List<ItemModel>>((ref) {
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
 
-class FavouritesNotifier extends StateNotifier<AsyncValue<List<String>>> {
-  final User? user;
-
-  FavouritesNotifier(this.user) : super(const AsyncValue.loading()) {
-    _init();
+  if (userId == null) {
+    return Stream.value([]);
   }
 
-  Future<void> _init() async {
-    if (user == null) {
-      state = const AsyncValue.data([]);
-      return;
-    }
+  final supabase = Supabase.instance.client;
 
+  final controller = StreamController<List<ItemModel>>();
+
+  Future<void> fetchFavourites() async {
     try {
-      final response = await Supabase.instance.client
+      final data = await supabase
           .from('favourites')
-          .select('items')
-          .eq('id', user!.id)
-          .maybeSingle();
+          .select('item_id, added_at, items(*)')
+          .eq('user_id', userId)
+          .order('added_at');
 
-      if (response != null && response['items'] != null) {
-        state = AsyncValue.data(List<String>.from(response['items']));
-      } else {
-        state = const AsyncValue.data([]);
+      final items = (data as List)
+          .map(
+            (row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>),
+          )
+          .toList();
+
+      if (!controller.isClosed) {
+        controller.add(items);
       }
-    } catch (e, st) {
-      state = AsyncValue.error(e, st);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error fetching favourites: $e');
+      }
+
+      if (!controller.isClosed) {
+        controller.add([]);
+      }
     }
   }
 
-  Future<void> toggleFavourite(String itemId) async {
-    if (user == null) return;
+  // Initial fetch
+  fetchFavourites();
 
-    final currentList = state.value ?? [];
-    List<String> newList = List.from(currentList);
+  final channel = supabase
+      .channel('favourites:$userId')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'favourites',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'user_id',
+          value: userId,
+        ),
+        callback: (payload) async {
+          if (kDebugMode) {
+            print('Favourites realtime event: ${payload.eventType}');
+          }
 
-    if (newList.contains(itemId)) {
-      newList.remove(itemId);
-    } else {
-      newList.add(itemId);
-    }
+          await fetchFavourites();
+        },
+      )
+      .subscribe();
 
-    // Optimistic update
-    state = AsyncValue.data(newList);
+  ref.onDispose(() {
+    channel.unsubscribe();
+    controller.close();
+  });
+
+  return controller.stream;
+});
+
+final favouritesControllerProvider = Provider<FavouritesController>((ref) {
+  return FavouritesController(Supabase.instance.client, ref);
+});
+
+class FavouritesController {
+  final SupabaseClient supabase;
+  final Ref ref;
+
+  FavouritesController(this.supabase, this.ref);
+
+  Future<void> toggle(String itemId) async {
+    final userId = ref.read(currentUserProvider)?.id;
+
+    if (userId == null) return;
+
+    final isFav = ref.read(isFavouriteProvider(itemId));
 
     try {
-      // Upsert to Supabase
-      await Supabase.instance.client.from('favourites').upsert({
-        'id': user?.id,
-        'items': newList,
-      });
+      if (isFav) {
+        await supabase
+            .from('favourites')
+            .delete()
+            .eq('user_id', userId)
+            .eq('item_id', itemId);
+
+        if (kDebugMode) {
+          print('Removed $itemId from favourites');
+        }
+      } else {
+        await supabase
+            .from('favourites')
+            .upsert(
+              {'user_id': userId, 'item_id': itemId},
+              onConflict: 'user_id,item_id',
+              ignoreDuplicates: true,
+            );
+
+        if (kDebugMode) {
+          print('Added $itemId to favourites');
+        }
+      }
     } catch (e) {
-      // Revert on failure
-      state = AsyncValue.data(currentList);
       if (kDebugMode) {
-        print("Error updating favourites: $e");
+        print('Error toggling favourite: $e');
       }
     }
   }
 }
+
+final isFavouriteProvider = Provider.family<bool, String>((ref, itemId) {
+  final favourites = ref.watch(favouritesProvider);
+
+  return favourites.maybeWhen(
+    data: (items) => items.any((item) => item.id == itemId),
+    orElse: () => false,
+  );
+});

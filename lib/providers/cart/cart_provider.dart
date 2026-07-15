@@ -1,102 +1,209 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../model/cart_model.dart';
-import '../../model/disk_model.dart';
 import '../../model/item_model.dart';
 import '../auth/auth_provider.dart';
+import 'dart:async';
 
-final cartProvider = StateNotifierProvider<CartNotifier, CartModel>((ref) {
-  final user = ref.watch(currentUserProvider);
-  return CartNotifier(user?.id);
+final cartProvider = StreamProvider<List<ItemModel>>((ref) {
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+
+  if (userId == null) {
+    return Stream.value([]);
+  }
+
+  final supabase = Supabase.instance.client;
+  final controller = StreamController<List<ItemModel>>();
+
+  Future<void> fetchCart() async {
+    try {
+      final data = await supabase
+          .from('cart_items')
+          .select('item_id, added_at, items(*)')
+          .eq('user_id', userId)
+          .order('added_at');
+
+      final items = (data as List)
+          .map(
+            (row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>),
+          )
+          .toList();
+
+      if (!controller.isClosed) {
+        controller.add(items);
+      }
+    } catch (e) {
+      if (!controller.isClosed) {
+        controller.add([]);
+      }
+    }
+  }
+
+  // Initial load
+  fetchCart();
+
+  final channel = supabase
+      .channel('cart_items:$userId')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'cart_items',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'user_id',
+          value: userId,
+        ),
+        callback: (payload) async {
+          if (kDebugMode) {
+            print('Cart realtime: ${payload.eventType}');
+          }
+
+          await fetchCart();
+        },
+      )
+      .subscribe();
+
+  ref.onDispose(() {
+    channel.unsubscribe();
+    controller.close();
+  });
+
+  return controller.stream;
 });
 
-class CartNotifier extends StateNotifier<CartModel> {
-  final String? userId;
-  final _supabase = Supabase.instance.client;
+final cartControllerProvider = Provider<CartController>((ref) {
+  return CartController(Supabase.instance.client, ref);
+});
 
-  CartNotifier(this.userId) : super(CartModel(items: [])) {
-    if (userId != null) {
-      _loadCart();
-    }
-  }
+class CartController {
+  final SupabaseClient supabase;
+  final Ref ref;
 
-  Future<void> _loadCart() async {
-    try {
-      final data = await _supabase
-          .from('carts')
-          .select()
-          .eq('id', userId!)
-          .maybeSingle();
+  CartController(this.supabase, this.ref);
 
-      if (data != null) {
-        state = CartModel.fromJson(data);
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error loading cart: $e');
-      }
-    }
-  }
+  Future<void> addItem(String itemId) async {
+    final userId = ref.read(currentUserProvider)?.id;
 
-  Future<void> _saveCart() async {
     if (userId == null) return;
+
     try {
-      final cartData = state.toJson();
-      cartData['id'] = userId;
-      await _supabase.from('carts').upsert(cartData);
+      await supabase
+          .from('cart_items')
+          .upsert(
+            {'user_id': userId, 'item_id': itemId},
+            onConflict: 'user_id,item_id',
+            ignoreDuplicates: true,
+          );
+
+      if (kDebugMode) {
+        print('Added $itemId to cart');
+      }
     } catch (e) {
       if (kDebugMode) {
-        print('Error saving cart: $e');
+        print('Error adding item: $e');
       }
     }
   }
 
-  void addItem(ItemModel item) {
-    if (!isInCart(item.id)) {
-      state = state.copyWith(items: [...state.items, item]);
-      _saveCart();
+  Future<void> addItems(List<String> itemIds) async {
+    final userId = ref.read(currentUserProvider)?.id;
+
+    if (userId == null || itemIds.isEmpty) return;
+
+    try {
+      final items = itemIds
+          .map((itemId) => {'user_id': userId, 'item_id': itemId})
+          .toList();
+
+      await supabase
+          .from('cart_items')
+          .upsert(items, onConflict: 'user_id,item_id', ignoreDuplicates: true);
+
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error adding items to cart: $e');
+      }
     }
   }
 
-  void removeItem(String itemId) {
-    state = state.copyWith(
-      items: state.items.where((item) => item.id != itemId).toList(),
-    );
-    _saveCart();
+  Future<void> removeItem(String itemId) async {
+    final userId = ref.read(currentUserProvider)?.id;
+
+    if (userId == null) return;
+
+    try {
+      await supabase
+          .from('cart_items')
+          .delete()
+          .eq('user_id', userId)
+          .eq('item_id', itemId);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error removing item: $e');
+      }
+    }
   }
 
-  void clearCart() {
-    state = CartModel(items: []);
-    _saveCart();
+  Future<void> clearCart() async {
+    final userId = ref.read(currentUserProvider)?.id;
+
+    if (userId == null) return;
+
+    try {
+      await supabase.from('cart_items').delete().eq('user_id', userId);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error clearing cart: $e');
+      }
+    }
   }
-
-  void setDisk(DiskModel? disk) {
-    state = state.copyWith(selectedDisk: disk);
-    _saveCart();
-  }
-
-  void toggleDelivery(bool needed) {
-    state = state.copyWith(deliveryNeeded: needed);
-    _saveCart();
-  }
-
-  void toggleDiskOrdered(bool ordered) {
-    state = state.copyWith(diskOrdered: ordered);
-    _saveCart();
-  }
-
-  void setPaymentMethod(String method) {
-    state = state.copyWith(paymentMethod: method);
-    _saveCart();
-  }
-
-  bool isInCart(String itemId) {
-    return state.items.any((item) => item.id == itemId);
-  }
-
-  double get diskPrice => state.selectedDisk?.price ?? 0.0;
-
-  double get deliveryPrice =>
-      state.deliveryNeeded ? 50.0 : 0.0; // Fixed delivery price
 }
+
+final isInCartProvider = Provider.family<bool, String>((ref, itemId) {
+  final cart = ref.watch(cartProvider);
+
+  return cart.maybeWhen(
+    data: (items) => items.any((item) => item.id == itemId),
+    orElse: () => false,
+  );
+});
+
+final cartCategorySizesProvider = Provider<Map<String, double>>((ref) {
+  final cart = ref.watch(cartProvider);
+
+  return cart.maybeWhen(
+    data: (items) {
+      final Map<String, double> categorySizes = {};
+
+      for (final item in items) {
+        final category = item.category;
+        categorySizes[category] = (categorySizes[category] ?? 0) + item.size;
+      }
+
+      return categorySizes;
+    },
+    orElse: () => {},
+  );
+});
+
+final cartItemIdsProvider = Provider<List<String>>((ref) {
+  final cart = ref.watch(cartProvider);
+
+  return cart.maybeWhen(
+    data: (items) {
+      return items.map((item) => item.id).toList();
+    },
+    orElse: () => [],
+  );
+});
+
+final cartTotalSizeProvider = Provider<double>((ref) {
+  final cart = ref.watch(cartProvider);
+
+  return cart.maybeWhen(
+    data: (items) {
+      return items.fold<double>(0, (total, item) => total + item.size);
+    },
+    orElse: () => 0,
+  );
+});

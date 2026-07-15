@@ -72,22 +72,16 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
   Future<void> _reorder() async {
     setState(() => _loadingItems = true);
     try {
-      final itemsAsync = ref.read(itemsByIdsProvider(widget.order.itemsIds));
-      final items = itemsAsync.value ?? [];
-      
-      final cartNotifier = ref.read(cartProvider.notifier);
-      int addedCount = 0;
-      
-      for (final item in items) {
-        if (!cartNotifier.isInCart(item.id)) {
-          cartNotifier.addItem(item);
-          addedCount++;
-        }
-      }
-      
+      final cartNotifier = ref.read(cartControllerProvider);
+      cartNotifier.addItems(widget.order.itemsIds);
+
       if (mounted) {
-        if (addedCount > 0) {
-          AppToast.success('orders.reorder_success'.tr(args: [addedCount.toString()]));
+        if (widget.order.itemsIds.isNotEmpty) {
+          AppToast.success(
+            'orders.reorder_success'.tr(
+              args: [widget.order.itemsIds.length.toString()],
+            ),
+          );
         } else {
           AppToast.info('orders.reorder_all_in_cart'.tr());
         }
@@ -183,10 +177,6 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (widget.order.diskOrdered ||
-                        widget.order.deliveryOrdered)
-                      _buildServicesSection(),
-
                     if (widget.onStatusChange != null) ...[
                       _buildClientInfoSection(),
                       const SizedBox(height: 20),
@@ -257,7 +247,6 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
   }
 
   Widget _buildFooterActions() {
-    // No callback → just close button (user-facing dialog)
     if (widget.onStatusChange == null) {
       return Row(
         children: [
@@ -418,37 +407,6 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     );
   }
 
-  Widget _buildServicesSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'orders.services'.tr(),
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          children: [
-            if (widget.order.diskOrdered)
-              _buildServiceChip(
-                Icons.disc_full,
-                'orders.disk_included'.tr(),
-                Colors.purple,
-              ),
-            if (widget.order.deliveryOrdered)
-              _buildServiceChip(
-                Icons.delivery_dining,
-                'orders.delivery_included'.tr(),
-                Colors.blue,
-              ),
-          ],
-        ),
-        const SizedBox(height: 20),
-      ],
-    );
-  }
-
   Widget _buildClientInfoSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,32 +465,6 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     );
   }
 
-  Widget _buildServiceChip(IconData icon, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildPaymentDetails() {
     final globalAsync = ref.watch(globalVariablesProvider);
     return globalAsync.when(
@@ -540,28 +472,6 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'orders.payment_summary'.tr(),
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            const SizedBox(height: 12),
-            _buildSummaryRow(
-              'orders.payment_method'.tr(),
-              widget.order.paymentMethodLabel,
-            ),
-            if (_loadingItems)
-              _buildSummaryRow('order.total_size'.tr(), '...')
-            else
-              _buildSummaryRow(
-                'order.total_size'.tr(),
-                '${_totalItemsSize.toStringAsFixed(1)} GB',
-              ),
-            if (widget.order.diskOrdered && widget.order.selectedDisk != null)
-              _buildSummaryRow(
-                'order.disk'.tr(),
-                widget.order.selectedDisk!.englishName,
-              ),
-            const Divider(height: 16),
             _buildSummaryRow(
               'cart.subtotal'.tr(),
               '\$${(widget.order.total + widget.order.discount).toStringAsFixed(2)}',
@@ -569,16 +479,8 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
             if (widget.order.discount > 0) ...[
               Builder(
                 builder: (context) {
-                  final double diskP =
-                      (widget.order.diskOrdered &&
-                          widget.order.selectedDisk != null)
-                      ? widget.order.selectedDisk!.price
-                      : 0.0;
-                  final double delP = widget.order.deliveryOrdered
-                      ? globals.priceForDelivery.toDouble()
-                      : 0.0;
                   final double itemsBeforeDiscount =
-                      widget.order.total + widget.order.discount - diskP - delP;
+                      widget.order.total + widget.order.discount;
                   final double discountPct = itemsBeforeDiscount > 0
                       ? (widget.order.discount / itemsBeforeDiscount * 100)
                       : 0.0;

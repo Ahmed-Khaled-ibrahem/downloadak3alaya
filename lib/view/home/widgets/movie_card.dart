@@ -28,7 +28,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
     final isFavourite =
         favouritesAsync.value?.contains(widget.item.id) ?? false;
     final cart = ref.watch(cartProvider);
-    final isInCart = cart.items.any((item) => item.id == widget.item.id);
+    final isInCart = ref.read(isInCartProvider(widget.item.id));
 
     return RepaintBoundary(
       child: MouseRegion(
@@ -83,30 +83,22 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                               if (progress == null) return child;
                               return const LoadingIcon();
                             },
-                            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                              if (wasSynchronouslyLoaded || frame != null) {
-                                return child;
-                              }
-                              return const LoadingIcon();
-                            },
+                            frameBuilder:
+                                (
+                                  context,
+                                  child,
+                                  frame,
+                                  wasSynchronouslyLoaded,
+                                ) {
+                                  if (wasSynchronouslyLoaded || frame != null) {
+                                    return child;
+                                  }
+                                  return const LoadingIcon();
+                                },
                             errorBuilder: (context, error, stackTrace) {
                               return const Icon(Icons.movie, size: 50);
                             },
                           ),
-                          // Image.network(
-                          //   widget.item.image,
-                          //   fit: BoxFit.cover,
-                          //   height: double.infinity,
-                          //   width: double.infinity,
-                          //   cacheWidth: 480,
-                          //   loadingBuilder: (context, child, progress) {
-                          //     if (progress == null) return child;
-                          //     return LoadingIcon();
-                          //   },
-                          //   errorBuilder: (context, error, stackTrace) {
-                          //     return const Icon(Icons.movie, size: 50);
-                          //   },
-                          // ),
                           Positioned(
                             top: 8,
                             right: 8,
@@ -163,8 +155,8 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                   return;
                                 }
                                 ref
-                                    .read(favouritesProvider.notifier)
-                                    .toggleFavourite(widget.item.id);
+                                    .read(favouritesControllerProvider)
+                                    .toggle(widget.item.id);
                               },
                             ),
                           ),
@@ -187,12 +179,12 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                 }
                                 if (isInCart) {
                                   ref
-                                      .read(cartProvider.notifier)
+                                      .read(cartControllerProvider)
                                       .removeItem(widget.item.id);
                                 } else {
                                   ref
-                                      .read(cartProvider.notifier)
-                                      .addItem(widget.item);
+                                      .read(cartControllerProvider)
+                                      .addItem(widget.item.id);
                                 }
                               },
                               child: AnimatedContainer(

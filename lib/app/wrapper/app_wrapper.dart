@@ -28,7 +28,7 @@ class AppWrapperState extends ConsumerState<AppWrapper> {
         print('Event: $event');
       }
       if (session != null) {
-        ref.refresh(profileProvider);
+        ref.refresh(myProfileProvider);
         if (kDebugMode) {
           print('User logged in: ${session.user.email}');
         }

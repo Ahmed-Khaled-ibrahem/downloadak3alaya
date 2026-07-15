@@ -1,19 +1,11 @@
-import 'disk_model.dart';
-
 enum OrderStatus { pending, completed, cancelled }
-
-enum PaymentMethod { cash, wallet }
 
 class OrderModel {
   final int id;
   final String clientId;
   final List<String> itemsIds;
-  final DiskModel? selectedDisk;
   final DateTime createdAt;
   final DateTime? updatedAt;
-  final bool diskOrdered;
-  final bool deliveryOrdered;
-  final String paymentMethod;
   final OrderStatus status;
   final double total;
   final double discount;
@@ -22,34 +14,24 @@ class OrderModel {
     required this.id,
     required this.clientId,
     required this.itemsIds,
-    required this.selectedDisk,
     required this.createdAt,
     this.updatedAt,
-    required this.diskOrdered,
-    required this.deliveryOrdered,
-    required this.paymentMethod,
     required this.status,
     required this.total,
     required this.discount,
   });
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
-    final cartData = json['cart'] as Map<String, dynamic>? ?? {};
+    final orderItems = json['order_items'] as List<dynamic>? ?? [];
 
     return OrderModel(
       id: json['id'] as int,
-      clientId: json['clientId'] as String,
-      itemsIds: (cartData['itemsIds'] as List<dynamic>?)?.cast<String>() ?? [],
-      selectedDisk: cartData['selectedDisk'] != null
-          ? DiskModel.fromJson(cartData['selectedDisk'] as Map<String, dynamic>)
+      clientId: json['client_id'] as String,
+      itemsIds: orderItems.map((e) => e['item_id'] as String).toList(),
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'] as String)
           : null,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      updatedAt: json['updatedAt'] != null
-          ? DateTime.parse(json['updatedAt'] as String)
-          : null,
-      diskOrdered: json['diskOrdered'] as bool? ?? false,
-      deliveryOrdered: json['deliveryOrdered'] as bool? ?? false,
-      paymentMethod: json['paymentMethod'] as String? ?? 'cash',
       status: _parseStatus(json['status'] as String?),
       total: (json['total'] as num?)?.toDouble() ?? 0.0,
       discount: (json['discount'] as num?)?.toDouble() ?? 0.0,
@@ -79,13 +61,27 @@ class OrderModel {
     }
   }
 
-  String get paymentMethodLabel {
-    switch (paymentMethod) {
-      case 'wallet':
-        return 'Wallet';
-      case 'cash':
-      default:
-        return 'Cash';
-    }
+  String get statusValue => status.name;
+
+  OrderModel copyWith({
+    int? id,
+    String? clientId,
+    List<String>? itemsIds,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    OrderStatus? status,
+    double? total,
+    double? discount,
+  }) {
+    return OrderModel(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      itemsIds: itemsIds ?? this.itemsIds,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      status: status ?? this.status,
+      total: total ?? this.total,
+      discount: discount ?? this.discount,
+    );
   }
 }

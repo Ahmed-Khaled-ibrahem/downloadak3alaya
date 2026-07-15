@@ -1,7 +1,7 @@
+import 'package:downloadak3alaya/providers/favourites/favourites_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../providers/favourites/favourites_items_provider.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../footer/footer.dart';
@@ -13,7 +13,7 @@ class FavouritesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final itemsAsync = ref.watch(favouriteItemsProvider);
+    final itemsAsync = ref.watch(favouritesProvider);
     final isMobile = MediaQuery.of(context).size.width < 700;
 
     return Scaffold(

@@ -14,7 +14,7 @@ class OrdersHistoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ordersAsync = ref.watch(userOrdersProvider);
+    final ordersAsync = ref.watch(ordersProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark
         ? AppColors.darkBackground
