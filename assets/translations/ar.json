@@ -177,6 +177,7 @@
   "orders.payment_method": "طريقة الدفع",
   "orders.subtotal": "المجموع الفرعي",
   "orders.discount": "الخصم",
+  "orders.total_size": "الحجم الإجمالي",
   "orders.open_whatsapp": "فتح واتساب",
   "orders.status_pending": "معلق",
   "orders.status_completed": "مكتمل",
@@ -309,6 +310,8 @@
   "admin.client": "العميل: {}",
   "admin.last_updated": "آخر تحديث: {}",
   "admin.na": "غير متاح",
+  "admin.refresh": "تحديث",
+  "admin.refreshed": "تم تحديث البيانات بنجاح",
 
   "footer.phone": "الهاتف : {}",
   "footer.email": "{}",

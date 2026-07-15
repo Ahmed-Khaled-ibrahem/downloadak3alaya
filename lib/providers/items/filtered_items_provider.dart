@@ -1,4 +1,3 @@
-import 'package:downloadak3alaya/providers/items/stream_items_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../model/item_model.dart';
@@ -24,6 +23,7 @@ String normalizeArabic(String input) {
 
 final paginatedFindProvider = FutureProvider<List<ItemModel>>((ref) async {
   final filter = ref.watch(itemFilterProvider);
+  await Future.delayed(const Duration(milliseconds: 300));
   final client = Supabase.instance.client;
 
   var query = client.from('items').select();
@@ -67,6 +67,7 @@ final paginatedFindProvider = FutureProvider<List<ItemModel>>((ref) async {
 
 final totalItemsCountProvider = FutureProvider<int>((ref) async {
   final filter = ref.watch(itemFilterProvider);
+  await Future.delayed(const Duration(milliseconds: 300));
   final client = Supabase.instance.client;
 
   var query = client.from('items').select('*');

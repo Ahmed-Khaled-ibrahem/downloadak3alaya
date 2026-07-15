@@ -61,10 +61,14 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
   Future<void> _loadItemsSize() async {
     setState(() => _loadingItems = true);
     try {
-      final itemsAsync = ref.read(itemsByIdsProvider(widget.order.itemsIds));
-      final items = itemsAsync.value ?? [];
+      final itemsAsync = await ref.read(
+        itemsByIdsProvider(widget.order.itemsIds).future,
+      );
+      final items = itemsAsync;
       final totalSize = items.fold<double>(0.0, (sum, item) => sum + item.size);
       if (mounted) setState(() => _totalItemsSize = totalSize);
+    } catch (e) {
+      debugPrint(e.toString());
     } finally {
       if (mounted) setState(() => _loadingItems = false);
     }
@@ -166,7 +170,23 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                       ),
                     ],
                   ),
-                  _buildStatusBadge(_currentStatus),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.onStatusChange != null)
+                        IconButton(
+                          icon: const Icon(Icons.refresh_rounded, size: 20),
+                          tooltip: 'admin.refresh'.tr(),
+                          onPressed: () {
+                            _loadItemsSize();
+                            _loadClientProfile();
+                          },
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      _buildStatusBadge(_currentStatus),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -492,6 +512,13 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                 },
               ),
             ],
+            if (_loadingItems)
+              _buildSummaryRow('orders.total_size'.tr(), '...')
+            else
+              _buildSummaryRow(
+                'orders.total_size'.tr(),
+                '${_totalItemsSize.toStringAsFixed(1)} GB',
+              ),
             const Divider(height: 16),
             _buildSummaryRow(
               'order.total'.tr(),

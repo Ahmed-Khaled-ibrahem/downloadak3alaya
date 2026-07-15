@@ -2,24 +2,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../model/order_model.dart';
 
 class OrdersRepository {
-  static Future<List<OrderModel>> fetchUserOrders({int limit = 10}) async {
-    final user = Supabase.instance.client.auth.currentUser;
-    if (user == null) {
-      throw Exception('User not authenticated');
-    }
-
-    final response = await Supabase.instance.client
-        .from('orders')
-        .select()
-        .eq('client_id', user.id)
-        .order('created_at', ascending: false)
-        .limit(limit);
-
-    return (response as List<dynamic>)
-        .map((json) => OrderModel.fromJson(json as Map<String, dynamic>))
-        .toList();
-  }
-
   static Future<List<OrderModel>> fetchAllOrders({
     List<OrderStatus>? statuses,
     String? orderId,
@@ -27,7 +9,9 @@ class OrdersRepository {
     int? limit,
   }) async {
     // Start building the filter query
-    var query = Supabase.instance.client.from('orders').select();
+    var query = Supabase.instance.client
+        .from('orders')
+        .select('*, order_items(item_id)');
 
     if (statuses != null && statuses.isNotEmpty) {
       query = query.inFilter('status', statuses.map((e) => e.name).toList());
@@ -71,26 +55,5 @@ class OrdersRepository {
           'updated_at': DateTime.now().toIso8601String(),
         })
         .eq('id', orderId);
-  }
-
-  static Future<OrderModel> createOrder(OrderModel order) async {
-    final cartData = {
-      'itemsIds': order.itemsIds,
-    };
-
-    final response = await Supabase.instance.client
-        .from('orders')
-        .insert({
-          'client_id': order.clientId,
-          'cart': cartData,
-          'status': order.status.name,
-          'total': order.total,
-          'discount': order.discount,
-          'created_at': order.createdAt.toIso8601String(),
-        })
-        .select()
-        .single();
-
-    return OrderModel.fromJson(response);
   }
 }

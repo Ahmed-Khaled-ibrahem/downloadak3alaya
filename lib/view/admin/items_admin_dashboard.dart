@@ -7,7 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/helpers/app_toast.dart';
 import '../../model/item_model.dart';
+import '../../providers/earnings/earnings_provider.dart';
+import '../../providers/global/global_provider.dart';
 import '../../providers/items/filter_provider.dart';
+import '../../providers/items/filtered_items_provider.dart';
+import '../../providers/items/states_provider.dart';
+import '../../providers/items/stream_items_provider.dart';
+import '../../providers/orders/admin_orders_provider.dart';
 import '../../repo/items_repo.dart';
 import 'colors.dart';
 import 'global_page.dart';
@@ -196,9 +202,9 @@ class _AdminPageState extends ConsumerState<AdminPage>
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       decoration: BoxDecoration(
@@ -209,7 +215,6 @@ class _Header extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Logo + title
           IconButton(
             onPressed: () {
               context.go('/home');
@@ -253,6 +258,21 @@ class _Header extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const Spacer(),
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded, color: AdminColors.textSecondary),
+            tooltip: 'admin.refresh'.tr(),
+            onPressed: () {
+              ref.invalidate(statsProvider);
+              ref.invalidate(adminOrdersProvider);
+              ref.invalidate(earningsProvider);
+              ref.invalidate(paginatedFindProvider);
+              ref.invalidate(totalItemsCountProvider);
+              ref.invalidate(frequentItemsFutureProvider);
+              ref.invalidate(globalVariablesProvider);
+              AppToast.info('admin.refreshed'.tr());
+            },
           ),
         ],
       ),

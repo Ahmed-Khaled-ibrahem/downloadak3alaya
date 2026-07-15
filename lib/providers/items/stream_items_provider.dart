@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../model/item_model.dart';
 
 final recentItemsFutureProvider = FutureProvider<List<ItemModel>>((ref) async {
+  ref.keepAlive();
   final res = await Supabase.instance.client
       .from('items')
       .select()
@@ -12,6 +13,7 @@ final recentItemsFutureProvider = FutureProvider<List<ItemModel>>((ref) async {
 });
 
 final mostOrderedFutureProvider = FutureProvider<List<ItemModel>>((ref) async {
+  ref.keepAlive();
   final res = await Supabase.instance.client
       .from('items')
       .select()
@@ -23,6 +25,7 @@ final mostOrderedFutureProvider = FutureProvider<List<ItemModel>>((ref) async {
 final frequentItemsFutureProvider = FutureProvider<List<ItemModel>>((
   ref,
 ) async {
+  ref.keepAlive();
   final event = await Supabase.instance.client
       .from('frequent_items')
       .select('id');

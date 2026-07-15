@@ -177,6 +177,7 @@
   "orders.payment_method": "Payment Method",
   "orders.subtotal": "Subtotal",
   "orders.discount": "Discount",
+  "orders.total_size": "Total Size",
   "orders.open_whatsapp": "Open WhatsApp",
   "orders.status_pending": "Pending",
   "orders.status_completed": "Completed",
@@ -329,6 +330,8 @@
   "admin.client": "Client: {}",
   "admin.last_updated": "Last updated: {}",
   "admin.na": "N/A",
+  "admin.refresh": "Refresh",
+  "admin.refreshed": "Data refreshed successfully",
 
   "common.error": "Error: {}",
   "common.loading": "Loading...",
