@@ -37,6 +37,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
   bool _loadingProfile = false;
   double _totalItemsSize = 0.0;
   bool _loadingItems = false;
+  int _cartItemsLength = 0;
 
   @override
   void initState() {
@@ -65,6 +66,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         itemsByIdsProvider(widget.order.itemsIds).future,
       );
       final items = itemsAsync;
+      _cartItemsLength = items.length;
       final totalSize = items.fold<double>(0.0, (sum, item) => sum + item.size);
       if (mounted) setState(() => _totalItemsSize = totalSize);
     } catch (e) {
@@ -220,9 +222,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                           icon: const Icon(Icons.grid_view_rounded, size: 20),
                           label: Text('orders.view_details'.tr()),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).primaryColor.withOpacity(0.1),
+                            backgroundColor: Colors.white.withOpacity(0.6),
                             foregroundColor: Theme.of(context).primaryColor,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -491,6 +491,22 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (_loadingItems)
+              _buildSummaryRow('orders.total_size'.tr(), '...')
+            else
+              _buildSummaryRow(
+                'orders.total_size'.tr(),
+                '${_totalItemsSize.toStringAsFixed(1)} GB',
+              ),
+            // count
+            if (_loadingItems)
+              _buildSummaryRow('admin.total_items'.tr(), '...')
+            else
+              _buildSummaryRow(
+                'admin.total_items'.tr(),
+                '$_cartItemsLength',
+              ),
+            const Divider(height: 16),
             _buildSummaryRow(
               'cart.subtotal'.tr(),
               '\$${(widget.order.total + widget.order.discount).toStringAsFixed(2)}',
@@ -512,13 +528,6 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                 },
               ),
             ],
-            if (_loadingItems)
-              _buildSummaryRow('orders.total_size'.tr(), '...')
-            else
-              _buildSummaryRow(
-                'orders.total_size'.tr(),
-                '${_totalItemsSize.toStringAsFixed(1)} GB',
-              ),
             const Divider(height: 16),
             _buildSummaryRow(
               'order.total'.tr(),

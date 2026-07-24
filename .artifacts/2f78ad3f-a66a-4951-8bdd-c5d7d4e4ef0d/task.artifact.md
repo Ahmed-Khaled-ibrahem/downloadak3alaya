@@ -1,5 +1,0 @@
-- [x] Fix `ConfirmOrderDialog` crash
-    - [x] Update `build` method to unwrap `cartProvider`
-    - [x] Refactor `_buildConfirmationSection` to use `List<ItemModel>`
-    - [x] Update `_confirmOrder` logic
-- [x] Verify changes in UI

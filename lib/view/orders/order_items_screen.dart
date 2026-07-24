@@ -82,13 +82,13 @@ class OrderItemsScreen extends ConsumerWidget {
     // Compact responsive column count
     int crossAxisCount = 2;
     if (width > 1600) {
-      crossAxisCount = 7;
+      crossAxisCount = 9;
     } else if (width > 1200) {
-      crossAxisCount = 6;
+      crossAxisCount = 8;
     } else if (width > 900) {
-      crossAxisCount = 5;
+      crossAxisCount = 6;
     } else if (width > 700) {
-      crossAxisCount = 4;
+      crossAxisCount = 5;
     } else if (width > 500) {
       crossAxisCount = 3;
     }
@@ -160,30 +160,42 @@ class OrderItemsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        item.title,
-                        style: AppTextStyles.bodyLarge.copyWith(
-                          color: textPrimary,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: FittedBox(
+                          child: Text(
+                            item.title,
+                            style: AppTextStyles.bodyLarge.copyWith(
+                              color: textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        '${item.year} • ${item.category}',
-                        style: TextStyle(
-                          color: textSecondary,
-                          overflow: TextOverflow.ellipsis,
+                      Expanded(
+                        child: FittedBox(
+                          child: Text(
+                            '${item.year} • ${item.category}',
+                            style: TextStyle(
+                              color: textSecondary,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            maxLines: 1,
+                          ),
                         ),
-                        maxLines: 1,
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        '${item.size.toStringAsFixed(1)} GB',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: FittedBox(
+                          child: Text(
+                            '${item.size.toStringAsFixed(1)} GB',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
                     ],

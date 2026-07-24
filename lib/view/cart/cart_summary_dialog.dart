@@ -129,12 +129,12 @@ class CartSummaryDialog extends ConsumerWidget {
                             textSecondary: textSecondary,
                           ),
                           const SizedBox(height: 20),
-                          _buildSectionHeader(
-                            'cart.payment_method'.tr(),
-                            textTertiary: textTertiary,
-                            borderColor: borderColor,
-                          ),
-                          const SizedBox(height: 10),
+                          // _buildSectionHeader(
+                          //   'cart.payment_method'.tr(),
+                          //   textTertiary: textTertiary,
+                          //   borderColor: borderColor,
+                          // ),
+                          // const SizedBox(height: 10),
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(

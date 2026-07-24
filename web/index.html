@@ -1,30 +1,138 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <script>
+        (function() {
+          var ua = navigator.userAgent || navigator.vendor || window.opera;
+          var isFacebookIAB = /FBAN|FBAV|Instagram|Line\//i.test(ua);
 
-  <base href="$FLUTTER_BASE_HREF">
+          if (isFacebookIAB) {
+            var isAndroid = /android/i.test(ua);
 
-  <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport"
+            if (isAndroid) {
+              // Force-open in Chrome via Android intent
+              var target = window.location.href.replace(/^https?:\/\//, '');
+              window.location.href = 'intent://' + target + '#Intent;scheme=https;package=com.android.chrome;end';
+            }
+
+            // Always show this as a fallback (covers iOS, and Android if intent fails)
+            document.write(`
+              <div style="
+                position:fixed; inset:0; background:#fff; z-index:999999;
+                display:flex; align-items:center; justify-content:center;
+                padding:2rem; text-align:center; font-family:sans-serif;">
+                <div>
+                  <p style="font-size:1.15rem; margin-bottom:1rem; color:#111;">
+                    Please tap <strong>••• </strong> at the top right and choose
+                    <strong>"Open in Browser"</strong> to continue.
+                  </p>
+                </div>
+              </div>
+            `);
+
+            // Stop Flutter from loading at all inside the IAB
+            window.stop();
+          }
+        })();
+    </script>
+    <script>
+        (async function checkForUpdate() {
+          console.log('%c[VersionCheck] Starting check...', 'color: #2196F3; font-weight: bold;');
+
+          if (sessionStorage.getItem('version_check_reloaded')) {
+            console.log('[VersionCheck] Already reloaded once this session — skipping to avoid loop.');
+            return;
+          }
+
+          try {
+            const res = await fetch('version', { cache: 'no-store' });
+            console.log('[VersionCheck] Fetch status:', res.status);
+
+            const data = await res.json();
+            console.log('[VersionCheck] version.json contents:', data);
+
+            const newVersion = data.build_number || data.version;
+            console.log('[VersionCheck] Parsed newVersion:', newVersion);
+
+            if (!newVersion) {
+              console.warn('[VersionCheck] No usable version field found — aborting check.');
+              return;
+            }
+
+            let storedVersion;
+            try {
+              storedVersion = localStorage.getItem('app_build_version');
+              console.log('[VersionCheck] storedVersion from localStorage:', storedVersion);
+            } catch (e) {
+              console.error('[VersionCheck] localStorage read failed:', e);
+              return;
+            }
+
+            if (storedVersion && String(storedVersion) !== String(newVersion)) {
+              console.log('%c[VersionCheck] MISMATCH — clearing caches and reloading.', 'color: orange; font-weight: bold;', {storedVersion, newVersion});
+
+              if ('serviceWorker' in navigator) {
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                console.log('[VersionCheck] Found service worker registrations:', registrations.length);
+                for (const reg of registrations) {
+                  await reg.unregister();
+                  console.log('[VersionCheck] Unregistered SW:', reg);
+                }
+              }
+
+              if ('caches' in window) {
+                const keys = await caches.keys();
+                console.log('[VersionCheck] Cache Storage keys found:', keys);
+                await Promise.all(keys.map(key => caches.delete(key)));
+                console.log('[VersionCheck] Cache Storage cleared.');
+              }
+
+              try {
+                localStorage.setItem('app_build_version', newVersion);
+                console.log('[VersionCheck] Updated localStorage to newVersion:', newVersion);
+              } catch (e) {
+                console.error('[VersionCheck] Failed to write localStorage:', e);
+              }
+
+              sessionStorage.setItem('version_check_reloaded', '1');
+              console.log('%c[VersionCheck] Reloading now...', 'color: red; font-weight: bold;');
+              window.location.reload();
+              return;
+            }
+
+            console.log('[VersionCheck] No mismatch — versions match or no stored version yet.');
+            try {
+              localStorage.setItem('app_build_version', newVersion);
+              console.log('[VersionCheck] Set initial/confirmed version in localStorage:', newVersion);
+            } catch (e) {
+              console.error('[VersionCheck] Failed to write localStorage:', e);
+            }
+          } catch (e) {
+            console.error('[VersionCheck] Fetch/parse failed:', e);
+          }
+        })();
+    </script>
+    <base href="/">
+
+    <meta charset="UTF-8">
+    <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+    <meta name="viewport"
           content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <meta name="description" content="A new Flutter project.">
+    <meta name="description" content="A new Flutter project.">
 
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="downloadak3alaya">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+    <!-- iOS meta tags & icons -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="downloadak3alaya">
+    <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>downloadak3alaya</title>
+    <title>downloadak3alaya</title>
 
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+<script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
-
-

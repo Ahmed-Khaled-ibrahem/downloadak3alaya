@@ -44,16 +44,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       );
     },
     routes: [
+      GoRoute(
+        path: '/',
+        name: 'splash',
+        pageBuilder: (context, state) =>
+            _fadePage(state: state, child: const SplashScreen()),
+      ),
       ShellRoute(
         builder: (context, state, child) => AppWrapper(child: child),
         routes: [
-          GoRoute(
-            path: '/',
-            name: 'splash',
-            pageBuilder: (context, state) =>
-                _fadePage(state: state, child: const SplashScreen()),
-            // builder: (context, state) => const SplashScreen(),
-          ),
           GoRoute(
             path: '/home',
             name: 'home',

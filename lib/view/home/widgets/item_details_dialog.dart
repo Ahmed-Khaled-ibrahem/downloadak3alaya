@@ -306,7 +306,9 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      widget.item.rate.toString(),
+                                      widget.item.rate.toString() == '0'
+                                          ? '--'
+                                          : widget.item.rate.toString(),
                                       style: const TextStyle(
                                         color: Colors.amber,
                                         fontWeight: FontWeight.bold,
