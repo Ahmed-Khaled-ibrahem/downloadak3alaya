@@ -7,6 +7,7 @@ import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/order_model.dart';
 import '../../providers/orders/orders_provider.dart';
+import '../cart/floating_cart_button.dart';
 import 'order_details_dialog.dart';
 
 class OrdersHistoryScreen extends ConsumerWidget {
@@ -32,6 +33,7 @@ class OrdersHistoryScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: bgColor,
+      floatingActionButton: const FloatingCartButton(),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

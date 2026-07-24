@@ -1,5 +1,6 @@
 import 'package:downloadak3alaya/const/items_categories.dart';
 import 'package:downloadak3alaya/model/item_model.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -346,7 +347,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                     ),
                   ),
                   Text(
-                    "${widget.item.year} • ${_getCategory(widget.item.category, false)}",
+                    "${widget.item.year} • ${_getCategory(widget.item.category, context.locale.languageCode == 'ar')}",
                     style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                   const SizedBox(height: 4),

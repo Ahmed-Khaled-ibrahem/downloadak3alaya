@@ -1,4 +1,6 @@
 import 'dart:ui';
+import 'package:downloadak3alaya/const/items_categories.dart';
+import 'package:downloadak3alaya/const/items_subcategories.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,68 +76,75 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                     // Hero Image Area
                     Stack(
                       children: [
-                        if (showCarousel)
-                          SizedBox(
-                            height: isMobile ? 250 : 400,
-                            width: double.infinity,
-                            child: GestureDetector(
-                              onHorizontalDragEnd: (details) {
-                                if (details.primaryVelocity == null) return;
-                                if (details.primaryVelocity! > 0) {
-                                  if (_currentIndex > 0) {
-                                    _pageController.previousPage(
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      curve: Curves.easeInOut,
-                                    );
-                                  }
-                                } else {
-                                  if (_currentIndex <
-                                      widget.item.images.length - 1) {
-                                    _pageController.nextPage(
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      curve: Curves.easeInOut,
-                                    );
-                                  }
-                                }
-                              },
-                              child: PageView.builder(
-                                controller: _pageController,
-                                onPageChanged: (index) {
-                                  setState(() {
-                                    _currentIndex = index;
-                                  });
-                                },
-                                itemCount: widget.item.images.length,
-                                itemBuilder: (context, index) {
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      image: DecorationImage(
-                                        image: NetworkImage(
-                                          widget.item.images[index],
-                                        ),
-                                        fit: BoxFit.cover,
-                                      ),
+                        GestureDetector(
+                          onTap: () {
+                            final String currentImgUrl = showCarousel && widget.item.images.isNotEmpty
+                                ? widget.item.images[_currentIndex]
+                                : widget.item.image;
+                            _showFullScreenImage(context, currentImgUrl);
+                          },
+                          child: showCarousel
+                              ? SizedBox(
+                                  height: isMobile ? 250 : 400,
+                                  width: double.infinity,
+                                  child: GestureDetector(
+                                    onHorizontalDragEnd: (details) {
+                                      if (details.primaryVelocity == null) return;
+                                      if (details.primaryVelocity! > 0) {
+                                        if (_currentIndex > 0) {
+                                          _pageController.previousPage(
+                                            duration: const Duration(
+                                              milliseconds: 300,
+                                            ),
+                                            curve: Curves.easeInOut,
+                                          );
+                                        }
+                                      } else {
+                                        if (_currentIndex <
+                                            widget.item.images.length - 1) {
+                                          _pageController.nextPage(
+                                            duration: const Duration(
+                                              milliseconds: 300,
+                                            ),
+                                            curve: Curves.easeInOut,
+                                          );
+                                        }
+                                      }
+                                    },
+                                    child: PageView.builder(
+                                      controller: _pageController,
+                                      onPageChanged: (index) {
+                                        setState(() {
+                                          _currentIndex = index;
+                                        });
+                                      },
+                                      itemCount: widget.item.images.length,
+                                      itemBuilder: (context, index) {
+                                        return Container(
+                                          decoration: BoxDecoration(
+                                            image: DecorationImage(
+                                              image: NetworkImage(
+                                                widget.item.images[index],
+                                              ),
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
-                                  );
-                                },
-                              ),
-                            ),
-                          )
-                        else
-                          Container(
-                            height: isMobile ? 250 : 400,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              image: DecorationImage(
-                                image: NetworkImage(widget.item.image),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
+                                  ),
+                                )
+                              : Container(
+                                  height: isMobile ? 250 : 400,
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(
+                                    image: DecorationImage(
+                                      image: NetworkImage(widget.item.image),
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                        ),
                         Container(
                           height: isMobile ? 250 : 400,
                           decoration: BoxDecoration(
@@ -250,6 +259,29 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                         ],
                         Positioned(
                           top: 16,
+                          left: 16,
+                          child: IconButton(
+                            onPressed: () {
+                              final String currentImgUrl =
+                                  showCarousel && widget.item.images.isNotEmpty
+                                      ? widget.item.images[_currentIndex]
+                                      : widget.item.image;
+                              _showFullScreenImage(context, currentImgUrl);
+                            },
+                            icon: const Icon(
+                              Icons.fullscreen_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                            tooltip: 'Full Screen Image',
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.black54,
+                              padding: const EdgeInsets.all(8),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: 16,
                           right: 16,
                           child: IconButton(
                             onPressed: () => context.pop(),
@@ -327,9 +359,18 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                             spacing: 12,
                             runSpacing: 12,
                             children: [
-                              _buildMetaTag(widget.item.category, Colors.red),
                               _buildMetaTag(
-                                widget.item.subCategory,
+                                _getCategoryName(
+                                  widget.item.category,
+                                  context.locale.languageCode == 'ar',
+                                ),
+                                Colors.red,
+                              ),
+                              _buildMetaTag(
+                                _getSubCategoryName(
+                                  widget.item.subCategory,
+                                  context.locale.languageCode == 'ar',
+                                ),
                                 Colors.blue,
                               ),
                               _buildMetaTag(widget.item.quality, Colors.green),
@@ -490,5 +531,86 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
         ),
       ),
     );
+  }
+
+  void _showFullScreenImage(BuildContext context, String imageUrl) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.92),
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: EdgeInsets.zero,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            InteractiveViewer(
+              minScale: 0.5,
+              maxScale: 4.0,
+              child: SizedBox(
+                width: MediaQuery.of(context).size.width,
+                height: MediaQuery.of(context).size.height,
+                child: Image.network(
+                  imageUrl,
+                  fit: BoxFit.contain,
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+                    return const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    );
+                  },
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: Icon(Icons.broken_image, color: Colors.white, size: 64),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 24,
+              right: 24,
+              child: IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black54,
+                  padding: const EdgeInsets.all(12),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _getCategoryName(String category, bool isArabic) {
+    final ItemsCategories cat = ItemsCategories.values.firstWhere(
+      (element) => element.name == category,
+      orElse: () => ItemsCategories.hindiMovies,
+    );
+    return isArabic ? cat.nameAr : cat.nameEn;
+  }
+
+  String _getSubCategoryName(String subCategory, bool isArabic) {
+    if (subCategory.isEmpty) return subCategory;
+    
+    // An item may have multiple comma-separated subcategories e.g. "action,drama"
+    final List<String> parts = subCategory.split(',');
+    final List<String> translatedParts = parts.map((part) {
+      final String cleanSub = part.trim().toLowerCase();
+      if (cleanSub.isEmpty) return part.trim();
+      try {
+        final ItemsSubCategories sub = ItemsSubCategories.values.firstWhere(
+          (element) =>
+              element.name.toLowerCase() == cleanSub ||
+              element.nameEn.toLowerCase() == cleanSub ||
+              element.nameAr.toLowerCase() == cleanSub,
+        );
+        return isArabic ? sub.nameAr : sub.nameEn;
+      } catch (_) {
+        return part.trim();
+      }
+    }).toList();
+
+    return translatedParts.join(', ');
   }
 }

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/helpers/app_toast.dart';
@@ -1377,36 +1378,42 @@ class _ImageLinkPreview extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.broken_image_rounded,
-                          color: AdminColors.error,
-                          size: 32,
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Invalid or broken link',
-                          style: TextStyle(
+              child: InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: url));
+                  AppToast.info('Image URL copied to clipboard');
+                },
+                child: Image.network(
+                  url,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.broken_image_rounded,
                             color: AdminColors.error,
-                            fontSize: 10,
-                            fontFamily: 'DM Sans',
+                            size: 32,
                           ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                loadingBuilder: (context, child, progress) {
-                  if (progress == null) return child;
-                  return LoadingIcon();
-                },
+                          SizedBox(height: 4),
+                          Text(
+                            'Invalid or broken link',
+                            style: TextStyle(
+                              color: AdminColors.error,
+                              fontSize: 10,
+                              fontFamily: 'DM Sans',
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+                    return LoadingIcon();
+                  },
+                ),
               ),
             ),
             Positioned(
@@ -1643,10 +1650,16 @@ class _ImagePreviewCard extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+              child: InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: url));
+                  AppToast.info('Image URL copied to clipboard');
+                },
+                child: Image.network(
+                  url,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                ),
               ),
             ),
             Positioned(

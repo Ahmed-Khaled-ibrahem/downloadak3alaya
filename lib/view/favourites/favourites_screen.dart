@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
+import '../cart/floating_cart_button.dart';
 import '../footer/footer.dart';
 import '../nav_bar/nav_bar.dart';
 import '../home/widgets/movie_card.dart';
@@ -17,6 +18,7 @@ class FavouritesScreen extends ConsumerWidget {
     final isMobile = MediaQuery.of(context).size.width < 700;
 
     return Scaffold(
+      floatingActionButton: const FloatingCartButton(),
       body: SingleChildScrollView(
         child: Column(
           children: [
