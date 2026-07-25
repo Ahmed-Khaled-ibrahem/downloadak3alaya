@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../app/theme/theme_provider.dart';
 import '../login/login_dialog.dart';
 import '../profile/profile_screen.dart';
 
@@ -20,7 +21,7 @@ class NavBar extends ConsumerWidget {
       stream: Supabase.instance.client.auth.onAuthStateChange,
       builder: (context, snapshot) {
         final User? currentUser = Supabase.instance.client.auth.currentUser;
-        return _buildNavBar(context, isMobile, theme, currentUser);
+        return _buildNavBar(context, isMobile, theme, currentUser, ref);
       },
     );
   }
@@ -30,6 +31,7 @@ class NavBar extends ConsumerWidget {
     bool isMobile,
     ThemeData theme,
     User? currentUser,
+    WidgetRef ref,
   ) {
     return Container(
       padding: EdgeInsets.symmetric(
@@ -61,7 +63,7 @@ class NavBar extends ConsumerWidget {
                         fontSize: isMobile ? 14 : 30,
                         fontWeight: FontWeight.w900,
                         overflow: TextOverflow.ellipsis,
-                        color: Colors.black,
+                        color: theme.colorScheme.onSurface,
                         letterSpacing: 0.2,
                       ),
                     ),
@@ -73,6 +75,9 @@ class NavBar extends ConsumerWidget {
               children: [
                 // Language Toggle
                 _buildLanguageToggle(context),
+                const SizedBox(width: 8),
+                // Theme Toggle
+                _buildThemeToggle(context, ref),
                 const SizedBox(width: 8),
                 if (!onlyLogo) ...[
                   // Favourites Button
@@ -97,6 +102,7 @@ class NavBar extends ConsumerWidget {
 
   Widget _buildLanguageToggle(BuildContext context) {
     final bool isArabic = context.locale.languageCode == 'ar';
+    final theme = Theme.of(context);
     return TextButton(
       onPressed: () async {
         if (isArabic) {
@@ -107,11 +113,11 @@ class NavBar extends ConsumerWidget {
         context.go('/');
       },
       style: TextButton.styleFrom(
-        foregroundColor: Colors.black,
-        backgroundColor: Colors.white.withOpacity(0.1),
+        foregroundColor: theme.colorScheme.onSurface,
+        backgroundColor: theme.colorScheme.surface.withOpacity(0.1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Colors.white24),
+          side: BorderSide(color: theme.colorScheme.outline.withOpacity(0.3)),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
@@ -120,6 +126,31 @@ class NavBar extends ConsumerWidget {
         style: const TextStyle(
           fontWeight: FontWeight.bold,
           fontSize: 14,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThemeToggle(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final themeMode = ref.watch(themeModeProvider);
+    final isDark = themeMode == ThemeMode.dark ||
+        (themeMode == ThemeMode.system &&
+            MediaQuery.of(context).platformBrightness == Brightness.dark);
+    
+    return IconButton(
+      onPressed: () {
+        final newMode = isDark ? ThemeMode.light : ThemeMode.dark;
+        ref.read(themeModeProvider.notifier).setThemeMode(newMode);
+      },
+      icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+      tooltip: isDark ? 'Light Mode' : 'Dark Mode',
+      style: IconButton.styleFrom(
+        foregroundColor: theme.colorScheme.onSurface,
+        backgroundColor: theme.colorScheme.surface.withOpacity(0.1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: theme.colorScheme.outline.withOpacity(0.3)),
         ),
       ),
     );
@@ -134,9 +165,9 @@ class NavBar extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
+        color: theme.colorScheme.surface.withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white24),
+        border: Border.all(color: theme.colorScheme.outline.withOpacity(0.3)),
       ),
       child: InkWell(
         onTap: () {

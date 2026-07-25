@@ -25,8 +25,7 @@ class App extends ConsumerWidget {
         localizationsDelegates: context.localizationDelegates,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
-        // themeMode: themeMode,
-        themeMode: ThemeMode.light,
+        themeMode: themeMode,
         routerConfig: router,
       ),
     );
