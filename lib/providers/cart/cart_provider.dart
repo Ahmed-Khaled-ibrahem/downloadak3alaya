@@ -1,11 +1,16 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../model/item_model.dart';
 import '../auth/auth_provider.dart';
-import 'dart:async';
 
-final cartProvider = StreamProvider<List<ItemModel>>((ref) {
+const cartPageSize = 24;
+
+final cartPageProvider = StateProvider<int>((ref) => 1);
+
+final cartIdsProvider = StreamProvider<List<String>>((ref) {
   final userId = ref.watch(currentUserProvider.select((u) => u?.id));
 
   if (userId == null) {
@@ -13,34 +18,35 @@ final cartProvider = StreamProvider<List<ItemModel>>((ref) {
   }
 
   final supabase = Supabase.instance.client;
-  final controller = StreamController<List<ItemModel>>();
+  final controller = StreamController<List<String>>();
 
-  Future<void> fetchCart() async {
+  Future<void> fetchCartIds() async {
     try {
       final data = await supabase
           .from('cart_items')
-          .select('item_id, added_at, items(*)')
+          .select('item_id')
           .eq('user_id', userId)
           .order('added_at');
 
-      final items = (data as List)
-          .map(
-            (row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>),
-          )
+      final ids = (data as List)
+          .map((row) => row['item_id'] as String)
           .toList();
 
       if (!controller.isClosed) {
-        controller.add(items);
+        controller.add(ids);
       }
     } catch (e) {
+      if (kDebugMode) {
+        print('Error fetching cart ids: $e');
+      }
+
       if (!controller.isClosed) {
         controller.add([]);
       }
     }
   }
 
-  // Initial load
-  fetchCart();
+  fetchCartIds();
 
   final channel = supabase
       .channel('cart_items:$userId')
@@ -57,8 +63,7 @@ final cartProvider = StreamProvider<List<ItemModel>>((ref) {
           if (kDebugMode) {
             print('Cart realtime: ${payload.eventType}');
           }
-
-          await fetchCart();
+          await fetchCartIds();
         },
       )
       .subscribe();
@@ -69,6 +74,60 @@ final cartProvider = StreamProvider<List<ItemModel>>((ref) {
   });
 
   return controller.stream;
+});
+
+final paginatedCartProvider = FutureProvider<List<ItemModel>>((ref) async {
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  final page = ref.watch(cartPageProvider);
+  ref.watch(cartIdsProvider);
+
+  if (userId == null) {
+    return [];
+  }
+
+  final from = (page - 1) * cartPageSize;
+  final to = from + cartPageSize - 1;
+
+  final data = await Supabase.instance.client
+      .from('cart_items')
+      .select('item_id, added_at, items(*)')
+      .eq('user_id', userId)
+      .order('added_at')
+      .range(from, to);
+
+  return (data as List)
+      .map((row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>))
+      .toList();
+});
+
+final cartSummaryProvider = FutureProvider<List<ItemModel>>((ref) async {
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  ref.watch(cartIdsProvider);
+
+  if (userId == null) {
+    return [];
+  }
+
+  final data = await Supabase.instance.client
+      .from('cart_items')
+      .select('item_id, items(id, size, category)')
+      .eq('user_id', userId)
+      .order('added_at');
+
+  return (data as List)
+      .map((row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>))
+      .toList();
+});
+
+final cartCountProvider = Provider<int>((ref) {
+  return ref.watch(
+    cartIdsProvider.select(
+      (asyncValue) => asyncValue.maybeWhen(
+        data: (ids) => ids.length,
+        orElse: () => 0,
+      ),
+    ),
+  );
 });
 
 final cartControllerProvider = Provider<CartController>((ref) {
@@ -150,6 +209,7 @@ class CartController {
 
     try {
       await supabase.from('cart_items').delete().eq('user_id', userId);
+      ref.read(cartPageProvider.notifier).state = 1;
     } catch (e) {
       if (kDebugMode) {
         print('Error clearing cart: $e');
@@ -159,51 +219,56 @@ class CartController {
 }
 
 final isInCartProvider = Provider.family<bool, String>((ref, itemId) {
-  final cart = ref.watch(cartProvider.select((asyncValue) => 
-    asyncValue.maybeWhen(
-      data: (items) => items.map((item) => item.id).toSet(),
-      orElse: () => <String>{},
-    )
-  ));
+  final cartIds = ref.watch(
+    cartIdsProvider.select(
+      (asyncValue) => asyncValue.maybeWhen(
+        data: (ids) => ids.toSet(),
+        orElse: () => <String>{},
+      ),
+    ),
+  );
 
-  return cart.contains(itemId);
+  return cartIds.contains(itemId);
 });
 
 final cartCategorySizesProvider = Provider<Map<String, double>>((ref) {
-  final cart = ref.watch(cartProvider.select((asyncValue) => 
-    asyncValue.maybeWhen(
-      data: (items) => items,
-      orElse: () => <ItemModel>[],
-    )
-  ));
+  final items = ref.watch(
+    cartSummaryProvider.select(
+      (asyncValue) => asyncValue.maybeWhen(
+        data: (items) => items,
+        orElse: () => <ItemModel>[],
+      ),
+    ),
+  );
 
   final Map<String, double> categorySizes = {};
-  for (final item in cart) {
-    final category = item.category;
-    categorySizes[category] = (categorySizes[category] ?? 0) + item.size;
+  for (final item in items) {
+    categorySizes[item.category] =
+        (categorySizes[item.category] ?? 0) + item.size;
   }
 
   return categorySizes;
 });
 
 final cartItemIdsProvider = Provider<List<String>>((ref) {
-  final cart = ref.watch(cartProvider.select((asyncValue) => 
-    asyncValue.maybeWhen(
-      data: (items) => items.map((item) => item.id).toList(),
-      orElse: () => <String>[],
-    )
-  ));
-
-  return cart;
+  return ref.watch(
+    cartIdsProvider.select(
+      (asyncValue) => asyncValue.maybeWhen(
+        data: (ids) => ids,
+        orElse: () => <String>[],
+      ),
+    ),
+  );
 });
 
 final cartTotalSizeProvider = Provider<double>((ref) {
-  final cart = ref.watch(cartProvider.select((asyncValue) => 
-    asyncValue.maybeWhen(
-      data: (items) => items.fold<double>(0, (total, item) => total + item.size),
-      orElse: () => 0.0,
-    )
-  ));
-
-  return cart;
+  return ref.watch(
+    cartSummaryProvider.select(
+      (asyncValue) => asyncValue.maybeWhen(
+        data: (items) =>
+            items.fold<double>(0, (total, item) => total + item.size),
+        orElse: () => 0.0,
+      ),
+    ),
+  );
 });

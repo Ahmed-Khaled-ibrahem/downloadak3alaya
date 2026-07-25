@@ -2,133 +2,235 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../app/helpers/error_widget.dart';
+import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/item_model.dart';
 import '../../providers/cart/cart_provider.dart';
 
-class CartDetailsScreen extends ConsumerWidget {
+class CartDetailsScreen extends ConsumerStatefulWidget {
   const CartDetailsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CartDetailsScreen> createState() => _CartDetailsScreenState();
+}
+
+class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
+  final _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _setPage(int page) {
+    ref.read(cartPageProvider.notifier).state = page;
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final idsAsync = ref.watch(cartIdsProvider);
+    final itemsAsync = ref.watch(paginatedCartProvider);
+    final totalCount = ref.watch(cartCountProvider);
+    final currentPage = ref.watch(cartPageProvider);
+    final isMobile = MediaQuery.of(context).size.width < 700;
+    final totalPages = (totalCount / cartPageSize).ceil();
+
+    ref.listen<int>(cartCountProvider, (previous, next) {
+      if (next == 0) return;
+      final totalPages = (next / cartPageSize).ceil();
+      final page = ref.read(cartPageProvider);
+      if (page > totalPages) {
+        ref.read(cartPageProvider.notifier).state = totalPages;
+      }
+    });
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark
-        ? AppColors.darkBackground
-        : AppColors.lightBackground;
-    final textPrimary = isDark
-        ? AppColors.darkTextPrimary
-        : AppColors.lightTextPrimary;
-    final textSecondary = isDark
-        ? AppColors.darkTextSecondary
-        : AppColors.lightTextSecondary;
-    final surfaceColor = isDark
-        ? AppColors.darkSurface
-        : AppColors.lightSurface;
+    final bgColor =
+        isDark ? AppColors.darkBackground : AppColors.lightBackground;
+    final textPrimary =
+        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary =
+        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final surfaceColor =
+        isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
     return Scaffold(
       backgroundColor: bgColor,
       body: CustomScrollView(
+        controller: _scrollController,
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
             sliver: SliverToBoxAdapter(
-              child: Consumer(
-                builder: (context, ref, child) {
-                  final cart = ref.watch(cartProvider);
-                  return cart.when(
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (error, s) {
-                      return Center(child: Text('Error: $error'));
-                    },
-                    data: (items) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              child: idsAsync.when(
+                loading: () =>
+                    const Center(child: CircularProgressIndicator()),
+                error: (error, s) => Center(child: Text('Error: $error')),
+                data: (ids) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            IconButton(
-                              onPressed: () => context.pop(),
-                              icon: Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                color: textPrimary,
-                              ),
-                              tooltip: 'cart.back'.tr(),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'cart.shopping_cart'.tr(),
-                              style: AppTextStyles.headlineSmall.copyWith(
-                                color: textPrimary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const Spacer(),
-                            if (items.isNotEmpty)
-                              TextButton.icon(
-                                onPressed: () =>
-                                    _showClearConfirmation(context, ref),
-                                icon: const Icon(
-                                  Icons.delete_sweep_outlined,
-                                  color: Colors.redAccent,
-                                  size: 20,
-                                ),
-                                label: Text(
-                                  'cart.clear_cart'.tr(),
-                                  style: TextStyle(color: Colors.redAccent),
-                                ),
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 8,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                              ),
-                          ],
+                        IconButton(
+                          onPressed: () => context.pop(),
+                          icon: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: textPrimary,
+                          ),
+                          tooltip: 'cart.back'.tr(),
                         ),
-                        const SizedBox(height: 32),
-                        if (items.isEmpty) _buildEmptyState(textSecondary),
+                        const SizedBox(width: 8),
+                        Text(
+                          'cart.shopping_cart'.tr(),
+                          style: AppTextStyles.headlineSmall.copyWith(
+                            color: textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (ids.isNotEmpty)
+                          TextButton.icon(
+                            onPressed: () =>
+                                _showClearConfirmation(context, ref),
+                            icon: const Icon(
+                              Icons.delete_sweep_outlined,
+                              color: Colors.redAccent,
+                              size: 20,
+                            ),
+                            label: Text(
+                              'cart.clear_cart'.tr(),
+                              style: TextStyle(color: Colors.redAccent),
+                            ),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
-                  );
-                },
+                    const SizedBox(height: 32),
+                    if (ids.isEmpty) _buildEmptyState(textSecondary),
+                  ],
+                ),
               ),
             ),
           ),
-          Consumer(
-            builder: (context, ref, child) {
-              final cart = ref.watch(cartProvider);
-              return cart.when(
-                data: (items) {
-                  if (items.isEmpty) return const SliverToBoxAdapter();
-                  return SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    sliver: _buildItemsList(
-                      context,
-                      ref,
-                      items,
-                      surfaceColor,
-                      borderColor,
-                      textPrimary,
-                      textSecondary,
+          idsAsync.when(
+            data: (ids) {
+              if (ids.isEmpty) return const SliverToBoxAdapter();
+              return itemsAsync.when(
+                data: (items) => SliverMainAxisGroup(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      sliver: _buildItemsList(
+                        context,
+                        ref,
+                        items,
+                        surfaceColor,
+                        borderColor,
+                        textPrimary,
+                        textSecondary,
+                      ),
                     ),
-                  );
-                },
-                error: (e, s) {
-                  return const SliverToBoxAdapter();
-                },
-                loading: () {
-                  return const SliverToBoxAdapter();
-                },
+                    if (totalCount > cartPageSize)
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(vertical: 32),
+                        sliver: SliverToBoxAdapter(
+                          child: _buildPagination(
+                            currentPage: currentPage,
+                            totalPages: totalPages,
+                            isMobile: isMobile,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                loading: () => const SliverToBoxAdapter(
+                  child: LoadingIcon(),
+                ),
+                error: (e, s) => const SliverToBoxAdapter(
+                  child: ErrorIcon(),
+                ),
               );
             },
+            error: (e, s) => const SliverToBoxAdapter(),
+            loading: () => const SliverToBoxAdapter(),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 32)),
         ],
       ),
+    );
+  }
+
+  Widget _buildPagination({
+    required int currentPage,
+    required int totalPages,
+    required bool isMobile,
+  }) {
+    return Column(
+      children: [
+        Text(
+          'find.page_info'.tr(
+            args: [currentPage.toString(), totalPages.toString()],
+          ),
+          style: const TextStyle(
+            fontSize: 12,
+            letterSpacing: 1,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (!isMobile)
+              IconButton(
+                onPressed: currentPage > 1 ? () => _setPage(1) : null,
+                icon: const Icon(Icons.first_page_rounded, size: 20),
+                tooltip: 'find.first_page'.tr(),
+              ),
+            IconButton(
+              onPressed: currentPage > 1
+                  ? () => _setPage(currentPage - 1)
+                  : null,
+              icon: const Icon(Icons.chevron_left_rounded, size: 20),
+              tooltip: 'find.prev_page'.tr(),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: currentPage < totalPages
+                  ? () => _setPage(currentPage + 1)
+                  : null,
+              icon: const Icon(Icons.chevron_right_rounded, size: 20),
+              tooltip: 'find.next_page'.tr(),
+            ),
+            if (!isMobile)
+              IconButton(
+                onPressed: currentPage < totalPages
+                    ? () => _setPage(totalPages)
+                    : null,
+                icon: const Icon(Icons.last_page_rounded, size: 20),
+                tooltip: 'find.last_page'.tr(),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -176,7 +278,6 @@ class CartDetailsScreen extends ConsumerWidget {
   ) {
     final width = MediaQuery.of(context).size.width;
 
-    // Significantly more compact responsive column count
     int crossAxisCount = 2;
     if (width > 1600) {
       crossAxisCount = 7;
@@ -215,7 +316,7 @@ class CartDetailsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        flex: 3, // Smaller image area
+                        flex: 3,
                         child: Stack(
                           children: [
                             Image.network(
@@ -224,7 +325,6 @@ class CartDetailsScreen extends ConsumerWidget {
                               height: double.infinity,
                               fit: BoxFit.cover,
                               cacheWidth: 200,
-                              // Compact grid cards need small cache
                               errorBuilder: (_, __, ___) => Container(
                                 color: borderColor.withOpacity(0.2),
                                 child: const Center(
@@ -251,7 +351,7 @@ class CartDetailsScreen extends ConsumerWidget {
                         ),
                       ),
                       Expanded(
-                        flex: 1, // Info area
+                        flex: 1,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,

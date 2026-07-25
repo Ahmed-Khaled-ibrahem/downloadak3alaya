@@ -19,7 +19,6 @@ class CartSummaryDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cart = ref.watch(cartProvider);
     final categorySizes = ref.watch(cartCategorySizesProvider);
     final globalAsync = ref.watch(globalVariablesProvider);
     final itemCount = ref.watch(cartItemIdsProvider).length;

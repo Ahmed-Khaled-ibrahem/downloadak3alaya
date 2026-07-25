@@ -8,7 +8,6 @@ import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../model/global_variables_model.dart';
-import '../../model/item_model.dart';
 import '../../providers/cart/cart_provider.dart';
 import '../../providers/orders/orders_provider.dart';
 import '../../providers/profile/profile_provider.dart';
@@ -34,8 +33,10 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final cart = ref.watch(cartProvider);
     final profileAsync = ref.watch(myProfileProvider);
+    final itemCount = ref.watch(cartItemIdsProvider).length;
+    final totalSize = ref.watch(cartTotalSizeProvider);
+    final summaryAsync = ref.watch(cartSummaryProvider);
     final globalAsync = ref.watch(globalVariablesProvider);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -133,10 +134,11 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                           );
                         }
 
-                        return cart.when(
-                          data: (items) => _buildConfirmationSection(
+                        return summaryAsync.when(
+                          data: (_) => _buildConfirmationSection(
                             context,
-                            items,
+                            itemCount,
+                            totalSize,
                             globals,
                             profile.phone!,
                             isDark: isDark,
@@ -297,7 +299,8 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
 
   Widget _buildConfirmationSection(
     BuildContext context,
-    List<ItemModel> items,
+    int itemCount,
+    double totalSizeGB,
     GlobalVariablesModel globals,
     String phone, {
     required bool isDark,
@@ -310,8 +313,6 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     final bool deliveryNeeded = false;
 
     // Calculate items price
-    final int itemCount = items.length;
-    final double totalSizeGB = items.fold(0, (sum, item) => sum + item.size);
     final double itemsPriceBeforeDiscount =
         totalSizeGB * (globals.pricePerGiGa / 100.0);
     final double discount =
@@ -495,7 +496,6 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     WidgetRef ref,
     GlobalVariablesModel globals,
   ) async {
-    // final cart = await ref.read(cartProvider.future);
     final cartItemIds = ref.read(cartItemIdsProvider);
     final cartTotalSize = ref.read(cartTotalSizeProvider);
     final profileAsync = ref.read(myProfileProvider);

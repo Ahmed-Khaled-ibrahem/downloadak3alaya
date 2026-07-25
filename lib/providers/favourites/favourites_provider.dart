@@ -1,51 +1,52 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../model/item_model.dart';
 import '../auth/auth_provider.dart';
 
-final favouritesProvider = StreamProvider<List<ItemModel>>((ref) {
+const favouritesPageSize = 24;
+
+final favouritesPageProvider = StateProvider<int>((ref) => 1);
+
+final favouriteIdsProvider = StreamProvider<Set<String>>((ref) {
   final userId = ref.watch(currentUserProvider.select((u) => u?.id));
 
   if (userId == null) {
-    return Stream.value([]);
+    return Stream.value({});
   }
 
   final supabase = Supabase.instance.client;
+  final controller = StreamController<Set<String>>();
 
-  final controller = StreamController<List<ItemModel>>();
-
-  Future<void> fetchFavourites() async {
+  Future<void> fetchFavouriteIds() async {
     try {
       final data = await supabase
           .from('favourites')
-          .select('item_id, added_at, items(*)')
+          .select('item_id')
           .eq('user_id', userId)
           .order('added_at');
 
-      final items = (data as List)
-          .map(
-            (row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>),
-          )
-          .toList();
+      final ids = (data as List)
+          .map((row) => row['item_id'] as String)
+          .toSet();
 
       if (!controller.isClosed) {
-        controller.add(items);
+        controller.add(ids);
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching favourites: $e');
+        print('Error fetching favourite ids: $e');
       }
 
       if (!controller.isClosed) {
-        controller.add([]);
+        controller.add({});
       }
     }
   }
 
-  // Initial fetch
-  fetchFavourites();
+  fetchFavouriteIds();
 
   final channel = supabase
       .channel('favourites:$userId')
@@ -62,7 +63,7 @@ final favouritesProvider = StreamProvider<List<ItemModel>>((ref) {
           if (kDebugMode) {
             print('Favourites realtime event: ${payload.eventType}');
           }
-          await fetchFavourites();
+          await fetchFavouriteIds();
         },
       )
       .subscribe();
@@ -73,6 +74,41 @@ final favouritesProvider = StreamProvider<List<ItemModel>>((ref) {
   });
 
   return controller.stream;
+});
+
+final paginatedFavouritesProvider = FutureProvider<List<ItemModel>>((ref) async {
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  final page = ref.watch(favouritesPageProvider);
+  ref.watch(favouriteIdsProvider);
+
+  if (userId == null) {
+    return [];
+  }
+
+  final from = (page - 1) * favouritesPageSize;
+  final to = from + favouritesPageSize - 1;
+
+  final data = await Supabase.instance.client
+      .from('favourites')
+      .select('item_id, added_at, items(*)')
+      .eq('user_id', userId)
+      .order('added_at')
+      .range(from, to);
+
+  return (data as List)
+      .map((row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>))
+      .toList();
+});
+
+final favouritesCountProvider = Provider<int>((ref) {
+  return ref.watch(
+    favouriteIdsProvider.select(
+      (asyncValue) => asyncValue.maybeWhen(
+        data: (ids) => ids.length,
+        orElse: () => 0,
+      ),
+    ),
+  );
 });
 
 final favouritesControllerProvider = Provider<FavouritesController>((ref) {
@@ -125,12 +161,14 @@ class FavouritesController {
 }
 
 final isFavouriteProvider = Provider.family<bool, String>((ref, itemId) {
-  final favourites = ref.watch(favouritesProvider.select((asyncValue) => 
-    asyncValue.maybeWhen(
-      data: (items) => items.map((item) => item.id).toSet(),
-      orElse: () => <String>{},
-    )
-  ));
+  final favourites = ref.watch(
+    favouriteIdsProvider.select(
+      (asyncValue) => asyncValue.maybeWhen(
+        data: (ids) => ids,
+        orElse: () => <String>{},
+      ),
+    ),
+  );
 
   return favourites.contains(itemId);
 });

@@ -5,23 +5,75 @@ import 'package:go_router/go_router.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
+import '../../model/item_model.dart';
 import '../../model/order_model.dart';
 import '../../providers/items/stream_items_provider.dart';
 
-class OrderItemsScreen extends ConsumerWidget {
+const _orderItemsPageSize = 24;
+
+class OrderItemsScreen extends ConsumerStatefulWidget {
   final OrderModel order;
 
   const OrderItemsScreen({super.key, required this.order});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final itemsAsync = ref.watch(itemsByIdsProvider(order.itemsIds));
+  ConsumerState<OrderItemsScreen> createState() => _OrderItemsScreenState();
+}
+
+class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
+  int _currentPage = 1;
+  final _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  List<String> get _paginatedIds {
+    final start = (_currentPage - 1) * _orderItemsPageSize;
+    if (start >= widget.order.itemsIds.length) return [];
+    final end = (start + _orderItemsPageSize).clamp(
+      0,
+      widget.order.itemsIds.length,
+    );
+    return widget.order.itemsIds.sublist(start, end);
+  }
+
+  void _setPage(int page) {
+    setState(() => _currentPage = page);
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final totalCount = widget.order.itemsIds.length;
+    final paginatedIds = _paginatedIds;
+    final itemsAsync = ref.watch(itemsByIdsProvider(paginatedIds));
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final bgColor =
+        isDark ? AppColors.darkBackground : AppColors.lightBackground;
+    final surfaceColor =
+        isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final textPrimary =
+        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary =
+        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final isMobile = MediaQuery.of(context).size.width < 700;
+    final totalPages = (totalCount / _orderItemsPageSize).ceil();
+
+    if (_currentPage > totalPages && totalPages > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _setPage(totalPages);
+      });
+    }
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -33,53 +85,122 @@ class OrderItemsScreen extends ConsumerWidget {
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: textPrimary),
         ),
         title: Text(
-          'orders.order_items_title'.tr(args: [order.id.toString()]),
+          'orders.order_items_title'.tr(args: [widget.order.id.toString()]),
           style: AppTextStyles.headlineSmall.copyWith(
             color: textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
-      body: itemsAsync.when(
-        data: (orderItems) {
-          if (orderItems.isEmpty) {
-            return Center(
+      body: totalCount == 0
+          ? Center(
               child: Text(
                 'orders.no_items_found'.tr(),
                 style: TextStyle(color: textSecondary),
               ),
-            );
-          }
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-            child: _buildItemsGrid(
-              context,
-              orderItems,
-              surfaceColor,
-              borderColor,
-              textPrimary,
-              textSecondary,
+            )
+          : itemsAsync.when(
+              data: (orderItems) {
+                return SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 20,
+                  ),
+                  child: Column(
+                    children: [
+                      _buildItemsGrid(
+                        context,
+                        orderItems,
+                        surfaceColor,
+                        borderColor,
+                        textPrimary,
+                        textSecondary,
+                      ),
+                      if (totalCount > _orderItemsPageSize) ...[
+                        const SizedBox(height: 32),
+                        _buildPagination(
+                          currentPage: _currentPage,
+                          totalPages: totalPages,
+                          isMobile: isMobile,
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+              loading: () => const LoadingIcon(),
+              error: (e, s) => const ErrorIcon(),
             ),
-          );
-        },
-        loading: () => LoadingIcon(),
-        error: (e, s) => ErrorIcon(),
-      ),
+    );
+  }
+
+  Widget _buildPagination({
+    required int currentPage,
+    required int totalPages,
+    required bool isMobile,
+  }) {
+    return Column(
+      children: [
+        Text(
+          'find.page_info'.tr(
+            args: [currentPage.toString(), totalPages.toString()],
+          ),
+          style: const TextStyle(
+            fontSize: 12,
+            letterSpacing: 1,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (!isMobile)
+              IconButton(
+                onPressed: currentPage > 1 ? () => _setPage(1) : null,
+                icon: const Icon(Icons.first_page_rounded, size: 20),
+                tooltip: 'find.first_page'.tr(),
+              ),
+            IconButton(
+              onPressed: currentPage > 1
+                  ? () => _setPage(currentPage - 1)
+                  : null,
+              icon: const Icon(Icons.chevron_left_rounded, size: 20),
+              tooltip: 'find.prev_page'.tr(),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: currentPage < totalPages
+                  ? () => _setPage(currentPage + 1)
+                  : null,
+              icon: const Icon(Icons.chevron_right_rounded, size: 20),
+              tooltip: 'find.next_page'.tr(),
+            ),
+            if (!isMobile)
+              IconButton(
+                onPressed: currentPage < totalPages
+                    ? () => _setPage(totalPages)
+                    : null,
+                icon: const Icon(Icons.last_page_rounded, size: 20),
+                tooltip: 'find.last_page'.tr(),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
   Widget _buildItemsGrid(
     BuildContext context,
-    List<dynamic> items,
+    List<ItemModel> items,
     Color surfaceColor,
     Color borderColor,
     Color textPrimary,
     Color textSecondary,
   ) {
     final width = MediaQuery.of(context).size.width;
-    
-    // Compact responsive column count
+
     int crossAxisCount = 2;
     if (width > 1600) {
       crossAxisCount = 9;
