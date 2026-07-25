@@ -187,13 +187,6 @@ class _FindScreenState extends ConsumerState<FindScreen> {
         color: AppColors.darkSurface.withOpacity(0.6),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: AppColors.darkBorder.withOpacity(0.5)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
       child: Column(
         children: [
@@ -765,6 +758,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
         (context, index) =>
             RepaintBoundary(child: ItemCard(item: items[index])),
         childCount: items.length,
+        addAutomaticKeepAlives: false,
       ),
     );
   }

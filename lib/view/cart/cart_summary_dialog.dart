@@ -47,146 +47,143 @@ class CartSummaryDialog extends ConsumerWidget {
         ? AppColors.darkSurfaceRaised
         : AppColors.lightSurfaceRaised;
 
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
-        insetPadding: const EdgeInsets.only(
-          right: 20,
-          top: 20,
-          bottom: 20,
-          left: 60,
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
+      insetPadding: const EdgeInsets.only(
+        right: 20,
+        top: 20,
+        bottom: 20,
+        left: 60,
+      ),
+      child: Container(
+        width: 420,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.92,
         ),
-        child: Container(
-          width: 420,
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.92,
-          ),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: borderColor, width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.5 : 0.12),
-                blurRadius: 40,
-                offset: const Offset(-8, 8),
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.3 : 0.06),
-                blurRadius: 80,
-                offset: const Offset(0, 20),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: globalAsync.when(
-              data: (globals) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeader(
-                    context,
-                    itemCount,
-                    surfaceColor: surfaceColor,
-                    borderColor: borderColor,
-                    textPrimary: textPrimary,
-                    textSecondary: textSecondary,
-                  ),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                      physics: const BouncingScrollPhysics(),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildSummaryCards(
-                            itemCount,
-                            totalSize,
-                            surfaceColor: surfaceColor,
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: borderColor, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.5 : 0.12),
+              blurRadius: 40,
+              offset: const Offset(-8, 8),
+            ),
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.3 : 0.06),
+              blurRadius: 80,
+              offset: const Offset(0, 20),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: globalAsync.when(
+            data: (globals) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(
+                  context,
+                  itemCount,
+                  surfaceColor: surfaceColor,
+                  borderColor: borderColor,
+                  textPrimary: textPrimary,
+                  textSecondary: textSecondary,
+                ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildSummaryCards(
+                          itemCount,
+                          totalSize,
+                          surfaceColor: surfaceColor,
+                          borderColor: borderColor,
+                          textPrimary: textPrimary,
+                          textSecondary: textSecondary,
+                        ),
+                        const SizedBox(height: 20),
+                        if (categorySizes.isNotEmpty) ...[
+                          _buildSectionHeader(
+                            'cart.by_category'.tr(),
+                            textTertiary: textTertiary,
                             borderColor: borderColor,
-                            textPrimary: textPrimary,
-                            textSecondary: textSecondary,
                           ),
+                          const SizedBox(height: 10),
+                          _buildCategorySizes(context, categorySizes),
                           const SizedBox(height: 20),
-                          if (categorySizes.isNotEmpty) ...[
-                            _buildSectionHeader(
-                              'cart.by_category'.tr(),
-                              textTertiary: textTertiary,
-                              borderColor: borderColor,
+                        ],
+                        _buildMoreDetailsButton(
+                          context,
+                          surfaceColor: surfaceColor,
+                          borderColor: borderColor,
+                          textSecondary: textSecondary,
+                        ),
+                        const SizedBox(height: 20),
+                        // _buildSectionHeader(
+                        //   'cart.payment_method'.tr(),
+                        //   textTertiary: textTertiary,
+                        //   borderColor: borderColor,
+                        // ),
+                        // const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.warning.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.warning.withOpacity(0.3),
                             ),
-                            const SizedBox(height: 10),
-                            _buildCategorySizes(context, categorySizes),
-                            const SizedBox(height: 20),
-                          ],
-                          _buildMoreDetailsButton(
-                            context,
-                            surfaceColor: surfaceColor,
-                            borderColor: borderColor,
-                            textSecondary: textSecondary,
                           ),
-                          const SizedBox(height: 20),
-                          // _buildSectionHeader(
-                          //   'cart.payment_method'.tr(),
-                          //   textTertiary: textTertiary,
-                          //   borderColor: borderColor,
-                          // ),
-                          // const SizedBox(height: 10),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: AppColors.warning.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppColors.warning.withOpacity(0.3),
+                          child: Row(
+                            children: [
+                              // image icon
+                              Image.asset(
+                                'assets/images/delivery.png',
+                                width: 50,
+                                height: 50,
                               ),
-                            ),
-                            child: Row(
-                              children: [
-                                // image icon
-                                Image.asset(
-                                  'assets/images/delivery.png',
-                                  width: 50,
-                                  height: 50,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    'cart.delivery_note'.tr(),
-                                    style: AppTextStyles.bodySmall.copyWith(
-                                      color: textSecondary,
-                                      height: 1.4,
-                                    ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'cart.delivery_note'.tr(),
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    color: textSecondary,
+                                    height: 1.4,
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 20),
-                          _buildConfirmButton(
-                            context,
-                            ref,
-                            itemCount,
-                            totalSize,
-                            globals,
-                            surfaceColor: surfaceColor,
-                            borderColor: borderColor,
-                            textPrimary: textPrimary,
-                            textSecondary: textSecondary,
-                          ),
-                          const SizedBox(height: 24),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 20),
+                        _buildConfirmButton(
+                          context,
+                          ref,
+                          itemCount,
+                          totalSize,
+                          globals,
+                          surfaceColor: surfaceColor,
+                          borderColor: borderColor,
+                          textPrimary: textPrimary,
+                          textSecondary: textSecondary,
+                        ),
+                        const SizedBox(height: 24),
+                      ],
                     ),
                   ),
-                ],
-              ),
-              loading: () => LoadingIcon(),
-              error: (e, s) => ErrorIcon(),
+                ),
+              ],
             ),
+            loading: () => LoadingIcon(),
+            error: (e, s) => ErrorIcon(),
           ),
         ),
       ),

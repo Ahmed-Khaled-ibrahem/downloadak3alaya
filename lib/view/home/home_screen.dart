@@ -165,7 +165,6 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
           ),
-          // Floating Cart Button
           const FloatingCartButton(),
         ],
       ),

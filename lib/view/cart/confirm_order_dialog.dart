@@ -49,164 +49,161 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
         ? Colors.white.withOpacity(0.05)
         : AppColors.lightSurfaceRaised;
 
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: Container(
-          width: 400,
-          constraints: const BoxConstraints(maxHeight: 650),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: borderColor),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.5 : 0.1),
-                blurRadius: 30,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: globalAsync.when(
-              data: (globals) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.green.withOpacity(isDark ? 0.3 : 0.1),
-                          Colors.transparent,
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.check_circle,
-                              color: Colors.green,
-                              size: 28,
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              'order.confirm_title'.tr(),
-                              style: AppTextStyles.headlineMedium.copyWith(
-                                color: textPrimary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        IconButton(
-                          onPressed: () => context.pop(),
-                          icon: Icon(Icons.close, color: textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Content
-                  Flexible(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: profileAsync.when(
-                        data: (profile) {
-                          final hasPhone =
-                              profile?.phone != null &&
-                              profile!.phone!.isNotEmpty;
-
-                          if (!hasPhone) {
-                            return _buildPhoneInputSection(
-                              isDark: isDark,
-                              textPrimary: textPrimary,
-                              textSecondary: textSecondary,
-                            );
-                          }
-
-                          return cart.when(
-                            data: (items) => _buildConfirmationSection(
-                              context,
-                              items,
-                              globals,
-                              profile.phone!,
-                              isDark: isDark,
-                              textPrimary: textPrimary,
-                              textSecondary: textSecondary,
-                              surfaceColor: surfaceColor,
-                            ),
-                            loading: () => LoadingIcon(),
-                            error: (e, s) => ErrorIcon(),
-                          );
-                        },
-                        loading: () => LoadingIcon(),
-                        error: (_, __) => _buildPhoneInputSection(
-                          isDark: isDark,
-                          textPrimary: textPrimary,
-                          textSecondary: textSecondary,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Bottom Actions
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => context.pop(),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: textPrimary,
-                              side: BorderSide(color: borderColor),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: Text('order.cancel'.tr()),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: _isLoading
-                                ? null
-                                : () => _confirmOrder(context, ref, globals),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              elevation: 0,
-                            ),
-                            child: _isLoading
-                                ? LoadingIcon()
-                                : Text('order.place_order'.tr()),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              loading: () => LoadingIcon(),
-              error: (e, s) => ErrorIcon(),
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      child: Container(
+        width: 400,
+        constraints: const BoxConstraints(maxHeight: 650),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: borderColor),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.5 : 0.1),
+              blurRadius: 30,
+              offset: const Offset(0, 10),
             ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: globalAsync.when(
+            data: (globals) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.green.withOpacity(isDark ? 0.3 : 0.1),
+                        Colors.transparent,
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.check_circle,
+                            color: Colors.green,
+                            size: 28,
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            'order.confirm_title'.tr(),
+                            style: AppTextStyles.headlineMedium.copyWith(
+                              color: textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        onPressed: () => context.pop(),
+                        icon: Icon(Icons.close, color: textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Content
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: profileAsync.when(
+                      data: (profile) {
+                        final hasPhone =
+                            profile?.phone != null &&
+                            profile!.phone!.isNotEmpty;
+
+                        if (!hasPhone) {
+                          return _buildPhoneInputSection(
+                            isDark: isDark,
+                            textPrimary: textPrimary,
+                            textSecondary: textSecondary,
+                          );
+                        }
+
+                        return cart.when(
+                          data: (items) => _buildConfirmationSection(
+                            context,
+                            items,
+                            globals,
+                            profile.phone!,
+                            isDark: isDark,
+                            textPrimary: textPrimary,
+                            textSecondary: textSecondary,
+                            surfaceColor: surfaceColor,
+                          ),
+                          loading: () => LoadingIcon(),
+                          error: (e, s) => ErrorIcon(),
+                        );
+                      },
+                      loading: () => LoadingIcon(),
+                      error: (_, __) => _buildPhoneInputSection(
+                        isDark: isDark,
+                        textPrimary: textPrimary,
+                        textSecondary: textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Bottom Actions
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => context.pop(),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: textPrimary,
+                            side: BorderSide(color: borderColor),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text('order.cancel'.tr()),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: _isLoading
+                              ? null
+                              : () => _confirmOrder(context, ref, globals),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: _isLoading
+                              ? LoadingIcon()
+                              : Text('order.place_order'.tr()),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            loading: () => LoadingIcon(),
+            error: (e, s) => ErrorIcon(),
           ),
         ),
       ),
@@ -308,7 +305,6 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     required Color textSecondary,
     required Color surfaceColor,
   }) {
-
     final bool diskOrdered = false;
     final dynamic selectedDisk = null;
     final bool deliveryNeeded = false;
@@ -322,8 +318,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
         itemsPriceBeforeDiscount * globals.discountPercentage;
     final double itemsPriceAfterDiscount = itemsPriceBeforeDiscount - discount;
 
-    final double totalPrice =
-        itemsPriceAfterDiscount ;
+    final double totalPrice = itemsPriceAfterDiscount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

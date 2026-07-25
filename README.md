@@ -1,6 +1,6 @@
 # downloadak3alaya
 
-flutter build web --pwa-strategy none
+
 
 .htaccess
 
@@ -42,7 +42,7 @@ SetEnv nocache 1
 # after build
 flutter clean
 flutter pub get
-flutter build web --pwa-strategy=none
+flutter build web --release --pwa-strategy none
 cd build/web
 HASH=$(shasum -a 256 main.dart.js | cut -c1-10)
 NEW_NAME="main.${HASH}.dart.js"
