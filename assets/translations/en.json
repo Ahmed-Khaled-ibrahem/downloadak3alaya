@@ -1,7 +1,8 @@
 {
   "app.title": "Downloadak 3alaya",
   "app.tagline": "The ultimate destination for movie lovers. High quality content at your fingertips.",
-  "app.made_with_love": "Made With ❤️ for Movies lovers",
+  "app.made_with_love_part1": "Made With",
+  "app.made_with_love_part2": "for Movies lovers",
   "app.copyright": "© 2026 downloadak3alaya. All rights reserved.",
   "app.version": "V {}",
 

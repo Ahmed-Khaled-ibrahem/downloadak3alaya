@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../const/items_categories.dart';
 import '../../const/items_subcategories.dart';
@@ -37,7 +38,10 @@ class WebsiteFooter extends ConsumerWidget {
       label: 'footer.phone'.tr(args: ['+201200969010']),
       icon: Icons.chat_bubble_outline,
     ),
-    _FooterLink(label: 'footer.email'.tr(args: ['info@downloadak3alaya.com']), icon: Icons.email_outlined),
+    _FooterLink(
+      label: 'footer.email'.tr(args: ['info@downloadak3alaya.com']),
+      icon: Icons.email_outlined,
+    ),
     _FooterLink(
       label: 'footer.address'.tr(args: ['Bab-Sharqy Alexandria - Egypt']),
       icon: Icons.location_on_outlined,
@@ -46,17 +50,16 @@ class WebsiteFooter extends ConsumerWidget {
 
   List<_FooterLink> _getInfoLinks(BuildContext context, ProfileModel? profile) {
     final links = [
-      _FooterLink(label: 'footer.privacy_policy'.tr(), onTap: () => context.go('/privacy')),
-      _FooterLink(label: 'footer.terms_of_service'.tr(), onTap: () => context.go('/terms')),
+      _FooterLink(
+        label: 'footer.privacy_policy'.tr(),
+        onTap: () => context.go('/privacy'),
+      ),
+      _FooterLink(
+        label: 'footer.terms_of_service'.tr(),
+        onTap: () => context.go('/terms'),
+      ),
       _FooterLink(label: 'footer.faq'.tr(), onTap: () => context.go('/faq')),
     ];
-
-    if (profile?.role == UserRole.admin) {
-      links.add(_FooterLink(
-        label: 'admin.admin_control'.tr(),
-        onTap: () => context.goNamed('admin_control'),
-      ));
-    }
     return links;
   }
 
@@ -89,12 +92,7 @@ class WebsiteFooter extends ConsumerWidget {
         const SizedBox(height: 16),
         Text(
           'app.title'.tr(),
-          style: TextStyle(
-            fontFamily: 'Bebas Neue',
-            fontSize: 32,
-            color: Colors.red,
-            letterSpacing: 1.5,
-          ),
+          style: TextStyle(fontSize: 32, color: Colors.red, letterSpacing: 1.5),
         ),
         const SizedBox(height: 16),
         Text(
@@ -107,7 +105,16 @@ class WebsiteFooter extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text('app.made_with_love'.tr()),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('app.made_with_love_part1'.tr()),
+            const SizedBox(width: 4),
+            Icon(Icons.favorite, color: Colors.red, size: 16),
+            const SizedBox(width: 4),
+            Text('app.made_with_love_part2'.tr()),
+          ],
+        ),
       ],
     );
   }
@@ -232,7 +239,10 @@ class WebsiteFooter extends ConsumerWidget {
                     children: [
                       const SizedBox(height: 48),
                       // Mobile contact info - using reusable widget
-                      _buildFooterColumn('footer.contact_us'.tr(), _getContactLinks()),
+                      _buildFooterColumn(
+                        'footer.contact_us'.tr(),
+                        _getContactLinks(),
+                      ),
                       const SizedBox(height: 16),
                       Text(
                         'footer.social_media'.tr(),
@@ -244,7 +254,10 @@ class WebsiteFooter extends ConsumerWidget {
                       ),
                       _buildSocialMediaIcons(),
                       const SizedBox(height: 25),
-                      _buildFooterColumn('footer.information'.tr(), _getInfoLinks(context, profile)),
+                      _buildFooterColumn(
+                        'footer.information'.tr(),
+                        _getInfoLinks(context, profile),
+                      ),
                     ],
                   ),
                 ),
@@ -263,12 +276,18 @@ class WebsiteFooter extends ConsumerWidget {
                     fontSize: 12,
                   ),
                 ),
-                Text(
-                  'app.version'.tr(args: ['15.0.0']),
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.3),
-                    fontSize: 12,
-                  ),
+                FutureBuilder<PackageInfo>(
+                  future: PackageInfo.fromPlatform(),
+                  builder: (context, snapshot) {
+                    final version = snapshot.data?.version ?? '16.0.0';
+                    return Text(
+                      'app.version'.tr(args: [version]),
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.3),
+                        fontSize: 12,
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

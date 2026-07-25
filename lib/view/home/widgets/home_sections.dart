@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
 import '../../../const/items_categories.dart';
 import '../../../const/items_subcategories.dart';
@@ -112,7 +113,7 @@ class HeroSectionState extends ConsumerState<HeroSection> {
                     children: [
                       Text(
                             title,
-                            style: TextStyle(
+                            style: GoogleFonts.cairoPlay(
                               fontSize: isMobile ? 32 : 56,
                               fontWeight: FontWeight.bold,
                               height: 1.1,

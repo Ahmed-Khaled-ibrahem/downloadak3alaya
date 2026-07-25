@@ -1,9 +1,6 @@
 # downloadak3alaya
 
-
-
 .htaccess
-
 # --- MIME types ---
 AddType video/mp4 .mp4
 AddType video/webm .webm
@@ -38,8 +35,8 @@ Header always set Cache-Control "no-cache, no-store, must-revalidate" env=nocach
 SetEnv nocache 1
 </FilesMatch>
 
-
 # after build
+edit the version
 flutter clean
 flutter pub get
 flutter build web --release --pwa-strategy none

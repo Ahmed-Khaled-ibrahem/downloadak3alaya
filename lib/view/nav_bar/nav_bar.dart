@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../app/theme/theme_provider.dart';
 import '../login/login_dialog.dart';
@@ -59,12 +60,12 @@ class NavBar extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Text(
                       isMobile ? "" : 'app.title'.tr(),
-                      style: TextStyle(
+                      style: GoogleFonts.zain(
                         fontSize: isMobile ? 14 : 30,
-                        fontWeight: FontWeight.w900,
-                        overflow: TextOverflow.ellipsis,
+                        fontWeight: FontWeight.w800,
                         color: theme.colorScheme.onSurface,
-                        letterSpacing: 0.2,
+                        letterSpacing: 0.5,
+                        height: 0,
                       ),
                     ),
                   ],

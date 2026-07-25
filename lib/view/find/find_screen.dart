@@ -68,108 +68,102 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     });
 
     return Scaffold(
-      body: Stack(
-        children: [
-          RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(paginatedFindProvider);
-            },
-            child: CustomScrollView(
-              slivers: [
-                const SliverToBoxAdapter(child: NavBar(onlyLogo: true)),
-                SliverPadding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 16 : 64,
-                    vertical: 24,
+      // Floating Cart Button
+      floatingActionButton: const FloatingCartButton(),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(paginatedFindProvider);
+        },
+        child: CustomScrollView(
+          slivers: [
+            const SliverToBoxAdapter(child: NavBar(onlyLogo: true)),
+            SliverPadding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isMobile ? 16 : 64,
+                vertical: 24,
+              ),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  Text(
+                    'find.title'.tr(),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                      fontSize: isMobile ? 28 : 40,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  sliver: SliverList(
-                    delegate: SliverChildListDelegate([
-                      Text(
-                        'find.title'.tr(),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.displayMedium
-                            ?.copyWith(
-                              fontSize: isMobile ? 28 : 40,
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      const SizedBox(height: 32),
-                      RepaintBoundary(
-                        child: Consumer(
-                          builder: (context, ref, child) {
-                            final filter = ref.watch(itemFilterProvider);
-                            // Sync controller if provider changed externally (e.g. reset)
-                            if (_searchController.text != filter.search) {
-                              _searchController.text = filter.search;
-                            }
-                            return _buildFilters(
-                              context,
-                              ref,
-                              filter,
-                              isMobile,
-                              screenWidth,
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 48),
-                    ]),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
-                  sliver: Consumer(
-                    builder: (context, ref, child) {
-                      final itemsAsync = ref.watch(paginatedFindProvider);
-                      return itemsAsync.when(
-                        data: (items) => _buildResultsGrid(
+                  const SizedBox(height: 32),
+                  RepaintBoundary(
+                    child: Consumer(
+                      builder: (context, ref, child) {
+                        final filter = ref.watch(itemFilterProvider);
+                        // Sync controller if provider changed externally (e.g. reset)
+                        if (_searchController.text != filter.search) {
+                          _searchController.text = filter.search;
+                        }
+                        return _buildFilters(
                           context,
-                          items,
+                          ref,
+                          filter,
                           isMobile,
                           screenWidth,
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 48),
+                ]),
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 64),
+              sliver: Consumer(
+                builder: (context, ref, child) {
+                  final itemsAsync = ref.watch(paginatedFindProvider);
+                  return itemsAsync.when(
+                    data: (items) => _buildResultsGrid(
+                      context,
+                      items,
+                      isMobile,
+                      screenWidth,
+                    ),
+                    loading: () => const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: LoadingIcon(),
+                    ),
+                    error: (e, s) =>
+                        SliverToBoxAdapter(child: Center(child: Text("Error"))),
+                  );
+                },
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(vertical: 48),
+              sliver: SliverToBoxAdapter(
+                child: RepaintBoundary(
+                  child: Consumer(
+                    builder: (context, ref, child) {
+                      final countAsync = ref.watch(totalItemsCountProvider);
+                      final filter = ref.watch(itemFilterProvider);
+                      return countAsync.when(
+                        data: (count) => _buildPagination(
+                          context,
+                          ref,
+                          filter,
+                          count,
+                          screenWidth,
                         ),
-                        loading: () => const SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: LoadingIcon(),
-                        ),
-                        error: (e, s) => SliverToBoxAdapter(
-                          child: Center(child: Text("Error")),
-                        ),
+                        loading: () => const SizedBox(),
+                        error: (e, s) => const SizedBox(),
                       );
                     },
                   ),
                 ),
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(vertical: 48),
-                  sliver: SliverToBoxAdapter(
-                    child: RepaintBoundary(
-                      child: Consumer(
-                        builder: (context, ref, child) {
-                          final countAsync = ref.watch(totalItemsCountProvider);
-                          final filter = ref.watch(itemFilterProvider);
-                          return countAsync.when(
-                            data: (count) => _buildPagination(
-                              context,
-                              ref,
-                              filter,
-                              count,
-                              screenWidth,
-                            ),
-                            loading: () => const SizedBox(),
-                            error: (e, s) => const SizedBox(),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-                const SliverToBoxAdapter(child: WebsiteFooter()),
-              ],
+              ),
             ),
-          ),
-          // Floating Cart Button
-          const FloatingCartButton(),
-        ],
+            const SliverToBoxAdapter(child: WebsiteFooter()),
+          ],
+        ),
       ),
     );
   }
@@ -865,7 +859,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                       child: Text(
                         '...',
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withOpacity(0.9),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -962,7 +956,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
         child: Text(
           number.toString(),
           style: TextStyle(
-            color: isCurrent ? Colors.white : Colors.black.withOpacity(0.7),
+            color: isCurrent ? Colors.white : null,
             fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
             fontSize: 14,
           ),

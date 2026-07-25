@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   AppColors._();
@@ -83,11 +84,7 @@ class AppColors {
 class AppTextStyles {
   AppTextStyles._();
 
-  static const String _displayFont = 'Bebas Neue'; // bold titles
-  static const String _bodyFont = 'DM Sans'; // clean body copy
-
   static const TextStyle displayLarge = TextStyle(
-    fontFamily: _displayFont,
     fontSize: 52,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.5,
@@ -95,7 +92,6 @@ class AppTextStyles {
   );
 
   static const TextStyle displayMedium = TextStyle(
-    fontFamily: _displayFont,
     fontSize: 38,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.2,
@@ -103,7 +99,6 @@ class AppTextStyles {
   );
 
   static const TextStyle displaySmall = TextStyle(
-    fontFamily: _displayFont,
     fontSize: 28,
     fontWeight: FontWeight.w600,
     letterSpacing: 1.0,
@@ -111,7 +106,6 @@ class AppTextStyles {
   );
 
   static const TextStyle headlineLarge = TextStyle(
-    fontFamily: _bodyFont,
     fontSize: 24,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.2,
@@ -119,7 +113,6 @@ class AppTextStyles {
   );
 
   static const TextStyle headlineMedium = TextStyle(
-    fontFamily: _bodyFont,
     fontSize: 20,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.1,
@@ -127,7 +120,6 @@ class AppTextStyles {
   );
 
   static const TextStyle headlineSmall = TextStyle(
-    fontFamily: _bodyFont,
     fontSize: 17,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.1,
@@ -135,7 +127,6 @@ class AppTextStyles {
   );
 
   static const TextStyle bodyLarge = TextStyle(
-    fontFamily: _bodyFont,
     fontSize: 16,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.15,
@@ -143,7 +134,6 @@ class AppTextStyles {
   );
 
   static const TextStyle bodyMedium = TextStyle(
-    fontFamily: _bodyFont,
     fontSize: 14,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.15,
@@ -151,7 +141,6 @@ class AppTextStyles {
   );
 
   static const TextStyle bodySmall = TextStyle(
-    fontFamily: _bodyFont,
     fontSize: 12,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.2,
@@ -159,27 +148,23 @@ class AppTextStyles {
   );
 
   static const TextStyle labelLarge = TextStyle(
-    fontFamily: _bodyFont,
     fontSize: 14,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.8,
   );
 
   static const TextStyle labelMedium = TextStyle(
-    fontFamily: _bodyFont,
     fontSize: 12,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.6,
   );
 
   static const TextStyle labelSmall = TextStyle(
-    fontFamily: _bodyFont,
     fontSize: 11,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.5,
   );
 }
-
 
 class AppTheme {
   AppTheme._();
@@ -187,7 +172,6 @@ class AppTheme {
   static const double _radiusSm = 8.0;
   static const double _radiusMd = 12.0;
   static const double _radiusLg = 18.0;
-  static const double _radiusXl = 24.0;
 
   static ThemeData get darkTheme => ThemeData(
     useMaterial3: true,
@@ -224,25 +208,21 @@ class AppTheme {
     scaffoldBackgroundColor: AppColors.darkBackground,
 
     // ── Typography ──────────────────────────────────────────
-    textTheme: _buildTextTheme(
-      AppColors.darkTextPrimary,
-      AppColors.darkTextSecondary,
+    textTheme: GoogleFonts.alexandriaTextTheme(
+      _buildTextTheme(AppColors.darkTextPrimary, AppColors.darkTextSecondary),
     ),
-    fontFamily: 'DM Sans',
-    fontFamilyFallback: ['NotoArabic'],
 
     // ── AppBar ──────────────────────────────────────────────
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.darkBackground,
       foregroundColor: AppColors.darkTextPrimary,
       elevation: 0,
       scrolledUnderElevation: 1,
       shadowColor: Colors.black,
       centerTitle: false,
-      titleTextStyle: TextStyle(
-        fontFamily: 'Bebas Neue',
+      titleTextStyle: GoogleFonts.alexandria(
         fontSize: 22,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w900,
         letterSpacing: 1.5,
         color: AppColors.darkTextPrimary,
       ),
@@ -541,26 +521,22 @@ class AppTheme {
     scaffoldBackgroundColor: AppColors.lightBackground,
 
     // ── Typography ──────────────────────────────────────────
-    textTheme: _buildTextTheme(
-      AppColors.lightTextPrimary,
-      AppColors.lightTextSecondary,
+    textTheme: GoogleFonts.alexandriaTextTheme(
+      _buildTextTheme(AppColors.lightTextPrimary, AppColors.lightTextSecondary),
     ),
-    fontFamily: 'DM Sans',
-    fontFamilyFallback: ['NotoArabic'],
     // ── AppBar ──────────────────────────────────────────────
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.lightSurface,
       foregroundColor: AppColors.lightTextPrimary,
       elevation: 0,
       scrolledUnderElevation: 1,
       shadowColor: Color(0x1A000000),
       centerTitle: false,
-      titleTextStyle: TextStyle(
-        fontFamily: 'Bebas Neue',
+      titleTextStyle: GoogleFonts.alexandria(
         fontSize: 22,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.5,
-        color: AppColors.lightTextPrimary,
+        color: AppColors.darkTextPrimary,
       ),
       iconTheme: IconThemeData(color: AppColors.lightTextPrimary),
     ),
@@ -838,4 +814,3 @@ class AppTheme {
     );
   }
 }
-

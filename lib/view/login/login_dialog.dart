@@ -34,7 +34,6 @@ class _LoginDialogState extends State<LoginDialog> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(15),
-                color: Colors.white,
               ),
               child: Builder(
                 builder: (context) {

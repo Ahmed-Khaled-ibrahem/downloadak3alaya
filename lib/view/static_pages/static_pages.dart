@@ -9,55 +9,48 @@ class BaseStaticPage extends StatelessWidget {
   final String title;
   final List<Widget> content;
 
-  const BaseStaticPage({
-    super.key,
-    required this.title,
-    required this.content,
-  });
+  const BaseStaticPage({super.key, required this.title, required this.content});
 
   @override
   Widget build(BuildContext context) {
     final isMobile = MediaQuery.of(context).size.width < 700;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                const NavBar(onlyLogo: true),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 24 : 64,
-                    vertical: 48,
-                  ),
-                  constraints: const BoxConstraints(maxWidth: 1000),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      floatingActionButton: const FloatingCartButton(),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            const NavBar(onlyLogo: true),
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: isMobile ? 24 : 64,
+                vertical: 48,
+              ),
+              constraints: const BoxConstraints(maxWidth: 1000),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            onPressed: () => context.goNamed('home'),
-                            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.red),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            title,
-                          ),
-                        ],
+                      IconButton(
+                        onPressed: () => context.goNamed('home'),
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Colors.red,
+                        ),
                       ),
-                      const SizedBox(height: 48),
-                      ...content,
+                      const SizedBox(width: 8),
+                      Text(title),
                     ],
                   ),
-                ),
-                const WebsiteFooter(),
-              ],
+                  const SizedBox(height: 48),
+                  ...content,
+                ],
+              ),
             ),
-          ),
-          const FloatingCartButton(),
-        ],
+            const WebsiteFooter(),
+          ],
+        ),
       ),
     );
   }
@@ -160,13 +153,7 @@ class _Section extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 16,
-              height: 1.6,
-            ),
-          ),
+          Text(text, style: TextStyle(fontSize: 16, height: 1.6)),
         ],
       ),
     );
