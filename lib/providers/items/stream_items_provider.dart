@@ -40,11 +40,19 @@ final frequentItemsFutureProvider = FutureProvider<List<ItemModel>>((
 
 final itemsByIdsProvider = FutureProvider.family<List<ItemModel>, List<String>>(
   (ref, ids) async {
+    ref.keepAlive();
+    print('itemsByIdsProvider called with ${ids.length} ids');
     if (ids.isEmpty) return [];
-    final res = await Supabase.instance.client
-        .from('items')
-        .select()
-        .inFilter('id', ids);
-    return (res as List).map((e) => ItemModel.fromJson(e)).toList();
+    try {
+      final res = await Supabase.instance.client
+          .from('items')
+          .select()
+          .inFilter('id', ids);
+      print('itemsByIdsProvider fetched ${res.length} items');
+      return (res as List).map((e) => ItemModel.fromJson(e)).toList();
+    } catch (e) {
+      print('itemsByIdsProvider error: $e');
+      rethrow;
+    }
   },
 );

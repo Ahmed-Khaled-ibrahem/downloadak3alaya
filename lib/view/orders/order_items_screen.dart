@@ -23,6 +23,7 @@ class OrderItemsScreen extends ConsumerStatefulWidget {
 class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
   int _currentPage = 1;
   final _scrollController = ScrollController();
+  List<String>? _cachedPaginatedIds;
 
   @override
   void dispose() {
@@ -32,12 +33,28 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
 
   List<String> get _paginatedIds {
     final start = (_currentPage - 1) * _orderItemsPageSize;
-    if (start >= widget.order.itemsIds.length) return [];
+    if (start >= widget.order.itemsIds.length) {
+      _cachedPaginatedIds = [];
+      return [];
+    }
     final end = (start + _orderItemsPageSize).clamp(
       0,
       widget.order.itemsIds.length,
     );
-    return widget.order.itemsIds.sublist(start, end);
+    final newIds = widget.order.itemsIds.sublist(start, end);
+    if (_cachedPaginatedIds == null ||
+        !_listEquals(_cachedPaginatedIds!, newIds)) {
+      _cachedPaginatedIds = newIds;
+    }
+    return _cachedPaginatedIds!;
+  }
+
+  bool _listEquals(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   void _setPage(int page) {
@@ -55,7 +72,9 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
   Widget build(BuildContext context) {
     final totalCount = widget.order.itemsIds.length;
     final paginatedIds = _paginatedIds;
+    print('Build: totalCount=$totalCount, currentPage=$_currentPage, paginatedIds length=${paginatedIds.length}');
     final itemsAsync = ref.watch(itemsByIdsProvider(paginatedIds));
+    print('Build: itemsAsync state=${itemsAsync.runtimeType}');
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? AppColors.darkBackground : AppColors.lightBackground;

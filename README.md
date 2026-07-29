@@ -47,4 +47,4 @@ mv main.dart.js "$NEW_NAME"
 sed -i '' "s/main\.dart\.js/$NEW_NAME/g" flutter_bootstrap.js
 echo "Built and hashed: $NEW_NAME"
 cd ..
-cd .. 
+cd ..
