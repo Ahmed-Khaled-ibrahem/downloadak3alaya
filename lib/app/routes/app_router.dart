@@ -40,7 +40,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return '/home';
         },
         loading: () => null,
-        error: (_, __) => '/home',
+        error: (_, _) => '/home',
       );
     },
     routes: [

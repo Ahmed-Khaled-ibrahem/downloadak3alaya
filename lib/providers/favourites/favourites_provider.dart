@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../model/item_model.dart';
 import '../auth/auth_provider.dart';
 
-const favouritesPageSize = 24;
+const favouritesPageSize = 32;
 
 final favouritesPageProvider = StateProvider<int>((ref) => 1);
 
@@ -28,17 +28,13 @@ final favouriteIdsProvider = StreamProvider<Set<String>>((ref) {
           .eq('user_id', userId)
           .order('added_at');
 
-      final ids = (data as List)
-          .map((row) => row['item_id'] as String)
-          .toSet();
+      final ids = (data as List).map((row) => row['item_id'] as String).toSet();
 
       if (!controller.isClosed) {
         controller.add(ids);
       }
     } catch (e) {
-      if (kDebugMode) {
-        print('Error fetching favourite ids: $e');
-      }
+      if (kDebugMode) {}
 
       if (!controller.isClosed) {
         controller.add({});
@@ -60,9 +56,7 @@ final favouriteIdsProvider = StreamProvider<Set<String>>((ref) {
           value: userId,
         ),
         callback: (payload) async {
-          if (kDebugMode) {
-            print('Favourites realtime event: ${payload.eventType}');
-          }
+          if (kDebugMode) {}
           await fetchFavouriteIds();
         },
       )
@@ -76,7 +70,9 @@ final favouriteIdsProvider = StreamProvider<Set<String>>((ref) {
   return controller.stream;
 });
 
-final paginatedFavouritesProvider = FutureProvider<List<ItemModel>>((ref) async {
+final paginatedFavouritesProvider = FutureProvider<List<ItemModel>>((
+  ref,
+) async {
   final userId = ref.watch(currentUserProvider.select((u) => u?.id));
   final page = ref.watch(favouritesPageProvider);
   ref.watch(favouriteIdsProvider);
@@ -103,10 +99,8 @@ final paginatedFavouritesProvider = FutureProvider<List<ItemModel>>((ref) async 
 final favouritesCountProvider = Provider<int>((ref) {
   return ref.watch(
     favouriteIdsProvider.select(
-      (asyncValue) => asyncValue.maybeWhen(
-        data: (ids) => ids.length,
-        orElse: () => 0,
-      ),
+      (asyncValue) =>
+          asyncValue.maybeWhen(data: (ids) => ids.length, orElse: () => 0),
     ),
   );
 });
@@ -136,9 +130,7 @@ class FavouritesController {
             .eq('user_id', userId)
             .eq('item_id', itemId);
 
-        if (kDebugMode) {
-          print('Removed $itemId from favourites');
-        }
+        if (kDebugMode) {}
       } else {
         await supabase
             .from('favourites')
@@ -148,14 +140,10 @@ class FavouritesController {
               ignoreDuplicates: true,
             );
 
-        if (kDebugMode) {
-          print('Added $itemId to favourites');
-        }
+        if (kDebugMode) {}
       }
     } catch (e) {
-      if (kDebugMode) {
-        print('Error toggling favourite: $e');
-      }
+      if (kDebugMode) {}
     }
   }
 }
@@ -163,10 +151,8 @@ class FavouritesController {
 final isFavouriteProvider = Provider.family<bool, String>((ref, itemId) {
   final favourites = ref.watch(
     favouriteIdsProvider.select(
-      (asyncValue) => asyncValue.maybeWhen(
-        data: (ids) => ids,
-        orElse: () => <String>{},
-      ),
+      (asyncValue) =>
+          asyncValue.maybeWhen(data: (ids) => ids, orElse: () => <String>{}),
     ),
   );
 

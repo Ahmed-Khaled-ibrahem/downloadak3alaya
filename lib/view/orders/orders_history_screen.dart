@@ -107,7 +107,7 @@ class OrdersHistoryScreen extends ConsumerWidget {
           Icon(
             Icons.history_rounded,
             size: 80,
-            color: textSecondary.withOpacity(0.2),
+            color: textSecondary.withValues(alpha: 0.2),
           ),
           const SizedBox(height: 16),
           Text(
@@ -166,7 +166,7 @@ class _OrderCompactTile extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: _getStatusColor(order.status).withOpacity(0.1),
+                    color: _getStatusColor(order.status).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -229,7 +229,7 @@ class _OrderCompactTile extends StatelessWidget {
                 const SizedBox(width: 8),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: textSecondary.withOpacity(0.5),
+                  color: textSecondary.withValues(alpha: 0.5),
                 ),
               ],
             ),

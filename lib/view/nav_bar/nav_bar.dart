@@ -115,10 +115,10 @@ class NavBar extends ConsumerWidget {
       },
       style: TextButton.styleFrom(
         foregroundColor: theme.colorScheme.onSurface,
-        backgroundColor: theme.colorScheme.surface.withOpacity(0.1),
+        backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: theme.colorScheme.outline.withOpacity(0.3)),
+          side: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
@@ -148,10 +148,10 @@ class NavBar extends ConsumerWidget {
       tooltip: isDark ? 'Light Mode' : 'Dark Mode',
       style: IconButton.styleFrom(
         foregroundColor: theme.colorScheme.onSurface,
-        backgroundColor: theme.colorScheme.surface.withOpacity(0.1),
+        backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: theme.colorScheme.outline.withOpacity(0.3)),
+          side: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
         ),
       ),
     );
@@ -166,9 +166,9 @@ class NavBar extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface.withOpacity(0.1),
+        color: theme.colorScheme.surface.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.colorScheme.outline.withOpacity(0.3)),
+        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
       ),
       child: InkWell(
         onTap: () {
@@ -176,7 +176,7 @@ class NavBar extends ConsumerWidget {
             context: context,
             barrierDismissible: true,
             barrierLabel: '',
-            pageBuilder: (_, __, ___) {
+            pageBuilder: (_, _, _) {
               if (currentUser != null) {
                 return ProfileScreen();
               }

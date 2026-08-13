@@ -24,7 +24,7 @@ void main() {
       ]);
       // Crashlytics
       FlutterError.onError = (FlutterErrorDetails details) {
-        debugPrint('^^^ Uncaught error: $details');
+
         FlutterError.dumpErrorToConsole(details);
       };
 
@@ -44,8 +44,7 @@ void main() {
     },
 
     (error, stack) {
-      debugPrint('@@@ Uncaught async error: $error');
-      debugPrint(stack.toString());
+
     },
   );
 }

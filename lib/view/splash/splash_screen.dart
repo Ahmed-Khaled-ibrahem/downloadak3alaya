@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -78,8 +77,8 @@ class _SplashScreenState extends State<SplashScreen> {
                           shape: BoxShape.circle,
                           gradient: RadialGradient(
                             colors: [
-                              const Color(0xFFFB6B81).withOpacity(0.35),
-                              const Color(0xFFED3A5B).withOpacity(0.15),
+                              const Color(0xFFFB6B81).withValues(alpha: 0.35),
+                              const Color(0xFFED3A5B).withValues(alpha: 0.15),
                               Colors.transparent,
                             ],
                             stops: const [0.0, 0.55, 1.0],
@@ -101,14 +100,14 @@ class _SplashScreenState extends State<SplashScreen> {
                                 BoxShadow(
                                   color: const Color(
                                     0xFFF62626,
-                                  ).withOpacity(0.6),
+                                  ).withValues(alpha: 0.6),
                                   blurRadius: 50,
                                   spreadRadius: 8,
                                 ),
                                 BoxShadow(
                                   color: const Color(
                                     0xFFED3A5B,
-                                  ).withOpacity(0.4),
+                                  ).withValues(alpha: 0.4),
                                   blurRadius: 80,
                                   spreadRadius: 20,
                                 ),
@@ -162,7 +161,7 @@ class _SplashScreenState extends State<SplashScreen> {
                             'app.tagline'.tr(),
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.45),
+                              color: Colors.white.withValues(alpha: 0.45),
                               fontSize: 13,
                               letterSpacing: 2.5,
                               fontWeight: FontWeight.w400,

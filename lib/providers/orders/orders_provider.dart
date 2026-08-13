@@ -32,7 +32,7 @@ final ordersProvider = StreamProvider<List<OrderModel>>((ref) {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching orders: $e');
+
       }
 
       if (!controller.isClosed) {
@@ -57,7 +57,7 @@ final ordersProvider = StreamProvider<List<OrderModel>>((ref) {
         ),
         callback: (payload) async {
           if (kDebugMode) {
-            print('Orders realtime event: ${payload.eventType}');
+
           }
 
           await fetchOrders();
@@ -109,13 +109,13 @@ class OrdersController {
       );
 
       if (kDebugMode) {
-        print('Order $orderId created with ${itemsIds.length} items');
+
       }
 
       return orderId as int;
     } catch (e) {
       if (kDebugMode) {
-        print('Error creating order: $e');
+
       }
 
       return null;
@@ -135,11 +135,11 @@ class OrdersController {
           .eq('status', 'pending');
 
       if (kDebugMode) {
-        print('Order $orderId cancelled');
+
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error cancelling order: $e');
+
       }
     }
   }

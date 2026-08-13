@@ -246,7 +246,7 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                   ),
                 ),
                 loading: () => LoadingIcon(),
-                error: (_, __) => const SizedBox(),
+                error: (_, _) => const SizedBox(),
               ),
               const Spacer(),
               // Pagination
@@ -272,7 +272,7 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                       ? () => notifier.setPage(filter.page + 1)
                       : null,
                   loading: () => null,
-                  error: (_, __) => null,
+                  error: (_, _) => null,
                 ),
                 icon: const Icon(Icons.chevron_right_rounded, size: 20),
                 visualDensity: VisualDensity.compact,
@@ -1419,7 +1419,7 @@ class _ImageLinkPreview extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.black.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Text(
@@ -1655,7 +1655,7 @@ class _ImagePreviewCard extends StatelessWidget {
                 child: Image.network(
                   url,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                  errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
                 ),
               ),
             ),
@@ -1667,7 +1667,7 @@ class _ImagePreviewCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
+                    color: Colors.black.withValues(alpha: 0.6),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.close, color: Colors.white, size: 14),

@@ -5,7 +5,6 @@
   "app.made_with_love_part2": "for Movies lovers",
   "app.copyright": "© 2026 downloadak3alaya. All rights reserved.",
   "app.version": "V {}",
-
   "auth.login": "Login",
   "auth.logout": "Logout",
   "auth.sign_up": "Sign Up",
@@ -359,5 +358,23 @@
   "static.faq_delivery_title": "What is the delivery time?",
   "static.faq_delivery_text": "Delivery typically takes 24-48 hours depending on the size of your order and your location.",
   "static.faq_refund_title": "Do you offer refunds?",
-  "static.faq_refund_text": "Due to the nature of digital content, we generally do not offer refunds once the delivery has been initiated. Please contact support for specific issues."
+  "static.faq_refund_text": "Due to the nature of digital content, we generally do not offer refunds once the delivery has been initiated. Please contact support for specific issues.",
+  "storageWarning": {
+    "title": "Storage Space Warning",
+    "message": "Selected items total {size} GB, which is close to or exceeds a {tier} hard disk. We recommend using a {nextTier} hard disk — make sure you have that much free space available.",
+    "messageNoNextTier": "Selected items total {size} GB, which may exceed even a {tier} hard disk. Consider a larger storage option.",
+    "infoTooltip": "Hard disk sizes info",
+    "dialogTitle": "Hard Disk Sizes Reference",
+    "tableType": "Type",
+    "tableCapacity": "Labeled Capacity",
+    "tableUsable": "Usable Space",
+    "close": "Close",
+    "tier": {
+      "250gb": "250 GB",
+      "500gb": "500 GB",
+      "1tb": "1 TB",
+      "2tb": "2 TB",
+      "4tb": "4 TB"
+    }
+  }
 }

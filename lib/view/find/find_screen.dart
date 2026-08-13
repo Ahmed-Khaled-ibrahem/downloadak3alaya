@@ -178,9 +178,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.darkSurface.withOpacity(0.6),
+        color: AppColors.darkSurface.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.darkBorder.withOpacity(0.5)),
+        border: Border.all(color: AppColors.darkBorder.withValues(alpha: 0.5)),
       ),
       child: Column(
         children: [
@@ -190,7 +190,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.2),
+                    color: Colors.black.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: TextField(
@@ -205,7 +205,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                     decoration: InputDecoration(
                       hintText: 'find.search_hint'.tr(),
                       hintStyle: TextStyle(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                       ),
                       prefixIcon: Icon(
                         Icons.search_rounded,
@@ -261,7 +261,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide(
-                          color: AppColors.primary.withOpacity(0.5),
+                          color: AppColors.primary.withValues(alpha: 0.5),
                         ),
                       ),
                     ),
@@ -275,7 +275,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                   label: 'find.reset'.tr(),
                   onPressed: () =>
                       ref.read(itemFilterProvider.notifier).reset(),
-                  color: Colors.white.withOpacity(0.05),
+                  color: Colors.white.withValues(alpha: 0.05),
                   textColor: Colors.white70,
                 ),
               ],
@@ -290,7 +290,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
               icon: Icons.refresh_rounded,
               label: 'find.reset_all'.tr(),
               onPressed: () => ref.read(itemFilterProvider.notifier).reset(),
-              color: Colors.white.withOpacity(0.05),
+              color: Colors.white.withValues(alpha: 0.05),
               textColor: Colors.white70,
               isFullWidth: true,
             ),
@@ -411,13 +411,13 @@ class _FindScreenState extends ConsumerState<FindScreen> {
         child: Container(
           decoration: BoxDecoration(
             color: isActive
-                ? AppColors.primary.withOpacity(0.1)
-                : Colors.white.withOpacity(0.03),
+                ? AppColors.primary.withValues(alpha: 0.1)
+                : Colors.white.withValues(alpha: 0.03),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isActive
-                  ? AppColors.primary.withOpacity(0.3)
-                  : Colors.white.withOpacity(0.05),
+                  ? AppColors.primary.withValues(alpha: 0.3)
+                  : Colors.white.withValues(alpha: 0.05),
             ),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -428,7 +428,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                 size: 20,
                 color: isActive
                     ? AppColors.primary
-                    : Colors.white.withOpacity(0.4),
+                    : Colors.white.withValues(alpha: 0.4),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -441,7 +441,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white.withOpacity(0.4),
+                        color: Colors.white.withValues(alpha: 0.4),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -465,7 +465,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                           size: 16,
                           color: isActive
                               ? AppColors.primary
-                              : Colors.white.withOpacity(0.3),
+                              : Colors.white.withValues(alpha: 0.3),
                         ),
                       ],
                     ),
@@ -501,9 +501,9 @@ class _FindScreenState extends ConsumerState<FindScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.03),
+        color: Colors.white.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Row(
         children: [
@@ -546,7 +546,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                       Icon(
                         Icons.sort_rounded,
                         size: 20,
-                        color: Colors.white.withOpacity(0.4),
+                        color: Colors.white.withValues(alpha: 0.4),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -559,7 +559,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white.withOpacity(0.4),
+                                color: Colors.white.withValues(alpha: 0.4),
                                 letterSpacing: 0.5,
                               ),
                             ),
@@ -859,7 +859,7 @@ class _FindScreenState extends ConsumerState<FindScreen> {
                       child: Text(
                         '...',
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -935,18 +935,18 @@ class _FindScreenState extends ConsumerState<FindScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isCurrent ? AppColors.primary : Colors.white.withOpacity(0.03),
+          color: isCurrent ? AppColors.primary : Colors.white.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isCurrent
                 ? AppColors.primary
-                : Colors.white.withOpacity(0.1),
+                : Colors.white.withValues(alpha: 0.1),
             width: 1,
           ),
           boxShadow: isCurrent
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.3),
+                    color: AppColors.primary.withValues(alpha: 0.3),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),

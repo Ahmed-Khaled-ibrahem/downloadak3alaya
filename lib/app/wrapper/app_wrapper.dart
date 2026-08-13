@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -25,16 +24,16 @@ class AppWrapperState extends ConsumerState<AppWrapper> {
       final event = data.event;
       final session = data.session;
       if (kDebugMode) {
-        print('Event: $event');
+
       }
       if (session != null) {
         ref.refresh(myProfileProvider);
         if (kDebugMode) {
-          print('User logged in: ${session.user.email}');
+
         }
       } else {
         if (kDebugMode) {
-          print('User logged out');
+
         }
       }
     });

@@ -21,7 +21,7 @@ class ProfileService {
       await _client.from('profiles').update(data).eq('id', id);
     } catch (e) {
       if (kDebugMode) {
-        print(e);
+
       }
     }
   }

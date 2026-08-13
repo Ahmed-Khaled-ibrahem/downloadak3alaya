@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
+import '../../const/items_categories.dart';
+import '../../const/items_qualities.dart';
 import '../../model/item_model.dart';
 import '../../model/order_model.dart';
 import '../../providers/items/stream_items_provider.dart';
 
-const _orderItemsPageSize = 24;
+const _orderItemsPageSize = 32;
 
 class OrderItemsScreen extends ConsumerStatefulWidget {
   final OrderModel order;
@@ -72,19 +74,21 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
   Widget build(BuildContext context) {
     final totalCount = widget.order.itemsIds.length;
     final paginatedIds = _paginatedIds;
-    print('Build: totalCount=$totalCount, currentPage=$_currentPage, paginatedIds length=${paginatedIds.length}');
     final itemsAsync = ref.watch(itemsByIdsProvider(paginatedIds));
-    print('Build: itemsAsync state=${itemsAsync.runtimeType}');
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor =
-        isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final surfaceColor =
-        isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final bgColor = isDark
+        ? AppColors.darkBackground
+        : AppColors.lightBackground;
+    final surfaceColor = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary =
-        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final isMobile = MediaQuery.of(context).size.width < 700;
     final totalPages = (totalCount / _orderItemsPageSize).ceil();
 
@@ -264,8 +268,8 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                       width: double.infinity,
                       height: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: borderColor.withOpacity(0.2),
+                      errorBuilder: (_, _, _) => Container(
+                        color: borderColor.withValues(alpha: 0.2),
                         child: const Center(
                           child: Icon(Icons.movie_outlined, size: 24),
                         ),
@@ -278,7 +282,7 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.black.withOpacity(0.3),
+                              Colors.black.withValues(alpha: 0.3),
                               Colors.transparent,
                             ],
                             stops: const [0.0, 0.3],
@@ -314,17 +318,42 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Expanded(
-                        child: FittedBox(
-                          child: Text(
-                            '${item.year} • ${item.category}',
-                            style: TextStyle(
-                              color: textSecondary,
-                              overflow: TextOverflow.ellipsis,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FittedBox(
+                              child: Text(
+                                '${item.year} • ${_getCategoryName(item.category)}',
+                                style: TextStyle(
+                                  color: textSecondary,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                maxLines: 1,
+                              ),
                             ),
-                            maxLines: 1,
                           ),
-                        ),
+                          const SizedBox(width: 20),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _getQualityColor(
+                                item.quality,
+                              ).withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              _getQualityName(item.quality),
+                              style: TextStyle(
+                                color: _getQualityColor(item.quality),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 2),
                       Expanded(
@@ -347,5 +376,41 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
         );
       },
     );
+  }
+
+  String _getCategoryName(String category) {
+    try {
+      final cat = ItemsCategories.values.firstWhere(
+        (e) => e.name == category,
+        orElse: () => ItemsCategories.arabicMovies,
+      );
+      return context.locale.languageCode == 'ar' ? cat.nameAr : cat.nameEn;
+    } catch (_) {
+      return category;
+    }
+  }
+
+  String _getQualityName(String quality) {
+    try {
+      final q = ItemQuality.values.firstWhere(
+        (e) => e.name == quality,
+        orElse: () => ItemQuality.q720Hd,
+      );
+      return context.locale.languageCode == 'ar' ? q.nameAr : q.nameEn;
+    } catch (_) {
+      return quality;
+    }
+  }
+
+  Color _getQualityColor(String quality) {
+    final q = quality.toUpperCase();
+    if (q.contains('1080') || q.contains('720')) {
+      return AppColors.success;
+    } else if (q.contains('480')) {
+      return AppColors.warning;
+    } else if (q.contains('360')) {
+      return AppColors.error;
+    }
+    return AppColors.accent;
   }
 }

@@ -244,7 +244,7 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
             Icon(
               Icons.shopping_basket_outlined,
               size: 100,
-              color: textSecondary.withOpacity(0.3),
+              color: textSecondary.withValues(alpha: 0.3),
             ),
             const SizedBox(height: 24),
             Text(
@@ -258,7 +258,7 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
             Text(
               'cart.empty_subtitle'.tr(),
               style: AppTextStyles.bodyMedium.copyWith(
-                color: textSecondary.withOpacity(0.6),
+                color: textSecondary.withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -325,8 +325,8 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
                               height: double.infinity,
                               fit: BoxFit.cover,
                               cacheWidth: 200,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: borderColor.withOpacity(0.2),
+                              errorBuilder: (_, _, _) => Container(
+                                color: borderColor.withValues(alpha: 0.2),
                                 child: const Center(
                                   child: Icon(Icons.movie_outlined, size: 24),
                                 ),
@@ -339,7 +339,7 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                     colors: [
-                                      Colors.black.withOpacity(0.3),
+                                      Colors.black.withValues(alpha: 0.3),
                                       Colors.transparent,
                                     ],
                                     stops: const [0.0, 0.3],
@@ -403,7 +403,7 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.6),
+                          color: Colors.black.withValues(alpha: 0.6),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(

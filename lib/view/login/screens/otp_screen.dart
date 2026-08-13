@@ -86,7 +86,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       AppToast.success('auth.account_created'.tr());
     } catch (e) {
       if (kDebugMode) {
-        print(e);
+
       }
       setState(() => _error = 'auth.invalid_code'.tr());
     } finally {

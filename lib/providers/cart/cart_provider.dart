@@ -37,7 +37,7 @@ final cartIdsProvider = StreamProvider<List<String>>((ref) {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching cart ids: $e');
+
       }
 
       if (!controller.isClosed) {
@@ -61,7 +61,7 @@ final cartIdsProvider = StreamProvider<List<String>>((ref) {
         ),
         callback: (payload) async {
           if (kDebugMode) {
-            print('Cart realtime: ${payload.eventType}');
+
           }
           await fetchCartIds();
         },
@@ -155,11 +155,11 @@ class CartController {
           );
 
       if (kDebugMode) {
-        print('Added $itemId to cart');
+
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error adding item: $e');
+
       }
     }
   }
@@ -179,7 +179,7 @@ class CartController {
           .upsert(items, onConflict: 'user_id,item_id', ignoreDuplicates: true);
     } catch (e) {
       if (kDebugMode) {
-        print('Error adding items to cart: $e');
+
       }
     }
   }
@@ -197,7 +197,7 @@ class CartController {
           .eq('item_id', itemId);
     } catch (e) {
       if (kDebugMode) {
-        print('Error removing item: $e');
+
       }
     }
   }
@@ -212,7 +212,7 @@ class CartController {
       ref.read(cartPageProvider.notifier).state = 1;
     } catch (e) {
       if (kDebugMode) {
-        print('Error clearing cart: $e');
+
       }
     }
   }

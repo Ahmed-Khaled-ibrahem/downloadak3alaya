@@ -72,7 +72,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       });
     } catch (e) {
       if (kDebugMode) {
-        print(e);
+
       }
       if (e is AuthException) {
         setState(() => _error = e.message);

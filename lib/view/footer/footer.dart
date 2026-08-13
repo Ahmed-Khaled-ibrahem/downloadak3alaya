@@ -99,7 +99,7 @@ class WebsiteFooter extends ConsumerWidget {
           'app.tagline'.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.white.withOpacity(0.5),
+            color: Colors.white.withValues(alpha: 0.5),
             fontSize: 14,
             height: 1.6,
           ),
@@ -272,7 +272,7 @@ class WebsiteFooter extends ConsumerWidget {
                 Text(
                   'app.copyright'.tr(),
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.3),
+                    color: Colors.white.withValues(alpha: 0.3),
                     fontSize: 12,
                   ),
                 ),
@@ -283,7 +283,7 @@ class WebsiteFooter extends ConsumerWidget {
                     return Text(
                       'app.version'.tr(args: [version]),
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                         fontSize: 12,
                       ),
                     );

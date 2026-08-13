@@ -69,8 +69,6 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
       _cartItemsLength = items.length;
       final totalSize = items.fold<double>(0.0, (sum, item) => sum + item.size);
       if (mounted) setState(() => _totalItemsSize = totalSize);
-    } catch (e) {
-      debugPrint(e.toString());
     } finally {
       if (mounted) setState(() => _loadingItems = false);
     }
@@ -145,7 +143,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor.withOpacity(0.1),
+                color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(16),
                 ),
@@ -222,7 +220,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                           icon: const Icon(Icons.grid_view_rounded, size: 20),
                           label: Text('orders.view_details'.tr()),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white.withOpacity(0.6),
+                            backgroundColor: Colors.white.withValues(alpha: 0.6),
                             foregroundColor: Theme.of(context).primaryColor,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -231,14 +229,13 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                               side: BorderSide(
                                 color: Theme.of(
                                   context,
-                                ).primaryColor.withOpacity(0.2),
+                                ).primaryColor.withValues(alpha: 0.2),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-
                     const Divider(height: 32),
                     _buildPaymentDetails(),
                   ],
@@ -373,7 +370,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
       label: Text(label, style: const TextStyle(fontSize: 12)),
       style: OutlinedButton.styleFrom(
         foregroundColor: color,
-        side: BorderSide(color: color.withOpacity(0.6)),
+        side: BorderSide(color: color.withValues(alpha: 0.6)),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -406,9 +403,9 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

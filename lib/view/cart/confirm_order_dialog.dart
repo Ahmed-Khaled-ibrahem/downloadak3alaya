@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +46,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
         : AppColors.lightTextSecondary;
     final borderColor = isDark ? Colors.white10 : AppColors.lightBorder;
     final surfaceColor = isDark
-        ? Colors.white.withOpacity(0.05)
+        ? Colors.white.withValues(alpha: 0.05)
         : AppColors.lightSurfaceRaised;
 
     return Dialog(
@@ -62,7 +61,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
           border: Border.all(color: borderColor),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.5 : 0.1),
+              color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.1),
               blurRadius: 30,
               offset: const Offset(0, 10),
             ),
@@ -81,7 +80,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.green.withOpacity(isDark ? 0.3 : 0.1),
+                        Colors.green.withValues(alpha: isDark ? 0.3 : 0.1),
                         Colors.transparent,
                       ],
                       begin: Alignment.topCenter,
@@ -151,7 +150,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                         );
                       },
                       loading: () => LoadingIcon(),
-                      error: (_, __) => _buildPhoneInputSection(
+                      error: (_, _) => _buildPhoneInputSection(
                         isDark: isDark,
                         textPrimary: textPrimary,
                         textSecondary: textSecondary,
@@ -223,9 +222,9 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.orange.withOpacity(isDark ? 0.1 : 0.05),
+            color: Colors.orange.withValues(alpha: isDark ? 0.1 : 0.05),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.orange.withOpacity(0.3)),
+            border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -255,17 +254,17 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
           style: TextStyle(color: textPrimary),
           decoration: InputDecoration(
             hintText: 'order.phone_hint'.tr(),
-            hintStyle: TextStyle(color: textSecondary.withOpacity(0.5)),
+            hintStyle: TextStyle(color: textSecondary.withValues(alpha: 0.5)),
             prefixIcon: Icon(Icons.phone, color: textSecondary),
             filled: true,
-            fillColor: textPrimary.withOpacity(0.03),
+            fillColor: textPrimary.withValues(alpha: 0.03),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: textSecondary.withOpacity(0.1)),
+              borderSide: BorderSide(color: textSecondary.withValues(alpha: 0.1)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: textSecondary.withOpacity(0.1)),
+              borderSide: BorderSide(color: textSecondary.withValues(alpha: 0.1)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -327,9 +326,9 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.green.withOpacity(isDark ? 0.1 : 0.05),
+            color: Colors.green.withValues(alpha: isDark ? 0.1 : 0.05),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.green.withOpacity(0.3)),
+            border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -373,7 +372,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
           decoration: BoxDecoration(
             color: surfaceColor,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: textSecondary.withOpacity(0.05)),
+            border: Border.all(color: textSecondary.withValues(alpha: 0.05)),
           ),
           child: Column(
             children: [
@@ -396,7 +395,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                 textPrimary: textPrimary,
               ),
               if (selectedDisk != null && !diskOrdered) ...[
-                Divider(height: 16, color: textSecondary.withOpacity(0.1)),
+                Divider(height: 16, color: textSecondary.withValues(alpha: 0.1)),
                 _buildSummaryRow(
                   'order.disk_customer'.tr(),
                   selectedDisk.englishName,
@@ -410,7 +409,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                   textPrimary: textPrimary,
                 ),
               ],
-              Divider(height: 16, color: textSecondary.withOpacity(0.1)),
+              Divider(height: 16, color: textSecondary.withValues(alpha: 0.1)),
               _buildSummaryRow(
                 'order.total'.tr(),
                 '${totalPrice.toStringAsFixed(0)} EGP',

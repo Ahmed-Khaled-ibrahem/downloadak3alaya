@@ -45,7 +45,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                 context: context,
                 barrierDismissible: true,
                 barrierLabel: '',
-                barrierColor: Colors.black.withOpacity(0.5),
+                barrierColor: Colors.black.withValues(alpha: 0.5),
                 transitionDuration: const Duration(milliseconds: 300),
                 pageBuilder: (context, anim1, anim2) {
                   return ItemDetailsDialog(item: widget.item);
@@ -109,7 +109,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.7),
+                                color: Colors.black.withValues(alpha: 0.7),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Row(
@@ -151,7 +151,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                           context: context,
                                           barrierDismissible: true,
                                           barrierLabel: '',
-                                          pageBuilder: (_, __, ___) =>
+                                          pageBuilder: (_, _, _) =>
                                               const LoginDialog(),
                                         );
                                         return;
@@ -214,7 +214,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                                           context: context,
                                           barrierDismissible: true,
                                           barrierLabel: '',
-                                          pageBuilder: (_, __, ___) =>
+                                          pageBuilder: (_, _, _) =>
                                               const LoginDialog(),
                                         );
                                         return;
@@ -403,7 +403,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
         );
       },
       loading: () => const SizedBox(height: 16),
-      error: (_, __) => const SizedBox(),
+      error: (_, _) => const SizedBox(),
     );
   }
 }

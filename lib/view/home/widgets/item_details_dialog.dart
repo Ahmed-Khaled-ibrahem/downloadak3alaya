@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:downloadak3alaya/const/items_categories.dart';
 import 'package:downloadak3alaya/const/items_subcategories.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -58,7 +57,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
             border: Border.all(color: Colors.white10),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 blurRadius: 30,
                 spreadRadius: 10,
               ),
@@ -152,7 +151,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                             end: Alignment.bottomCenter,
                             colors: [
                               Colors.transparent,
-                              const Color(0xFF1A1A1A).withOpacity(0.8),
+                              const Color(0xFF1A1A1A).withValues(alpha: 0.8),
                               const Color(0xFF1A1A1A),
                             ],
                           ),
@@ -320,10 +319,10 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.amber.withOpacity(0.2),
+                                color: Colors.amber.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: Colors.amber.withOpacity(0.5),
+                                  color: Colors.amber.withValues(alpha: 0.5),
                                 ),
                               ),
                               child: Row(
@@ -415,7 +414,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                               : 'item.no_description'.tr(),
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withValues(alpha: 0.8),
                             height: 1.5,
                           ),
                         ),
@@ -434,7 +433,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                                       context: context,
                                       barrierDismissible: true,
                                       barrierLabel: '',
-                                      pageBuilder: (_, __, ___) =>
+                                      pageBuilder: (_, _, _) =>
                                           const LoginDialog(),
                                     );
                                     return;
@@ -510,9 +509,9 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         label,
@@ -528,7 +527,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
   void _showFullScreenImage(BuildContext context, String imageUrl) {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.92),
+      barrierColor: Colors.black.withValues(alpha: 0.92),
       builder: (context) => Dialog(
         backgroundColor: Colors.transparent,
         insetPadding: EdgeInsets.zero,
@@ -550,7 +549,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                       child: CircularProgressIndicator(color: Colors.white),
                     );
                   },
-                  errorBuilder: (_, __, ___) => const Center(
+                  errorBuilder: (_, _, _) => const Center(
                     child: Icon(
                       Icons.broken_image,
                       color: Colors.white,

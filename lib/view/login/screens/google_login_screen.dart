@@ -87,7 +87,7 @@ class GoogleLoginButton extends StatelessWidget {
           backgroundColor: Colors.white,
           foregroundColor: Colors.grey[800],
           elevation: 1,
-          shadowColor: Colors.grey.withOpacity(0.3),
+          shadowColor: Colors.grey.withValues(alpha: 0.3),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),
             side: BorderSide(color: Colors.grey[300]!),

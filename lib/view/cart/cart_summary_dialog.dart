@@ -1,5 +1,4 @@
-import 'dart:ui';
-import 'package:downloadak3alaya/app/helpers/app_toast.dart';
+import 'package:downloadak3alaya/view/cart/show_harddisk_alert/card_of_alert.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,9 +41,6 @@ class CartSummaryDialog extends ConsumerWidget {
     final textTertiary = isDark
         ? AppColors.darkTextDisabled
         : AppColors.lightTextDisabled;
-    final surfaceRaised = isDark
-        ? AppColors.darkSurfaceRaised
-        : AppColors.lightSurfaceRaised;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -67,12 +63,12 @@ class CartSummaryDialog extends ConsumerWidget {
           border: Border.all(color: borderColor, width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.5 : 0.12),
+              color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.12),
               blurRadius: 40,
               offset: const Offset(-8, 8),
             ),
             BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.3 : 0.06),
+              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
               blurRadius: 80,
               offset: const Offset(0, 20),
             ),
@@ -119,6 +115,8 @@ class CartSummaryDialog extends ConsumerWidget {
                           _buildCategorySizes(context, categorySizes),
                           const SizedBox(height: 20),
                         ],
+                        StorageWarningCard(totalSizeGb: totalSize),
+                        const SizedBox(height: 20),
                         _buildMoreDetailsButton(
                           context,
                           surfaceColor: surfaceColor,
@@ -135,10 +133,10 @@ class CartSummaryDialog extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppColors.warning.withOpacity(0.1),
+                            color: AppColors.warning.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: AppColors.warning.withOpacity(0.3),
+                              color: AppColors.warning.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Row(
@@ -212,7 +210,7 @@ Widget _buildHeader(
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.12),
+            color: AppColors.primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(12),
           ),
           child: const Icon(
@@ -244,7 +242,7 @@ Widget _buildHeader(
         ),
         const Spacer(),
         Material(
-          color: borderColor.withOpacity(0.5),
+          color: borderColor.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
@@ -298,7 +296,7 @@ Widget _buildSummaryCards(
         child: _SummaryTile(
           icon: Icons.movie_filter_rounded,
           iconColor: AppColors.primary,
-          iconBg: AppColors.primary.withOpacity(0.1),
+          iconBg: AppColors.primary.withValues(alpha: 0.1),
           value: '$itemCount',
           label: 'order.items'.tr(),
           surfaceColor: surfaceColor,
@@ -312,7 +310,7 @@ Widget _buildSummaryCards(
         child: _SummaryTile(
           icon: Icons.storage_rounded,
           iconColor: AppColors.info,
-          iconBg: AppColors.info.withOpacity(0.1),
+          iconBg: AppColors.info.withValues(alpha: 0.1),
           value: _formatSize(totalSize),
           label: 'order.total_size'.tr(),
           surfaceColor: surfaceColor,
@@ -339,9 +337,9 @@ Widget _buildCategorySizes(
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: AppColors.info.withOpacity(0.08),
+          color: AppColors.info.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.info.withOpacity(0.2)),
+          border: Border.all(color: AppColors.info.withValues(alpha: 0.2)),
         ),
         child: Text(
           '$translatedCategory  ${_formatSize(entry.value)}',
@@ -420,9 +418,9 @@ Widget _buildConfirmButton(
       Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.primary.withOpacity(0.08),
+          color: AppColors.primary.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.primary.withOpacity(0.15)),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
         ),
         child: Column(
           children: [
@@ -461,7 +459,7 @@ Widget _buildConfirmButton(
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primaryDark.withOpacity(0.4),
+              color: AppColors.primaryDark.withValues(alpha: 0.4),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -533,16 +531,12 @@ Widget _buildPriceRow(
 
 String _formatSize(double gb) => '${gb.toStringAsFixed(1)} GB';
 
-void _showError(BuildContext context, String message) {
-  AppToast.error(message);
-}
-
 void _showConfirmOrderDialog(BuildContext context) {
   showGeneralDialog(
     context: context,
     barrierDismissible: true,
     barrierLabel: '',
-    barrierColor: Colors.black.withOpacity(0.55),
+    barrierColor: Colors.black.withValues(alpha: 0.55),
     transitionDuration: const Duration(milliseconds: 280),
     pageBuilder: (context, anim1, anim2) => const ConfirmOrderDialog(),
     transitionBuilder: (context, anim1, anim2, child) {
@@ -649,12 +643,12 @@ class _DiskTile extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.success.withOpacity(0.08)
+              ? AppColors.success.withValues(alpha: 0.08)
               : surfaceColor,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected
-                ? AppColors.success.withOpacity(0.45)
+                ? AppColors.success.withValues(alpha: 0.45)
                 : borderColor,
             width: isSelected ? 1.5 : 1,
           ),
@@ -669,11 +663,11 @@ class _DiskTile extends StatelessWidget {
                   width: 44,
                   height: 44,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: textTertiary.withOpacity(0.1),
+                      color: textTertiary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -734,8 +728,8 @@ class _DiskTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.success.withOpacity(0.12)
-                    : borderColor.withOpacity(0.5),
+                    ? AppColors.success.withValues(alpha: 0.12)
+                    : borderColor.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
