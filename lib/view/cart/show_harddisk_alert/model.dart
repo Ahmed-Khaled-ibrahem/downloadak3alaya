@@ -11,7 +11,6 @@ class HardDiskTier {
   /// Add the matching translation to en.json / ar.json under
   /// `storageWarning.tier.<key>`.
   final String labelTrKey;
-  /// Nominal / labeled capacity of this disk (what's printed on the box).
   final double capacityGb;
 
   /// Realistic usable capacity once formatted/OS overhead is accounted for.

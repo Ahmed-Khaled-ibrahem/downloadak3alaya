@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -60,7 +59,6 @@ class CartIdsNotifier extends AsyncNotifier<Set<String>> {
 
       return (data as List).map((row) => row['item_id'] as String).toSet();
     } catch (e) {
-      if (kDebugMode) debugPrint('cart: failed to load ids: $e');
       return {};
     }
   }
@@ -169,7 +167,6 @@ final cartCategorySummaryProvider = FutureProvider<List<CartCategorySummary>>((
         .map((row) => CartCategorySummary.fromJson(row as Map<String, dynamic>))
         .toList();
   } catch (e) {
-    if (kDebugMode) debugPrint('cart: failed to load category summary: $e');
     return [];
   }
 });
@@ -219,7 +216,6 @@ final paginatedCartProvider = FutureProvider<List<ItemModel>>((ref) async {
         .map((row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>))
         .toList();
   } catch (e) {
-    if (kDebugMode) debugPrint('cart: failed to load page: $e');
     return [];
   }
 });
@@ -250,7 +246,6 @@ class CartController {
           );
     } catch (e) {
       ref.read(cartIdsProvider.notifier).remove(itemId);
-      if (kDebugMode) debugPrint('cart: failed to add item: $e');
     }
   }
 
@@ -271,7 +266,6 @@ class CartController {
       for (final id in itemIds) {
         ref.read(cartIdsProvider.notifier).remove(id);
       }
-      if (kDebugMode) debugPrint('cart: failed to add items: $e');
     }
   }
 
@@ -289,7 +283,6 @@ class CartController {
           .eq('item_id', itemId);
     } catch (e) {
       ref.read(cartIdsProvider.notifier).add(itemId);
-      if (kDebugMode) debugPrint('cart: failed to remove item: $e');
     }
   }
 
@@ -305,7 +298,6 @@ class CartController {
       await supabase.from('cart_items').delete().eq('user_id', userId);
     } catch (e) {
       ref.read(cartIdsProvider.notifier).addAll(previous);
-      if (kDebugMode) debugPrint('cart: failed to clear cart: $e');
     }
   }
 }

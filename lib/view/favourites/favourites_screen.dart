@@ -202,7 +202,7 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
                                               SnackBar(
                                                 content: Text(
                                                   'common.error'.tr(
-                                                    args: ['${e}'],
+                                                    args: ['$e'],
                                                   ),
                                                 ),
                                               ),

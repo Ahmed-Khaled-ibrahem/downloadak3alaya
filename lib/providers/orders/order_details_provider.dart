@@ -1,9 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../model/item_model.dart';
-import '../auth/auth_provider.dart';
 
 const orderItemsPageSize = 24;
 
@@ -39,7 +37,6 @@ final orderCategorySummaryProvider = FutureProvider.family<List<OrderCategorySum
         .map((e) => OrderCategorySummary(category: e.key, itemCount: e.value))
         .toList();
   } catch (e) {
-    if (kDebugMode) debugPrint('orders: failed to load category summary: $e');
     return [];
   }
 });
@@ -78,7 +75,6 @@ final paginatedOrderItemsProvider = FutureProvider.family<List<ItemModel>, int>(
         .map((row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>))
         .toList();
   } catch (e) {
-    if (kDebugMode) debugPrint('orders: failed to load order items page: $e');
     return [];
   }
 });
