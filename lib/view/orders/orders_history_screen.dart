@@ -34,50 +34,51 @@ class OrdersHistoryScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: bgColor,
       floatingActionButton: const FloatingCartButton(),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-              child: Row(
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton(
-                    onPressed: () => context.go('/home'),
-                    icon: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: textPrimary,
-                      size: 20,
-                    ),
-                    style: IconButton.styleFrom(
-                      backgroundColor: surfaceColor,
-                      padding: const EdgeInsets.all(12),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Text(
-                    'orders.history_title'.tr(),
-                    style: AppTextStyles.headlineMedium.copyWith(
-                      color: textPrimary,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => context.go('/home'),
+                        icon: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: textPrimary,
+                        ),
+                        tooltip: 'cart.back'.tr(),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'orders.history_title'.tr(),
+                        style: AppTextStyles.headlineSmall.copyWith(
+                          color: textPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            Expanded(
-              child: ordersAsync.when(
-                data: (orders) {
-                  if (orders.isEmpty) {
-                    return _buildEmptyState(context, textSecondary);
-                  }
-                  return ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    itemCount: orders.length,
-                    itemBuilder: (context, index) {
+          ),
+          ordersAsync.when(
+            data: (orders) {
+              if (orders.isEmpty) {
+                return SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _buildEmptyState(textSecondary),
+                );
+              }
+              return SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
                       return _OrderCompactTile(
                         order: orders[index],
                         surfaceColor: surfaceColor,
@@ -87,32 +88,37 @@ class OrdersHistoryScreen extends ConsumerWidget {
                         onTap: () => _showOrderDetails(context, orders[index]),
                       );
                     },
-                  );
-                },
-                loading: () => LoadingIcon(),
-                error: (error, _) => ErrorIcon(),
-              ),
-            ),
-          ],
-        ),
+                    childCount: orders.length,
+                  ),
+                ),
+              );
+            },
+            loading: () => const SliverToBoxAdapter(child: LoadingIcon()),
+            error: (error, _) => const SliverToBoxAdapter(child: ErrorIcon()),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 32)),
+        ],
       ),
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, Color textSecondary) {
+  Widget _buildEmptyState(Color textSecondary) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.history_rounded,
-            size: 80,
+            size: 100,
             color: textSecondary.withValues(alpha: 0.2),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           Text(
             'orders.no_history'.tr(),
-            style: AppTextStyles.bodyLarge.copyWith(color: textSecondary),
+            style: AppTextStyles.bodyLarge.copyWith(
+              color: textSecondary,
+              fontSize: 20,
+            ),
           ),
         ],
       ),
@@ -126,6 +132,7 @@ class OrdersHistoryScreen extends ConsumerWidget {
     );
   }
 }
+
 
 class _OrderCompactTile extends StatelessWidget {
   final OrderModel order;

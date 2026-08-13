@@ -11,7 +11,6 @@ class FloatingCartButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final itemCount = ref.watch(cartCountProvider);
     final totalSize = ref.watch(cartTotalSizeProvider);
-    final isArabic = context.locale.languageCode == 'ar';
     if (itemCount == 0) return const SizedBox.shrink();
     return Material(
       elevation: 8,

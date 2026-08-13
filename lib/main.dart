@@ -7,44 +7,37 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app.dart';
 
 void main() {
-  runZonedGuarded(
-    () async {
-      WidgetsFlutterBinding.ensureInitialized();
-      //
-      await Supabase.initialize(
-        url: 'https://qnndatlqfaeudguiufuq.supabase.co',
-        publishableKey: 'sb_publishable_72V6PYdoWemy4bNklg-qvg_ivA50Al4',
-      );
-      // Initialize Easy Localization
-      await EasyLocalization.ensureInitialized();
-      // setting orientation
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ]);
-      // Crashlytics
-      FlutterError.onError = (FlutterErrorDetails details) {
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    //
+    await Supabase.initialize(
+      url: 'https://qnndatlqfaeudguiufuq.supabase.co',
+      publishableKey: 'sb_publishable_72V6PYdoWemy4bNklg-qvg_ivA50Al4',
+    );
+    // Initialize Easy Localization
+    await EasyLocalization.ensureInitialized();
+    // setting orientation
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+    // Crashlytics
+    FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.dumpErrorToConsole(details);
+    };
 
-        FlutterError.dumpErrorToConsole(details);
-      };
+    ErrorWidget.builder = (FlutterErrorDetails details) {
+      return const Text('Error');
+    };
 
-      ErrorWidget.builder = (FlutterErrorDetails details) {
-        return const Text('Error');
-      };
-
-      runApp(
-        EasyLocalization(
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          path: 'assets/translations',
-          fallbackLocale: const Locale('ar'),
-          startLocale: const Locale('ar'),
-          child: const ProviderScope(child: App()),
-        ),
-      );
-    },
-
-    (error, stack) {
-
-    },
-  );
+    runApp(
+      EasyLocalization(
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        path: 'assets/translations',
+        fallbackLocale: const Locale('ar'),
+        startLocale: const Locale('ar'),
+        child: const ProviderScope(child: App()),
+      ),
+    );
+  }, (error, stack) {});
 }

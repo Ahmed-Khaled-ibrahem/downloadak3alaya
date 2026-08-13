@@ -6,12 +6,9 @@ import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../const/items_categories.dart';
-import '../../const/items_qualities.dart';
 import '../../model/item_model.dart';
 import '../../model/order_model.dart';
-import '../../providers/items/stream_items_provider.dart';
-
-const _orderItemsPageSize = 32;
+import '../../providers/orders/order_details_provider.dart';
 
 class OrderItemsScreen extends ConsumerStatefulWidget {
   final OrderModel order;
@@ -23,9 +20,7 @@ class OrderItemsScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
-  int _currentPage = 1;
   final _scrollController = ScrollController();
-  List<String>? _cachedPaginatedIds;
 
   @override
   void dispose() {
@@ -33,34 +28,8 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
     super.dispose();
   }
 
-  List<String> get _paginatedIds {
-    final start = (_currentPage - 1) * _orderItemsPageSize;
-    if (start >= widget.order.itemsIds.length) {
-      _cachedPaginatedIds = [];
-      return [];
-    }
-    final end = (start + _orderItemsPageSize).clamp(
-      0,
-      widget.order.itemsIds.length,
-    );
-    final newIds = widget.order.itemsIds.sublist(start, end);
-    if (_cachedPaginatedIds == null ||
-        !_listEquals(_cachedPaginatedIds!, newIds)) {
-      _cachedPaginatedIds = newIds;
-    }
-    return _cachedPaginatedIds!;
-  }
-
-  bool _listEquals(List<String> a, List<String> b) {
-    if (a.length != b.length) return false;
-    for (int i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
-  }
-
   void _setPage(int page) {
-    setState(() => _currentPage = page);
+    ref.read(orderDetailsPageProvider(widget.order.id).notifier).state = page;
     if (_scrollController.hasClients) {
       _scrollController.animateTo(
         0,
@@ -70,92 +39,169 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
     }
   }
 
+  void _setCategoryFilter(String? category) {
+    ref.read(orderDetailsCategoryFilterProvider(widget.order.id).notifier).state = category;
+    ref.read(orderDetailsPageProvider(widget.order.id).notifier).state = 1;
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final totalCount = widget.order.itemsIds.length;
-    final paginatedIds = _paginatedIds;
-    final itemsAsync = ref.watch(itemsByIdsProvider(paginatedIds));
+    final itemsAsync = ref.watch(paginatedOrderItemsProvider(widget.order.id));
+    final categorySummary = ref.watch(orderCategorySummaryProvider(widget.order.id)).value ?? [];
+    final categoryFilter = ref.watch(orderDetailsCategoryFilterProvider(widget.order.id));
+    final currentPage = ref.watch(orderDetailsPageProvider(widget.order.id));
+    final filteredCount = ref.watch(orderFilteredCountProvider((orderId: widget.order.id, totalItems: widget.order.itemsIds.length)));
+    
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark
-        ? AppColors.darkBackground
-        : AppColors.lightBackground;
-    final surfaceColor = isDark
-        ? AppColors.darkSurface
-        : AppColors.lightSurface;
+    final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
+    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark
-        ? AppColors.darkTextPrimary
-        : AppColors.lightTextPrimary;
-    final textSecondary = isDark
-        ? AppColors.darkTextSecondary
-        : AppColors.lightTextSecondary;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     final isMobile = MediaQuery.of(context).size.width < 700;
-    final totalPages = (totalCount / _orderItemsPageSize).ceil();
-
-    if (_currentPage > totalPages && totalPages > 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _setPage(totalPages);
-      });
-    }
+    final totalPages = (filteredCount / orderItemsPageSize).ceil();
 
     return Scaffold(
       backgroundColor: bgColor,
-      appBar: AppBar(
-        backgroundColor: bgColor,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: textPrimary),
-        ),
-        title: Text(
-          'orders.order_items_title'.tr(args: [widget.order.id.toString()]),
-          style: AppTextStyles.headlineSmall.copyWith(
-            color: textPrimary,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-      body: totalCount == 0
-          ? Center(
-              child: Text(
-                'orders.no_items_found'.tr(),
-                style: TextStyle(color: textSecondary),
-              ),
-            )
-          : itemsAsync.when(
-              data: (orderItems) {
-                return SingleChildScrollView(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 20,
-                  ),
-                  child: Column(
+      body: CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      _buildItemsGrid(
-                        context,
-                        orderItems,
-                        surfaceColor,
-                        borderColor,
-                        textPrimary,
-                        textSecondary,
+                      IconButton(
+                        onPressed: () => context.pop(),
+                        icon: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: textPrimary,
+                        ),
                       ),
-                      if (totalCount > _orderItemsPageSize) ...[
-                        const SizedBox(height: 32),
-                        _buildPagination(
-                          currentPage: _currentPage,
+                      const SizedBox(width: 8),
+                      Text(
+                        'orders.order_items_title'.tr(args: [widget.order.id.toString()]),
+                        style: AppTextStyles.headlineSmall.copyWith(
+                          color: textPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (categorySummary.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    _buildCategoryChips(
+                      categorySummary: categorySummary,
+                      selected: categoryFilter,
+                      totalCount: widget.order.itemsIds.length,
+                      surfaceColor: surfaceColor,
+                      borderColor: borderColor,
+                      textPrimary: textPrimary,
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  if (widget.order.itemsIds.isEmpty) _buildEmptyState(textSecondary),
+                ],
+              ),
+            ),
+          ),
+          itemsAsync.when(
+            data: (items) {
+              if (items.isEmpty) return const SliverToBoxAdapter();
+              return SliverMainAxisGroup(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    sliver: _buildItemsList(
+                      context,
+                      items,
+                      surfaceColor,
+                      borderColor,
+                      textPrimary,
+                      textSecondary,
+                    ),
+                  ),
+                  if (filteredCount > orderItemsPageSize)
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      sliver: SliverToBoxAdapter(
+                        child: _buildPagination(
+                          currentPage: currentPage,
                           totalPages: totalPages,
                           isMobile: isMobile,
                         ),
-                      ],
-                    ],
-                  ),
-                );
-              },
-              loading: () => const LoadingIcon(),
-              error: (e, s) => const ErrorIcon(),
-            ),
+                      ),
+                    ),
+                ],
+              );
+            },
+            loading: () => const SliverToBoxAdapter(child: LoadingIcon()),
+            error: (e, s) => const SliverToBoxAdapter(child: ErrorIcon()),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 32)),
+        ],
+      ),
     );
+  }
+
+  Widget _buildCategoryChips({
+    required List<OrderCategorySummary> categorySummary,
+    required String? selected,
+    required int totalCount,
+    required Color surfaceColor,
+    required Color borderColor,
+    required Color textPrimary,
+  }) {
+    final isArabic = context.locale.languageCode == 'ar';
+    
+    return SizedBox(
+      height: 36,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          _CategoryChip(
+            label: 'cart.all'.tr(),
+            count: totalCount,
+            selected: selected == null,
+            surfaceColor: surfaceColor,
+            borderColor: borderColor,
+            textPrimary: textPrimary,
+            onTap: () => _setCategoryFilter(null),
+          ),
+          for (final c in categorySummary)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: _CategoryChip(
+                label: _getCategoryName(c.category, isArabic),
+                count: c.itemCount,
+                selected: selected == c.category,
+                surfaceColor: surfaceColor,
+                borderColor: borderColor,
+                textPrimary: textPrimary,
+                onTap: () => _setCategoryFilter(c.category),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _getCategoryName(String category, bool isArabic) {
+    try {
+      final cat = ItemsCategories.values.firstWhere(
+        (e) => e.name == category,
+        orElse: () => ItemsCategories.arabicMovies,
+      );
+      return isArabic ? cat.nameAr : cat.nameEn;
+    } catch (_) {
+      return category;
+    }
   }
 
   Widget _buildPagination({
@@ -214,40 +260,63 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
     );
   }
 
-  Widget _buildItemsGrid(
-    BuildContext context,
-    List<ItemModel> items,
-    Color surfaceColor,
-    Color borderColor,
-    Color textPrimary,
-    Color textSecondary,
-  ) {
+  Widget _buildEmptyState(Color textSecondary) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 80),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 100,
+              color: textSecondary.withValues(alpha: 0.3),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'orders.no_items_found'.tr(),
+              style: AppTextStyles.bodyLarge.copyWith(
+                color: textSecondary,
+                fontSize: 20,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildItemsList(
+      BuildContext context,
+      List<ItemModel> items,
+      Color surfaceColor,
+      Color borderColor,
+      Color textPrimary,
+      Color textSecondary,
+      ) {
     final width = MediaQuery.of(context).size.width;
 
     int crossAxisCount = 2;
     if (width > 1600) {
-      crossAxisCount = 9;
+      crossAxisCount = 7;
     } else if (width > 1200) {
-      crossAxisCount = 8;
-    } else if (width > 900) {
       crossAxisCount = 6;
-    } else if (width > 700) {
+    } else if (width > 900) {
       crossAxisCount = 5;
+    } else if (width > 700) {
+      crossAxisCount = 4;
     } else if (width > 500) {
       crossAxisCount = 3;
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: items.length,
+    return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: 8,
         mainAxisSpacing: 12,
         childAspectRatio: 0.7,
       ),
-      itemBuilder: (context, index) {
+      delegate: SliverChildBuilderDelegate((context, index) {
         final item = items[index];
         return Container(
           decoration: BoxDecoration(
@@ -268,6 +337,7 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                       width: double.infinity,
                       height: double.infinity,
                       fit: BoxFit.cover,
+                      cacheWidth: 200,
                       errorBuilder: (_, _, _) => Container(
                         color: borderColor.withValues(alpha: 0.2),
                         child: const Center(
@@ -304,67 +374,30 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Expanded(
-                        child: FittedBox(
-                          child: Text(
-                            item.title,
-                            style: AppTextStyles.bodyLarge.copyWith(
-                              color: textPrimary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                      Text(
+                        item.title,
+                        style: AppTextStyles.bodyLarge.copyWith(
+                          color: textPrimary,
+                          fontWeight: FontWeight.bold,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FittedBox(
-                              child: Text(
-                                '${item.year} • ${_getCategoryName(item.category)}',
-                                style: TextStyle(
-                                  color: textSecondary,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                maxLines: 1,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 20),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _getQualityColor(
-                                item.quality,
-                              ).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              _getQualityName(item.quality),
-                              style: TextStyle(
-                                color: _getQualityColor(item.quality),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        '${item.year} • ${_getCategoryName(item.category, context.locale.languageCode == 'ar')}',
+                        style: TextStyle(
+                          color: textSecondary,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        maxLines: 1,
                       ),
                       const SizedBox(height: 2),
-                      Expanded(
-                        child: FittedBox(
-                          child: Text(
-                            '${item.size.toStringAsFixed(1)} GB',
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                      Text(
+                        '${item.size.toStringAsFixed(1)} GB',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
@@ -374,43 +407,55 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
             ],
           ),
         );
-      },
+      }, childCount: items.length),
     );
   }
+}
 
-  String _getCategoryName(String category) {
-    try {
-      final cat = ItemsCategories.values.firstWhere(
-        (e) => e.name == category,
-        orElse: () => ItemsCategories.arabicMovies,
-      );
-      return context.locale.languageCode == 'ar' ? cat.nameAr : cat.nameEn;
-    } catch (_) {
-      return category;
-    }
-  }
+class _CategoryChip extends StatelessWidget {
+  final String label;
+  final int count;
+  final bool selected;
+  final Color surfaceColor;
+  final Color borderColor;
+  final Color textPrimary;
+  final VoidCallback onTap;
 
-  String _getQualityName(String quality) {
-    try {
-      final q = ItemQuality.values.firstWhere(
-        (e) => e.name == quality,
-        orElse: () => ItemQuality.q720Hd,
-      );
-      return context.locale.languageCode == 'ar' ? q.nameAr : q.nameEn;
-    } catch (_) {
-      return quality;
-    }
-  }
+  const _CategoryChip({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.surfaceColor,
+    required this.borderColor,
+    required this.textPrimary,
+    required this.onTap,
+  });
 
-  Color _getQualityColor(String quality) {
-    final q = quality.toUpperCase();
-    if (q.contains('1080') || q.contains('720')) {
-      return AppColors.success;
-    } else if (q.contains('480')) {
-      return AppColors.warning;
-    } else if (q.contains('360')) {
-      return AppColors.error;
-    }
-    return AppColors.accent;
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : surfaceColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? AppColors.primary : borderColor,
+            width: 1,
+          ),
+        ),
+        child: Text(
+          '$label ($count)',
+          style: TextStyle(
+            color: selected ? Colors.white : textPrimary,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    );
   }
 }
+
