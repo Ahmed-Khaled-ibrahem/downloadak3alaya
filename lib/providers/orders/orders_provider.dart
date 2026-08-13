@@ -87,7 +87,7 @@ class OrdersController {
 
   /// Creates an order + order_items using RPC
   Future<int?> createOrder({
-    required List<String> itemsIds,
+    required Set<String> itemsIds,
     required double total,
     required double discount,
   }) async {
@@ -104,7 +104,7 @@ class OrdersController {
           'p_client_id': userId,
           'p_total': total,
           'p_discount': discount,
-          'p_item_ids': itemsIds,
+          'p_item_ids': itemsIds.toList(),
         },
       );
 

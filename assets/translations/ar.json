@@ -101,6 +101,7 @@
   "cart.shopping_cart": "عربة التسوق",
   "cart.items_selected": "{} عنصر محدد",
   "cart.items_selected_plural": "{} عناصر محددة",
+  "cart.all": "الكل",
   "cart.by_category": "حسب الفئة",
   "cart.selected_disk": "القرص المحدد",
   "cart.delivery_options": "التوصيل والخيارات",

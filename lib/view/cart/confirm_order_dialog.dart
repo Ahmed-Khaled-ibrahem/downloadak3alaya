@@ -33,9 +33,9 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(myProfileProvider);
-    final itemCount = ref.watch(cartItemIdsProvider).length;
+    final itemCount = ref.watch(cartCountProvider);
     final totalSize = ref.watch(cartTotalSizeProvider);
-    final summaryAsync = ref.watch(cartSummaryProvider);
+    final summaryAsync = ref.watch(cartCategorySummaryProvider);
     final globalAsync = ref.watch(globalVariablesProvider);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -309,7 +309,6 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
   }) {
     final bool diskOrdered = false;
     final dynamic selectedDisk = null;
-    final bool deliveryNeeded = false;
 
     // Calculate items price
     final double itemsPriceBeforeDiscount =
@@ -495,7 +494,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     WidgetRef ref,
     GlobalVariablesModel globals,
   ) async {
-    final cartItemIds = ref.read(cartItemIdsProvider);
+    final cartItemIds = ref.read(cartIdsProvider);
     final cartTotalSize = ref.read(cartTotalSizeProvider);
     final profileAsync = ref.read(myProfileProvider);
 
@@ -524,7 +523,7 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
       ref
           .read(ordersControllerProvider)
           .createOrder(
-            itemsIds: cartItemIds,
+            itemsIds: cartItemIds.value ?? {},
             total: itemsPriceAfterDiscount,
             discount: discount,
           );

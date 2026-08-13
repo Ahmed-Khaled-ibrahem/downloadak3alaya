@@ -33,7 +33,7 @@ class HardDiskTier {
     required this.warningAfterGb,
   });
 
-  double get warningBeforeGb => capacityGb - usableGb;
+  double get warningBeforeGb => capacityGb - usableGb - warningAfterGb;
 
   double get warningRangeStart => capacityGb - warningBeforeGb;
 
@@ -64,13 +64,13 @@ const List<HardDiskTier> kHardDiskTiers = [
     labelTrKey: 'storageWarning.tier.500gb',
     capacityGb: 500,
     usableGb: 465,
-    warningAfterGb: 10,
+    warningAfterGb: 15,
   ),
   HardDiskTier(
     id: 'hdd_1tb',
     labelTrKey: 'storageWarning.tier.1tb',
     capacityGb: 1000,
-    usableGb: 931,
+    usableGb: 930,
     warningAfterGb: 30,
   ),
   HardDiskTier(

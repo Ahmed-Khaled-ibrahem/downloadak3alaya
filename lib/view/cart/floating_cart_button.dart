@@ -9,7 +9,7 @@ class FloatingCartButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final itemCount = ref.watch(cartItemIdsProvider).length;
+    final itemCount = ref.watch(cartCountProvider);
     final totalSize = ref.watch(cartTotalSizeProvider);
     final isArabic = context.locale.languageCode == 'ar';
     if (itemCount == 0) return const SizedBox.shrink();
@@ -21,17 +21,17 @@ class FloatingCartButton extends ConsumerWidget {
         onTap: () => _showCartDialog(context),
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Colors.red, Colors.redAccent],
+              colors: [Colors.red, Colors.deepOrangeAccent],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(15),
             boxShadow: [
               BoxShadow(
-                color: Colors.red.withValues(alpha: 0.4),
+                color: Colors.red.withValues(alpha: 0.2),
                 blurRadius: 12,
                 spreadRadius: 2,
                 offset: const Offset(0, 4),
@@ -41,39 +41,10 @@ class FloatingCartButton extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Stack(
-                children: [
-                  const Icon(
-                    Icons.shopping_cart,
-                    color: Colors.white,
-                    size: 28,
-                  ),
-                  if (itemCount > 0)
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Colors.green,
-                          shape: BoxShape.circle,
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        child: Text(
-                          itemCount.toString(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                ],
+              const Icon(
+                Icons.shopping_cart,
+                color: Colors.yellow,
+                size: 28,
               ),
               const SizedBox(width: 12),
               Column(
@@ -81,7 +52,7 @@ class FloatingCartButton extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '$itemCount items',
+                    '$itemCount ${'items'.tr()}',
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,

@@ -18,9 +18,9 @@ class CartSummaryDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final categorySizes = ref.watch(cartCategorySizesProvider);
+    final categorySizes = ref.watch(cartCategorySummaryProvider);
     final globalAsync = ref.watch(globalVariablesProvider);
-    final itemCount = ref.watch(cartItemIdsProvider).length;
+    final itemCount = ref.watch(cartCountProvider);
     final totalSize = ref.watch(cartTotalSizeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
@@ -105,14 +105,17 @@ class CartSummaryDialog extends ConsumerWidget {
                           textSecondary: textSecondary,
                         ),
                         const SizedBox(height: 20),
-                        if (categorySizes.isNotEmpty) ...[
+                        if (categorySizes.value?.isNotEmpty == true) ...[
                           _buildSectionHeader(
                             'cart.by_category'.tr(),
                             textTertiary: textTertiary,
                             borderColor: borderColor,
                           ),
                           const SizedBox(height: 10),
-                          _buildCategorySizes(context, categorySizes),
+                          _buildCategorySizes(
+                            context,
+                            categorySizes.value ?? [],
+                          ),
                           const SizedBox(height: 20),
                         ],
                         StorageWarningCard(totalSizeGb: totalSize),
@@ -327,13 +330,13 @@ Widget _buildSummaryCards(
 
 Widget _buildCategorySizes(
   BuildContext context,
-  Map<String, double> categorySizes,
+  List<CartCategorySummary> categorySizes,
 ) {
   return Wrap(
     spacing: 6,
     runSpacing: 6,
-    children: categorySizes.entries.map((entry) {
-      final translatedCategory = _translateCategory(context, entry.key);
+    children: categorySizes.map((entry) {
+      final translatedCategory = _translateCategory(context, entry.category);
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
@@ -342,7 +345,7 @@ Widget _buildCategorySizes(
           border: Border.all(color: AppColors.info.withValues(alpha: 0.2)),
         ),
         child: Text(
-          '$translatedCategory  ${_formatSize(entry.value)}',
+          '$translatedCategory  ${_formatSize(entry.totalSize)}',
           style: AppTextStyles.labelSmall.copyWith(color: AppColors.info),
         ),
       );

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
+import '../../const/items_categories.dart';
 import '../../model/item_model.dart';
 import '../../providers/cart/cart_provider.dart';
 
@@ -35,33 +36,51 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
     }
   }
 
+  void _setCategoryFilter(String? category) {
+    ref.read(cartCategoryFilterProvider.notifier).state = category;
+    ref.read(cartPageProvider.notifier).state = 1;
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final idsAsync = ref.watch(cartIdsProvider);
     final itemsAsync = ref.watch(paginatedCartProvider);
     final totalCount = ref.watch(cartCountProvider);
+    final filteredCount = ref.watch(cartFilteredCountProvider);
+    final categoryFilter = ref.watch(cartCategoryFilterProvider);
+    final categorySummary =
+        ref.watch(cartCategorySummaryProvider).value ?? [];
     final currentPage = ref.watch(cartPageProvider);
     final isMobile = MediaQuery.of(context).size.width < 700;
-    final totalPages = (totalCount / cartPageSize).ceil();
+    final totalPages = (filteredCount / cartPageSize).ceil();
 
-    ref.listen<int>(cartCountProvider, (previous, next) {
+    // Clamp the current page whenever the filtered result set shrinks
+    // (items removed, or a category filter selected with fewer items).
+    ref.listen<int>(cartFilteredCountProvider, (previous, next) {
       if (next == 0) return;
-      final totalPages = (next / cartPageSize).ceil();
+      final pages = (next / cartPageSize).ceil();
       final page = ref.read(cartPageProvider);
-      if (page > totalPages) {
-        ref.read(cartPageProvider.notifier).state = totalPages;
+      if (page > pages) {
+        ref.read(cartPageProvider.notifier).state = pages;
       }
     });
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor =
-        isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final textPrimary =
-        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-    final surfaceColor =
-        isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final bgColor = isDark
+        ? AppColors.darkBackground
+        : AppColors.lightBackground;
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+    final surfaceColor = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
     return Scaffold(
@@ -73,8 +92,7 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
             sliver: SliverToBoxAdapter(
               child: idsAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, s) => Center(child: Text('Error: $error')),
                 data: (ids) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,8 +141,21 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 32),
+                    if (ids.isNotEmpty && categorySummary.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      _buildCategoryChips(
+                        categorySummary: categorySummary,
+                        selected: categoryFilter,
+                        totalCount: totalCount,
+                        surfaceColor: surfaceColor,
+                        borderColor: borderColor,
+                        textPrimary: textPrimary,
+                      ),
+                    ],
+                    const SizedBox(height: 24),
                     if (ids.isEmpty) _buildEmptyState(textSecondary),
+                    if (ids.isNotEmpty && filteredCount == 0)
+                      _buildNoResultsForCategory(textSecondary),
                   ],
                 ),
               ),
@@ -132,7 +163,9 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
           ),
           idsAsync.when(
             data: (ids) {
-              if (ids.isEmpty) return const SliverToBoxAdapter();
+              if (ids.isEmpty || filteredCount == 0) {
+                return const SliverToBoxAdapter();
+              }
               return itemsAsync.when(
                 data: (items) => SliverMainAxisGroup(
                   slivers: [
@@ -148,7 +181,7 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
                         textSecondary,
                       ),
                     ),
-                    if (totalCount > cartPageSize)
+                    if (filteredCount > cartPageSize)
                       SliverPadding(
                         padding: const EdgeInsets.symmetric(vertical: 32),
                         sliver: SliverToBoxAdapter(
@@ -161,12 +194,8 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
                       ),
                   ],
                 ),
-                loading: () => const SliverToBoxAdapter(
-                  child: LoadingIcon(),
-                ),
-                error: (e, s) => const SliverToBoxAdapter(
-                  child: ErrorIcon(),
-                ),
+                loading: () => const SliverToBoxAdapter(child: LoadingIcon()),
+                error: (e, s) => const SliverToBoxAdapter(child: ErrorIcon()),
               );
             },
             error: (e, s) => const SliverToBoxAdapter(),
@@ -176,6 +205,60 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildCategoryChips({
+    required List<CartCategorySummary> categorySummary,
+    required String? selected,
+    required int totalCount,
+    required Color surfaceColor,
+    required Color borderColor,
+    required Color textPrimary,
+  }) {
+    final isArabic = context.locale.languageCode == 'ar';
+    
+    return SizedBox(
+      height: 36,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          _CategoryChip(
+            label: 'cart.all'.tr(),
+            count: totalCount,
+            selected: selected == null,
+            surfaceColor: surfaceColor,
+            borderColor: borderColor,
+            textPrimary: textPrimary,
+            onTap: () => _setCategoryFilter(null),
+          ),
+          for (final c in categorySummary)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: _CategoryChip(
+                label: _getCategoryName(c.category, isArabic),
+                count: c.itemCount,
+                selected: selected == c.category,
+                surfaceColor: surfaceColor,
+                borderColor: borderColor,
+                textPrimary: textPrimary,
+                onTap: () => _setCategoryFilter(c.category),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _getCategoryName(String category, bool isArabic) {
+    try {
+      final cat = ItemsCategories.values.firstWhere(
+        (e) => e.name == category,
+        orElse: () => ItemsCategories.arabicMovies,
+      );
+      return isArabic ? cat.nameAr : cat.nameEn;
+    } catch (_) {
+      return category;
+    }
   }
 
   Widget _buildPagination({
@@ -267,15 +350,27 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
     );
   }
 
+  Widget _buildNoResultsForCategory(Color textSecondary) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 60),
+        child: Text(
+          'cart.no_items_in_category'.tr(),
+          style: AppTextStyles.bodyMedium.copyWith(color: textSecondary),
+        ),
+      ),
+    );
+  }
+
   Widget _buildItemsList(
-    BuildContext context,
-    WidgetRef ref,
-    List<ItemModel> items,
-    Color surfaceColor,
-    Color borderColor,
-    Color textPrimary,
-    Color textSecondary,
-  ) {
+      BuildContext context,
+      WidgetRef ref,
+      List<ItemModel> items,
+      Color surfaceColor,
+      Color borderColor,
+      Color textPrimary,
+      Color textSecondary,
+      ) {
     final width = MediaQuery.of(context).size.width;
 
     int crossAxisCount = 2;
@@ -401,15 +496,15 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
                         ref.read(cartControllerProvider).removeItem(item.id);
                       },
                       child: Container(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6),
+                          color: Colors.red.withValues(alpha: 0.8),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
-                          Icons.close_rounded,
+                          Icons.delete_forever_rounded,
                           color: Colors.white,
-                          size: 14,
+                          size: 18,
                         ),
                       ),
                     ),
@@ -464,6 +559,53 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
             child: Text('cart.clear_all'.tr()),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  final String label;
+  final int count;
+  final bool selected;
+  final Color surfaceColor;
+  final Color borderColor;
+  final Color textPrimary;
+  final VoidCallback onTap;
+
+  const _CategoryChip({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.surfaceColor,
+    required this.borderColor,
+    required this.textPrimary,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : surfaceColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? AppColors.primary : borderColor,
+            width: 1,
+          ),
+        ),
+        child: Text(
+          '$label ($count)',
+          style: TextStyle(
+            color: selected ? Colors.white : textPrimary,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
+        ),
       ),
     );
   }

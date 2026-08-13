@@ -36,7 +36,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isInCart = ref.read(isInCartProvider(widget.item.id));
+    final isInCart = ref.watch(isInCartProvider(widget.item.id));
     final size = MediaQuery.of(context).size;
     final isMobile = size.width < 700;
 

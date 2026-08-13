@@ -101,6 +101,7 @@
   "cart.shopping_cart": "Shopping Cart",
   "cart.items_selected": "{} item selected",
   "cart.items_selected_plural": "{} items selected",
+  "cart.all": "All",
   "cart.by_category": "By Category",
   "cart.selected_disk": "Selected Disk",
   "cart.delivery_options": "Delivery & Options",
