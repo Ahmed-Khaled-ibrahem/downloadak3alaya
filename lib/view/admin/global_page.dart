@@ -353,7 +353,7 @@ class _GlobalEditFormState extends State<_GlobalEditForm> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '\$$originalPriceDollars → \$$discountedPriceDollars per GB',
+                  'EGP $originalPriceDollars → EGP $discountedPriceDollars per GB',
                   style: TextStyle(
                     color: AdminColors.primary,
                   ),

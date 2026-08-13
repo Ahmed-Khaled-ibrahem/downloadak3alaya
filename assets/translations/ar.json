@@ -88,6 +88,15 @@
   "favourites.title": "المفضلة",
   "favourites.empty": "لم تضف أي عناصر للمفضلة بعد.",
 
+  "favourites.remove_category": "إزالة الفئة",
+  "favourites.remove_category_confirm": "هل تريد إزالة جميع العناصر المفضلة في هذه الفئة؟ لا يمكن التراجع عن هذا الإجراء.",
+  "favourites.show_all_categories": "عرض جميع الفئات",
+
+  "items": "عناصر",
+  "cancel": "إلغاء",
+  "ok": "موافق",
+  "favourites.category_removed": "تمت إزالة الفئة من المفضلة" ,
+
   "cart.title": "عربة التسوق",
   "cart.shopping_cart": "عربة التسوق",
   "cart.items_selected": "{} عنصر محدد",

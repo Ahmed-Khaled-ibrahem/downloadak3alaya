@@ -506,7 +506,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
             const Divider(height: 16),
             _buildSummaryRow(
               'cart.subtotal'.tr(),
-              '\$${(widget.order.total + widget.order.discount).toStringAsFixed(2)}',
+              'EGP ${(widget.order.total + widget.order.discount).toStringAsFixed(2)}',
             ),
             if (widget.order.discount > 0) ...[
               Builder(
@@ -519,7 +519,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
 
                   return _buildSummaryRow(
                     'cart.discount'.tr(args: [discountPct.toStringAsFixed(0)]),
-                    '-\$${widget.order.discount.toStringAsFixed(2)}',
+                    '- EGP ${widget.order.discount.toStringAsFixed(2)}',
                     valueColor: Colors.orange,
                   );
                 },
@@ -528,7 +528,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
             const Divider(height: 16),
             _buildSummaryRow(
               'order.total'.tr(),
-              '\$${widget.order.total.toStringAsFixed(2)}',
+              'EGP ${widget.order.total.toStringAsFixed(2)}',
               isBold: true,
               valueColor: Colors.green,
             ),

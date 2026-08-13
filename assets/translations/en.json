@@ -88,6 +88,15 @@
   "favourites.title": "My Favourites",
   "favourites.empty": "No favourites added yet.",
 
+  "favourites.remove_category": "Remove category",
+  "favourites.remove_category_confirm": "Remove all favourites in this category? This action cannot be undone.",
+  "favourites.show_all_categories": "Show all categories",
+
+  "items": "items",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "favourites.category_removed": "Category removed from favourites" ,
+
   "cart.title": "Your Cart",
   "cart.shopping_cart": "Shopping Cart",
   "cart.items_selected": "{} item selected",
