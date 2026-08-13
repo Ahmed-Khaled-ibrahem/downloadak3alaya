@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/helpers/loading_widget.dart';
+import '../../model/items_status.dart';
 import '../../providers/items/states_provider.dart';
 import 'colors.dart';
 
@@ -14,7 +15,7 @@ class StatsTab extends ConsumerWidget {
     final statsAsync = ref.watch(statsProvider);
 
     return statsAsync.when(
-      loading: () =>LoadingIcon(),
+      loading: () => LoadingIcon(),
       error: (_, _) => Center(
         child: Text(
           'common.error'.tr(args: ['']),
@@ -93,7 +94,7 @@ class StatsTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _BarChartCard(
+                child: _CategoryBarChartCard(
                   title: 'admin.by_category'.tr(),
                   data: stats.byCategory,
                   color: AdminColors.primary,
@@ -191,6 +192,179 @@ class _KpiCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+// ──────────────────────────────────────────────
+//  CATEGORY BAR CHART CARD
+// ──────────────────────────────────────────────
+class _CategoryBarChartCard extends StatelessWidget {
+  final String title;
+  final Map<String, CategoryStats> data;
+  final Color color;
+
+  const _CategoryBarChartCard({
+    required this.title,
+    required this.data,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (data.isEmpty) {
+      return Container(
+        height: 180,
+        decoration: BoxDecoration(
+          color: AdminColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AdminColors.border, width: 0.5),
+        ),
+        child: Center(
+          child: Text(
+            'admin.no_data'.tr(),
+            style: TextStyle(
+              color: AdminColors.textDisabled,
+              fontFamily: 'DM Sans',
+            ),
+          ),
+        ),
+      );
+    }
+    final maxCount = data.values
+        .map((e) => e.count)
+        .reduce(math.max)
+        .toDouble();
+    final sorted = data.entries.toList()
+      ..sort((a, b) => b.value.count.compareTo(a.value.count));
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AdminColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AdminColors.border, width: 0.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontFamily: 'Bebas Neue',
+              fontSize: 15,
+              color: AdminColors.textSecondary,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...sorted
+              .take(6)
+              .map(
+                (e) => _CategoryBarRow(
+                  label: e.key,
+                  count: e.value.count,
+                  totalSize: e.value.totalSize,
+                  max: maxCount,
+                  color: color,
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryBarRow extends StatelessWidget {
+  final String label;
+  final int count;
+  final double totalSize;
+  final double max;
+  final Color color;
+
+  const _CategoryBarRow({
+    required this.label,
+    required this.count,
+    required this.totalSize,
+    required this.max,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = max > 0 ? count / max : 0.0;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: 'DM Sans',
+                  fontSize: 11,
+                  color: AdminColors.textSecondary,
+                ),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    _fmtSize(totalSize),
+                    style: const TextStyle(
+                      fontFamily: 'DM Sans',
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: AdminColors.textDisabled,
+                    ),
+                  ),
+                  SizedBox(width: 20),
+                  Text(
+                    count.toString(),
+                    style: TextStyle(
+                      fontFamily: 'DM Sans',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Stack(
+            children: [
+              Container(
+                height: 5,
+                decoration: BoxDecoration(
+                  color: AdminColors.border,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              FractionallySizedBox(
+                widthFactor: pct,
+                child: Container(
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _fmtSize(double s) {
+    if (s >= 1000000) return '${(s / 1000000).toStringAsFixed(1)}M';
+    if (s >= 1000) return '${(s / 1000).toStringAsFixed(1)}K';
+    return s.toString();
   }
 }
 

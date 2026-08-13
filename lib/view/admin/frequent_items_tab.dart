@@ -237,16 +237,13 @@ class _FrequentTabState extends ConsumerState<FrequentTab> {
             ref.read(itemFilterProvider.notifier).setSearch(v.trim());
           }
         },
-        style: const TextStyle(color: Colors.black, fontSize: 13),
+        style: const TextStyle(fontSize: 13),
         decoration: InputDecoration(
           hintText: 'Search items to add...',
-          hintStyle: const TextStyle(color: Colors.black54),
-          prefixIcon:
-              const Icon(Icons.search, color: Colors.black, size: 18),
           suffixIcon: _searchCtrl.text.isNotEmpty
               ? IconButton(
                   icon: const Icon(Icons.close_rounded,
-                      size: 18, color: Colors.black),
+                      size: 18,),
                   onPressed: () {
                     _searchCtrl.clear();
                     if (ref.read(itemFilterProvider).search.isNotEmpty) {

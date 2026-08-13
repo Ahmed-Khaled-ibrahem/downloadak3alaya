@@ -1,11 +1,28 @@
 import 'item_model.dart';
 
+class CategoryStats {
+  final int count;
+  final double totalSize;
+
+  CategoryStats({
+    required this.count,
+    required this.totalSize,
+  });
+
+  factory CategoryStats.fromJson(Map<String, dynamic> json) {
+    return CategoryStats(
+      count: json['count'] ?? 0,
+      totalSize: (json['totalSize'] ?? 0).toDouble(),
+    );
+  }
+}
+
 class Stats {
   final int total;
   final double avgRate;
   final double maxRate;
   final double totalSize;
-  final Map<String, int> byCategory;
+  final Map<String, CategoryStats> byCategory;
   final Map<String, int> byQuality;
   final List<int> rateDistribution;
   final int addedThisMonth;
@@ -35,7 +52,7 @@ class Stats {
       );
     }
     final now = DateTime.now();
-    final Map<String, int> byCat = {};
+    final Map<String, CategoryStats> byCat = {};
     final Map<String, int> byQ = {};
     double rateSum = 0;
     double maxR = 0;
@@ -47,7 +64,18 @@ class Stats {
       rateSum += i.rate;
       if (i.rate > maxR) maxR = i.rate;
       sizeSum += i.size;
-      byCat[i.category] = (byCat[i.category] ?? 0) + 1;
+      final existing = byCat[i.category];
+      if (existing != null) {
+        byCat[i.category] = CategoryStats(
+          count: existing.count + 1,
+          totalSize: existing.totalSize + i.size,
+        );
+      } else {
+        byCat[i.category] = CategoryStats(
+          count: 1,
+          totalSize: i.size,
+        );
+      }
       byQ[i.quality] = (byQ[i.quality] ?? 0) + 1;
       if (i.addedAt.year == now.year && i.addedAt.month == now.month) {
         thisMonth++;
@@ -69,12 +97,20 @@ class Stats {
   }
 
   factory Stats.fromJson(Map<String, dynamic> json) {
+    final byCategoryJson = json['byCategory'] as Map<String, dynamic>?;
+    final Map<String, CategoryStats> byCat = {};
+    if (byCategoryJson != null) {
+      byCategoryJson.forEach((key, value) {
+        byCat[key] = CategoryStats.fromJson(value as Map<String, dynamic>);
+      });
+    }
+
     return Stats(
       total: json['total'] ?? 0,
       avgRate: (json['avgRate'] ?? 0).toDouble(),
       maxRate: (json['maxRate'] ?? 0).toDouble(),
       totalSize: (json['totalSize'] ?? 0).toDouble(),
-      byCategory: Map<String, int>.from(json['byCategory'] ?? {}),
+      byCategory: byCat,
       byQuality: Map<String, int>.from(json['byQuality'] ?? {}),
       rateDistribution: List<int>.from(json['rateDistribution'] ?? [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
       addedThisMonth: json['addedThisMonth'] ?? 0,

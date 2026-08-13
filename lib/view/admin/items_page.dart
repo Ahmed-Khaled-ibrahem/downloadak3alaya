@@ -116,20 +116,17 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
                       }
                     },
                     style: const TextStyle(
-                      color: Colors.black,
                       fontFamily: 'DM Sans',
                       fontSize: 13,
                     ),
                     decoration: InputDecoration(
                       hintText: 'admin.search_hint'.tr(),
                       hintStyle: const TextStyle(
-                        color: Colors.black,
                         fontFamily: 'DM Sans',
                         fontSize: 13,
                       ),
                       prefixIcon: const Icon(
                         Icons.search_rounded,
-                        color: Colors.black,
                         size: 18,
                       ),
                       suffixIcon: _searchCtrl.text.isNotEmpty
