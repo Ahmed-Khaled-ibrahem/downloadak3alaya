@@ -151,18 +151,18 @@ final isInCartProvider = Provider.family<bool, String>((ref, itemId) {
 final cartCategorySummaryProvider = FutureProvider<List<CartCategorySummary>>((
   ref,
 ) async {
-  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  final user = ref.watch(currentUserProvider);
+  final userId = user?.id;
   ref.watch(cartIdsProvider);
-
   if (userId == null) return [];
 
   try {
-    final data = await Supabase.instance.client.rpc(
+    final List data = await Supabase.instance.client.rpc(
       'cart_category_summary',
       params: {'p_user_id': userId},
     );
 
-    return (data as List)
+    return data
         .map((row) => CartCategorySummary.fromJson(row as Map<String, dynamic>))
         .toList();
   } catch (e) {
@@ -231,8 +231,6 @@ class CartController {
     final userId = ref.read(currentUserProvider)?.id;
     if (userId == null) return;
 
-    ref.read(cartIdsProvider.notifier).add(itemId);
-
     try {
       await supabase
           .from('cart_items')
@@ -241,16 +239,13 @@ class CartController {
             onConflict: 'user_id,item_id',
             ignoreDuplicates: true,
           );
-    } catch (e) {
-      ref.read(cartIdsProvider.notifier).remove(itemId);
-    }
+      ref.read(cartIdsProvider.notifier).add(itemId);
+    } catch (_) {}
   }
 
   Future<void> addItems(List<String> itemIds) async {
     final userId = ref.read(currentUserProvider)?.id;
     if (userId == null || itemIds.isEmpty) return;
-
-    ref.read(cartIdsProvider.notifier).addAll(itemIds);
 
     try {
       final rows = itemIds
@@ -259,18 +254,14 @@ class CartController {
       await supabase
           .from('cart_items')
           .upsert(rows, onConflict: 'user_id,item_id', ignoreDuplicates: true);
-    } catch (e) {
-      for (final id in itemIds) {
-        ref.read(cartIdsProvider.notifier).remove(id);
-      }
-    }
+
+      ref.read(cartIdsProvider.notifier).addAll(itemIds);
+    } catch (_) {}
   }
 
   Future<void> removeItem(String itemId) async {
     final userId = ref.read(currentUserProvider)?.id;
     if (userId == null) return;
-
-    ref.read(cartIdsProvider.notifier).remove(itemId);
 
     try {
       await supabase
@@ -278,23 +269,20 @@ class CartController {
           .delete()
           .eq('user_id', userId)
           .eq('item_id', itemId);
-    } catch (e) {
-      ref.read(cartIdsProvider.notifier).add(itemId);
-    }
+
+      ref.read(cartIdsProvider.notifier).remove(itemId);
+    } catch (_) {}
   }
 
   Future<void> clearCart() async {
     final userId = ref.read(currentUserProvider)?.id;
     if (userId == null) return;
 
-    final previous = ref.read(cartIdsProvider).value ?? {};
-    ref.read(cartIdsProvider.notifier).clear();
-    ref.read(cartPageProvider.notifier).state = 1;
-
     try {
       await supabase.from('cart_items').delete().eq('user_id', userId);
-    } catch (e) {
-      ref.read(cartIdsProvider.notifier).addAll(previous);
-    }
+      final previous = ref.read(cartIdsProvider).value ?? {};
+      ref.read(cartIdsProvider.notifier).clear();
+      ref.read(cartPageProvider.notifier).state = 1;
+    } catch (_) {}
   }
 }
