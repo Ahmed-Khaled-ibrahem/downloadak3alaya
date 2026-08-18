@@ -39,9 +39,6 @@ class HardDiskTier {
   double get warningRangeEnd => capacityGb + warningAfterGb;
 
   bool isInWarningRange(double sizeGb) {
-    print(
-      'sizeGb: $sizeGb, warningRangeStart: ${warningRangeStart}, warningRangeEnd: ${warningRangeEnd}',
-    );
     return sizeGb >= warningRangeStart && sizeGb <= warningRangeEnd;
   }
 }

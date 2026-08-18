@@ -118,8 +118,8 @@ class CartSummaryDialog extends ConsumerWidget {
                           ),
                           const SizedBox(height: 20),
                         ],
-                        // StorageWarningCard(totalSizeGb: totalSize),
-                        StorageWarningCard(totalSizeGb: 899),
+                        StorageWarningCard(totalSizeGb: totalSize),
+                        // StorageWarningCard(totalSizeGb: 899),
                         const SizedBox(height: 20),
                         _buildMoreDetailsButton(
                           context,
