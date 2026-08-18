@@ -6,6 +6,7 @@ import '../../app/helpers/error_widget.dart';
 import '../../app/helpers/loading_widget.dart';
 import '../../app/theme/app_theme.dart';
 import '../../const/items_categories.dart';
+import '../../const/items_qualities.dart';
 import '../../model/item_model.dart';
 import '../../model/order_model.dart';
 import '../../providers/orders/order_details_provider.dart';
@@ -29,7 +30,9 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
   }
 
   void _setPage(int page) {
-    ref.read(orderDetailsPageProvider(widget.order.id).notifier).state = page;
+    ref
+        .read(orderDetailsPageProvider(widget.order.id).notifier)
+        .state = page;
     if (_scrollController.hasClients) {
       _scrollController.animateTo(
         0,
@@ -40,8 +43,12 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
   }
 
   void _setCategoryFilter(String? category) {
-    ref.read(orderDetailsCategoryFilterProvider(widget.order.id).notifier).state = category;
-    ref.read(orderDetailsPageProvider(widget.order.id).notifier).state = 1;
+    ref
+        .read(orderDetailsCategoryFilterProvider(widget.order.id).notifier)
+        .state = category;
+    ref
+        .read(orderDetailsPageProvider(widget.order.id).notifier)
+        .state = 1;
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
@@ -50,18 +57,31 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
   @override
   Widget build(BuildContext context) {
     final itemsAsync = ref.watch(paginatedOrderItemsProvider(widget.order.id));
-    final categorySummary = ref.watch(orderCategorySummaryProvider(widget.order.id)).value ?? [];
-    final categoryFilter = ref.watch(orderDetailsCategoryFilterProvider(widget.order.id));
+    final categorySummary = ref
+        .watch(orderCategorySummaryProvider(widget.order.id))
+        .value ?? [];
+    final categoryFilter = ref.watch(
+        orderDetailsCategoryFilterProvider(widget.order.id));
     final currentPage = ref.watch(orderDetailsPageProvider(widget.order.id));
-    final filteredCount = ref.watch(orderFilteredCountProvider((orderId: widget.order.id, totalItems: widget.order.itemsIds.length)));
-    
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final filteredCount = ref.watch(orderFilteredCountProvider(
+        (orderId: widget.order.id, totalItems: widget.order.itemsIds.length)));
+
+    final isDark = Theme
+        .of(context)
+        .brightness == Brightness.dark;
+    final bgColor = isDark ? AppColors.darkBackground : AppColors
+        .lightBackground;
+    final surfaceColor = isDark ? AppColors.darkSurface : AppColors
+        .lightSurface;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-    final isMobile = MediaQuery.of(context).size.width < 700;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors
+        .lightTextPrimary;
+    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors
+        .lightTextSecondary;
+    final isMobile = MediaQuery
+        .of(context)
+        .size
+        .width < 700;
     final totalPages = (filteredCount / orderItemsPageSize).ceil();
 
     return Scaffold(
@@ -86,7 +106,9 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'orders.order_items_title'.tr(args: [widget.order.id.toString()]),
+                        'orders.order_items_title'.tr(args: [widget.order.id
+                            .toString()
+                        ]),
                         style: AppTextStyles.headlineSmall.copyWith(
                           color: textPrimary,
                           fontWeight: FontWeight.bold,
@@ -106,7 +128,8 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                     ),
                   ],
                   const SizedBox(height: 24),
-                  if (widget.order.itemsIds.isEmpty) _buildEmptyState(textSecondary),
+                  if (widget.order.itemsIds.isEmpty) _buildEmptyState(
+                      textSecondary),
                 ],
               ),
             ),
@@ -159,7 +182,7 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
     required Color textPrimary,
   }) {
     final isArabic = context.locale.languageCode == 'ar';
-    
+
     return SizedBox(
       height: 36,
       child: ListView(
@@ -195,7 +218,7 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
   String _getCategoryName(String category, bool isArabic) {
     try {
       final cat = ItemsCategories.values.firstWhere(
-        (e) => e.name == category,
+            (e) => e.name == category,
         orElse: () => ItemsCategories.arabicMovies,
       );
       return isArabic ? cat.nameAr : cat.nameEn;
@@ -286,19 +309,20 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
     );
   }
 
-  Widget _buildItemsList(
-      BuildContext context,
+  Widget _buildItemsList(BuildContext context,
       List<ItemModel> items,
       Color surfaceColor,
       Color borderColor,
       Color textPrimary,
-      Color textSecondary,
-      ) {
-    final width = MediaQuery.of(context).size.width;
+      Color textSecondary,) {
+    final width = MediaQuery
+        .of(context)
+        .size
+        .width;
 
     int crossAxisCount = 2;
     if (width > 1600) {
-      crossAxisCount = 7;
+      crossAxisCount = 8;
     } else if (width > 1200) {
       crossAxisCount = 6;
     } else if (width > 900) {
@@ -337,13 +361,14 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                       width: double.infinity,
                       height: double.infinity,
                       fit: BoxFit.cover,
-                      cacheWidth: 200,
-                      errorBuilder: (_, _, _) => Container(
-                        color: borderColor.withValues(alpha: 0.2),
-                        child: const Center(
-                          child: Icon(Icons.movie_outlined, size: 24),
-                        ),
-                      ),
+                      // cacheWidth: 200,
+                      errorBuilder: (_, _, _) =>
+                          Container(
+                            color: borderColor.withValues(alpha: 0.2),
+                            child: const Center(
+                              child: Icon(Icons.movie_outlined, size: 24),
+                            ),
+                          ),
                     ),
                     Positioned.fill(
                       child: Container(
@@ -364,7 +389,7 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                 ),
               ),
               Expanded(
-                flex: 1,
+                flex: 2,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
@@ -374,18 +399,24 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        item.title,
-                        style: AppTextStyles.bodyLarge.copyWith(
-                          color: textPrimary,
-                          fontWeight: FontWeight.bold,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            item.title,
+                            style: AppTextStyles.bodyLarge.copyWith(
+                              color: textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${item.year} • ${_getCategoryName(item.category, context.locale.languageCode == 'ar')}',
+                        '${item.year} • ${_getCategoryName(item.category,
+                            context.locale.languageCode == 'ar')}',
                         style: TextStyle(
                           color: textSecondary,
                           overflow: TextOverflow.ellipsis,
@@ -400,6 +431,26 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _getQualityColor(
+                            item.quality,
+                          ).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          _getQualityName(item.quality),
+                          style: TextStyle(
+                            color: _getQualityColor(item.quality),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -409,6 +460,30 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
         );
       }, childCount: items.length),
     );
+  }
+
+  String _getQualityName(String quality) {
+    try {
+      final q = ItemQuality.values.firstWhere(
+            (e) => e.name == quality,
+        orElse: () => ItemQuality.q720Hd,
+      );
+      return context.locale.languageCode == 'ar' ? q.nameAr : q.nameEn;
+    } catch (_) {
+      return quality;
+    }
+  }
+
+  Color _getQualityColor(String quality) {
+    final q = quality.toUpperCase();
+    if (q.contains('1080') || q.contains('720')) {
+      return AppColors.success;
+    } else if (q.contains('480')) {
+      return AppColors.warning;
+    } else if (q.contains('360')) {
+      return AppColors.error;
+    }
+    return AppColors.accent;
   }
 }
 

@@ -32,24 +32,20 @@ class HardDiskTier {
     required this.warningAfterGb,
   });
 
-  double get warningBeforeGb => capacityGb - usableGb - warningAfterGb;
+  double get warningBeforeGb => (capacityGb - usableGb);
 
-  double get warningRangeStart => capacityGb - warningBeforeGb;
+  double get warningRangeStart => capacityGb - warningBeforeGb - warningAfterGb;
 
   double get warningRangeEnd => capacityGb + warningAfterGb;
 
-  bool isInWarningRange(double sizeGb) =>
-      sizeGb >= warningRangeStart && sizeGb <= warningRangeEnd;
+  bool isInWarningRange(double sizeGb) {
+    print(
+      'sizeGb: $sizeGb, warningRangeStart: ${warningRangeStart}, warningRangeEnd: ${warningRangeEnd}',
+    );
+    return sizeGb >= warningRangeStart && sizeGb <= warningRangeEnd;
+  }
 }
 
-/// -----------------------------------------------------------------------
-/// EDIT THIS LIST to add, remove, or tweak hard disk tiers.
-///
-/// Keep it sorted ascending by [capacityGb] — the widget uses list order to
-/// figure out which tier to recommend "next" when the current one is too
-/// small (e.g. matches the 500 GB warning range -> recommends the 1 TB
-/// entry that follows it in this list).
-/// -----------------------------------------------------------------------
 const List<HardDiskTier> kHardDiskTiers = [
   HardDiskTier(
     id: 'hdd_250gb',

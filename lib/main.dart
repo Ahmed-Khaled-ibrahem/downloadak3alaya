@@ -9,7 +9,6 @@ import 'app/app.dart';
 void main() {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    //
     await Supabase.initialize(
       url: 'https://qnndatlqfaeudguiufuq.supabase.co',
       publishableKey: 'sb_publishable_72V6PYdoWemy4bNklg-qvg_ivA50Al4',
