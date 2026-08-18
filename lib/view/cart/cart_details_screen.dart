@@ -419,7 +419,6 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
-                              cacheWidth: 200,
                               errorBuilder: (_, _, _) => Container(
                                 color: borderColor.withValues(alpha: 0.2),
                                 child: const Center(
@@ -452,37 +451,39 @@ class _CartDetailsScreenState extends ConsumerState<CartDetailsScreen> {
                             horizontal: 6,
                             vertical: 4,
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                item.title,
-                                style: AppTextStyles.bodyLarge.copyWith(
-                                  color: textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${item.year} • ${item.category}',
-                                style: TextStyle(
-                                  color: textSecondary,
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  item.title,
+                                  style: AppTextStyles.bodyLarge.copyWith(
+                                    color: textPrimary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                maxLines: 1,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _formatSize(item.size),
-                                style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.bold,
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${item.year} • ${item.category}',
+                                  style: TextStyle(
+                                    color: textSecondary,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  maxLines: 1,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 2),
+                                Text(
+                                  _formatSize(item.size),
+                                  style: TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

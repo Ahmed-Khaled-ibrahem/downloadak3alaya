@@ -152,8 +152,7 @@ final cartCategorySummaryProvider = FutureProvider<List<CartCategorySummary>>((
   ref,
 ) async {
   final userId = ref.watch(currentUserProvider.select((u) => u?.id));
-  // Re-run only when the cart's contents actually change.
-  ref.watch(cartIdsProvider.select((s) => s.value?.length));
+  ref.watch(cartIdsProvider);
 
   if (userId == null) return [];
 
@@ -176,8 +175,6 @@ final cartTotalSizeProvider = Provider<double>((ref) {
   return summary.fold<double>(0, (total, c) => total + c.totalSize);
 });
 
-/// Count for whatever's currently selected (a category chip, or "All").
-/// Drives pagination so filtering by category paginates correctly too.
 final cartFilteredCountProvider = Provider<int>((ref) {
   final filter = ref.watch(cartCategoryFilterProvider);
   if (filter == null) return ref.watch(cartCountProvider);
@@ -193,7 +190,7 @@ final paginatedCartProvider = FutureProvider<List<ItemModel>>((ref) async {
   final userId = ref.watch(currentUserProvider.select((u) => u?.id));
   final page = ref.watch(cartPageProvider);
   final category = ref.watch(cartCategoryFilterProvider);
-  ref.watch(cartIdsProvider.select((s) => s.value?.length));
+  ref.watch(cartIdsProvider);
 
   if (userId == null) return [];
 

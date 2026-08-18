@@ -5,9 +5,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app.dart';
+import 'dart:js_interop';
+import 'package:web/web.dart' as web;
+
+Future<void> unregisterServiceWorkers() async {
+  try {
+    final serviceWorker = web.window.navigator.serviceWorker;
+    final registrations = await serviceWorker.getRegistrations().toDart;
+    for (final registration in registrations.toDart) {
+      await (registration).unregister().toDart;
+    }
+  } catch (e) {
+    // No-op: service worker API unavailable or already unregistered
+  }
+}
 
 void main() {
   runZonedGuarded(() async {
+    unregisterServiceWorkers();
     WidgetsFlutterBinding.ensureInitialized();
     await Supabase.initialize(
       url: 'https://qnndatlqfaeudguiufuq.supabase.co',

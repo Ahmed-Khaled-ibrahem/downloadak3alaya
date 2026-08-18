@@ -1,0 +1,59 @@
+# -----------------------------
+# FORCE NO CACHE FOR INDEX.HTML AND VERSION
+# -----------------------------
+<IfModule mod_headers.c>
+    <FilesMatch "^(index\.html|version\.json)$">
+        Header always set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+        Header always set Pragma "no-cache"
+        Header always set Expires "0"
+    </FilesMatch>
+</IfModule>
+
+# Your existing rules below...
+
+# -----------------------------
+# MIME types
+# -----------------------------
+AddType video/mp4 .mp4
+AddType video/webm .webm
+AddType audio/mpeg .mp3
+AddType font/woff2 .woff2
+AddType application/wasm .wasm
+
+# -----------------------------
+# Enable byte-range requests
+# -----------------------------
+<IfModule mod_headers.c>
+    Header set Accept-Ranges bytes
+</IfModule>
+
+# -----------------------------
+# Cache static assets for 1 year
+# -----------------------------
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css|wasm|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|otf)$">
+        Header always set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+# -----------------------------
+# Never cache JSON files
+# -----------------------------
+<IfModule mod_headers.c>
+    <FilesMatch "\.json$">
+        Header always set Cache-Control "no-cache, no-store, must-revalidate"
+        Header always set Pragma "no-cache"
+        Header always set Expires "0"
+    </FilesMatch>
+</IfModule>
+
+# -----------------------------
+# Never cache Flutter bootstrap files
+# -----------------------------
+<IfModule mod_headers.c>
+    <FilesMatch "^(index\.html|main\.dart\.js|flutter_bootstrap\.js|flutter_service_worker\.js|AssetManifest\.json|AssetManifest\.bin|version\.json)$">
+        Header always set Cache-Control "no-cache, no-store, must-revalidate"
+        Header always set Pragma "no-cache"
+        Header always set Expires "0"
+    </FilesMatch>
+</IfModule>
