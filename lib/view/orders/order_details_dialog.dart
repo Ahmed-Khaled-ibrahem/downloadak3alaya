@@ -13,6 +13,7 @@ import '../../providers/global/global_provider.dart';
 import '../../providers/items/stream_items_provider.dart';
 import '../../providers/cart/cart_provider.dart';
 import '../../repo/profiles_repo.dart';
+import '../../const/items_categories.dart';
 import 'order_items_screen.dart';
 
 class OrderDetailsDialog extends ConsumerStatefulWidget {
@@ -38,6 +39,8 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
   double _totalItemsSize = 0.0;
   bool _loadingItems = false;
   int _cartItemsLength = 0;
+  List<CartCategorySummary> _categorySummary = [];
+  bool _loadingCategorySummary = false;
 
   @override
   void initState() {
@@ -45,6 +48,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     _currentStatus = widget.order.status;
     _loadClientProfile();
     _loadItemsSize();
+    _loadCategorySummary();
   }
 
   Future<void> _loadClientProfile() async {
@@ -71,6 +75,40 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
       if (mounted) setState(() => _totalItemsSize = totalSize);
     } finally {
       if (mounted) setState(() => _loadingItems = false);
+    }
+  }
+
+  Future<void> _loadCategorySummary() async {
+    setState(() => _loadingCategorySummary = true);
+    try {
+      final itemsAsync = await ref.read(
+        itemsByIdsProvider(widget.order.itemsIds).future,
+      );
+      final items = itemsAsync;
+      
+      // Group items by category and calculate totals
+      final Map<String, CartCategorySummary> categoryMap = {};
+      for (final item in items) {
+        final category = item.category;
+        if (categoryMap.containsKey(category)) {
+          final existing = categoryMap[category]!;
+          categoryMap[category] = CartCategorySummary(
+            category: category,
+            itemCount: existing.itemCount + 1,
+            totalSize: existing.totalSize + item.size,
+          );
+        } else {
+          categoryMap[category] = CartCategorySummary(
+            category: category,
+            itemCount: 1,
+            totalSize: item.size,
+          );
+        }
+      }
+      
+      if (mounted) setState(() => _categorySummary = categoryMap.values.toList());
+    } finally {
+      if (mounted) setState(() => _loadingCategorySummary = false);
     }
   }
 
@@ -180,6 +218,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                           onPressed: () {
                             _loadItemsSize();
                             _loadClientProfile();
+                            _loadCategorySummary();
                           },
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
@@ -477,9 +516,54 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
             'orders.no_phone'.tr(),
             style: TextStyle(color: Colors.grey[600], fontSize: 14),
           ),
+        const SizedBox(height: 16),
+        if (_loadingCategorySummary)
+          const SizedBox(height: 40, child: Center(child: LoadingIcon()))
+        else if (_categorySummary.isNotEmpty)
+          _buildCategorySizes(context, _categorySummary),
       ],
     );
   }
+
+  Widget _buildCategorySizes(
+    BuildContext context,
+    List<CartCategorySummary> categorySizes,
+  ) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: categorySizes.map((entry) {
+        final translatedCategory = _translateCategory(context, entry.category);
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.blue.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.blue.withValues(alpha: 0.2)),
+          ),
+          child: Text(
+            '$translatedCategory  ${_formatSize(entry.totalSize)}',
+            style: const TextStyle(
+              color: Colors.blue,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  String _translateCategory(BuildContext context, String categoryName) {
+    final isArabic = context.locale.languageCode == 'ar';
+    final category = ItemsCategories.values.firstWhere(
+      (c) => c.name == categoryName,
+      orElse: () => ItemsCategories.arabicMovies,
+    );
+    return isArabic ? category.nameAr : category.nameEn;
+  }
+
+  String _formatSize(double gb) => '${gb.toStringAsFixed(1)} GB';
 
   Widget _buildPaymentDetails() {
     final globalAsync = ref.watch(globalVariablesProvider);
