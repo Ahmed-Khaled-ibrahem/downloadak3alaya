@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,8 +19,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> init() async {
     // await Supabase.initialize(
-    //   url: 'https://qnndatlqfaeudguiufuq.supabase.co',
-    //   publishableKey: 'sb_publishable_72V6PYdoWemy4bNklg-qvg_ivA50Al4',
+    //   url: '...',
+    //   publishableKey: '...',
     // );
     await Future.delayed(const Duration(seconds: 2));
     if (mounted) {

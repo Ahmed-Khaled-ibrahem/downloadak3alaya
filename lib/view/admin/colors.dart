@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/painting.dart';
 
 class AdminColors {
   static const primary = Color(0xFFE5242E);

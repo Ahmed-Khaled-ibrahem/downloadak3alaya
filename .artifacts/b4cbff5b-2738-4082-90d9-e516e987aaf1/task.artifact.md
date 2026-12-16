@@ -1,9 +1,0 @@
-- [x] Implement Order Details Providers
-    - [x] Create `lib/providers/orders/order_details_provider.dart`
-- [x] Refactor Order Items Screen
-    - [x] Update `lib/view/orders/order_items_screen.dart` to match Cart Details UI
-    - [x] Integrate category chips and pagination
-- [x] Refactor Orders History Screen
-    - [x] Update `lib/view/orders/orders_history_screen.dart` for cleaner UI
-    - [x] Add pagination support for orders list
-- [x] Final verification and UI polish

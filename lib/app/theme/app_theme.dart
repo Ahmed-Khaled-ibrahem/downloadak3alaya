@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
@@ -379,6 +379,8 @@ class AppTheme {
 
     // ── Dialog ───────────────────────────────────────────────
     dialogTheme: DialogThemeData(
+      // material_ui defaults to a lighter 32% scrim; keep the original barrier.
+      barrierColor: Colors.black54,
       backgroundColor: AppColors.darkSurfaceRaised,
       elevation: 24,
       shape: RoundedRectangleBorder(
@@ -690,6 +692,8 @@ class AppTheme {
 
     // ── Dialog ───────────────────────────────────────────────
     dialogTheme: DialogThemeData(
+      // material_ui defaults to a lighter 32% scrim; keep the original barrier.
+      barrierColor: Colors.black54,
       backgroundColor: AppColors.lightSurface,
       elevation: 8,
       shape: RoundedRectangleBorder(

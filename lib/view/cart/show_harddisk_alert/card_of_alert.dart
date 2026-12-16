@@ -1,6 +1,6 @@
 import 'package:downloadak3alaya/view/cart/show_harddisk_alert/storage_info_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'model.dart';
 
 class StorageWarningCard extends StatelessWidget {

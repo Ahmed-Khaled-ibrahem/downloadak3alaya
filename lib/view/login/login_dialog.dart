@@ -2,7 +2,7 @@ import 'package:downloadak3alaya/view/login/screens/otp_screen.dart';
 import 'package:downloadak3alaya/view/login/screens/signin_screen.dart';
 import 'package:downloadak3alaya/view/login/screens/signup_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../model/profile_model.dart';
 import 'screens/google_login_screen.dart';
 

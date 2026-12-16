@@ -1,7 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../app/env.dart';
 import '../../../app/helpers/app_toast.dart';
 import '../../../app/helpers/loading_widget.dart';
 
@@ -47,12 +48,12 @@ class _GoogleLoginScreenState extends State<GoogleLoginScreen> {
                 });
           },
         ),
-        if (kDebugMode)
+        if (kDebugMode && Env.debugLoginEmail.isNotEmpty)
           GoogleLoginButton(
             onPressed: () async {
               Supabase.instance.client.auth.signInWithPassword(
-                email: "ahmedkhaledibrahem@gmail.com",
-                password: "12345678",
+                email: Env.debugLoginEmail,
+                password: Env.debugLoginPassword,
               );
             },
           ),

@@ -2,7 +2,7 @@ import 'package:downloadak3alaya/model/profile_model.dart';
 import 'package:downloadak3alaya/providers/profile/profile_provider.dart';
 import 'package:downloadak3alaya/view/admin/statis_page.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/helpers/app_toast.dart';

@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app.dart';
+import 'app/env.dart';
 import 'dart:js_interop';
 import 'package:web/web.dart' as web;
 
@@ -21,12 +22,14 @@ Future<void> unregisterServiceWorkers() async {
 }
 
 void main() {
+  // Outside the guarded zone, which would hide the error.
+  Env.ensureConfigured();
   runZonedGuarded(() async {
     unregisterServiceWorkers();
     WidgetsFlutterBinding.ensureInitialized();
     await Supabase.initialize(
-      url: 'https://qnndatlqfaeudguiufuq.supabase.co',
-      publishableKey: 'sb_publishable_72V6PYdoWemy4bNklg-qvg_ivA50Al4',
+      url: Env.supabaseUrl,
+      publishableKey: Env.supabasePublishableKey,
     );
     // Initialize Easy Localization
     await EasyLocalization.ensureInitialized();
