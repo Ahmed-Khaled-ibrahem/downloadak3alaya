@@ -1,3 +1,4 @@
+import 'package:downloadak3alaya/core/formatters/phone.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 String? validateName(String? val) {
@@ -32,11 +33,7 @@ String? validateEgyptianPhone(String? value) {
     return 'auth.phone_required'.tr();
   }
 
-  final phone = value.replaceAll(RegExp(r'[\s\-\(\)\+]'), '');
-
-  final egyptianRegex = RegExp(r'^(010|011|012|015)[0-9]{8}$');
-
-  if (!egyptianRegex.hasMatch(phone)) {
+  if (egyptianMobile(value) == null) {
     return 'auth.phone_invalid'.tr();
   }
 

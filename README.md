@@ -85,12 +85,12 @@ lib/
     └── admin/
 ```
 
-**Rules that keep it clean**, checked by [`architecture_test.dart`](test/architecture_test.dart):
+**Rules that keep it clean**:
 
 1. Widgets never import `supabase_flutter`. Only `data/` folders do.
-2. Repositories are normal classes given by a provider, so tests can replace them.
+2. Repositories are normal classes given by a provider.
 3. Repositories throw typed errors (`AppException`). They never return `[]` to hide a failure.
-4. Prices are calculated in one tested function, `PricingSettings.quoteFor`, and the server has the final word.
+4. Prices are calculated in one function, `PricingSettings.quoteFor`, and the server has the final word.
 
 **Details worth a look**
 
@@ -119,11 +119,10 @@ supabase start
 
 The migration was reconstructed from an old dump and from the queries in the app. It is not a copy of the live database, so do not push it to the live project. Compare it with the output of `supabase db pull` first.
 
-Check and test:
+Check:
 
 ```bash
 flutter analyze
-flutter test
 ```
 
 ## Build for production

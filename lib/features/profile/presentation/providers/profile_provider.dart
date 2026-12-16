@@ -1,3 +1,4 @@
+import 'package:downloadak3alaya/core/formatters/phone.dart';
 import 'package:downloadak3alaya/features/auth/presentation/providers/auth_provider.dart';
 import 'package:downloadak3alaya/features/profile/data/profiles_repository.dart';
 import 'package:downloadak3alaya/features/profile/domain/profile_model.dart';
@@ -19,7 +20,12 @@ class MyProfileNotifier extends AsyncNotifier<ProfileModel?> {
 
   Future<void> save({String? name, String? phone}) async {
     final repository = ref.read(profilesRepositoryProvider);
-    await repository.update(id: ref.requireUserId(), name: name, phone: phone);
+    await repository.update(
+      id: ref.requireUserId(),
+      name: name,
+      // Always saved in the same form, however it was typed.
+      phone: phone == null ? null : egyptianMobile(phone) ?? phone,
+    );
     ref.invalidateSelf();
   }
 }
