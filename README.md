@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/images/logo.png" alt="Downloadak 3alaya logo" width="96" />
+<img src="branding/logo.png" alt="Downloadak 3alaya logo" width="96" />
 
 # Downloadak 3alaya · داونلودك عليا
 

@@ -221,6 +221,7 @@ class _Header extends ConsumerWidget {
               ref.invalidate(adminOrdersProvider);
               ref.invalidate(earningsProvider);
               ref.invalidate(searchResultsProvider);
+              ref.invalidate(adminSearchResultsProvider);
               ref.invalidate(searchResultsCountProvider);
               ref.invalidate(frequentItemsProvider);
               ref.invalidate(pricingSettingsProvider);

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:downloadak3alaya/data/guard.dart';
 import 'package:downloadak3alaya/data/item_changes.dart';
 import 'package:downloadak3alaya/data/supabase_provider.dart';
-import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
+import 'package:downloadak3alaya/features/favourites/domain/favourite.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -19,15 +19,20 @@ class FavouritesRepository {
 
   final SupabaseClient _client;
 
-  Future<List<ItemModel>> fetchAll(String userId) => guard(() async {
+  Future<List<Favourite>> fetchAll(String userId) => guard(() async {
     final rows = await _client
         .from('favourites')
-        .select('item_id, added_at, items(*)')
+        .select('item_id, items!inner(category, size)')
         .eq('user_id', userId)
         .order('added_at');
-    return rows
-        .map((row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>))
-        .toList();
+    return rows.map((row) {
+      final item = row['items'] as Map<String, dynamic>;
+      return Favourite(
+        itemId: row['item_id'] as String,
+        category: item['category'] as String? ?? '',
+        size: (item['size'] as num?)?.toDouble() ?? 0,
+      );
+    }).toList();
   });
 
   Future<void> add(String userId, String itemId) => guard(

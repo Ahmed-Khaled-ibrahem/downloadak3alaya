@@ -6,26 +6,27 @@ import 'package:downloadak3alaya/features/catalog/domain/category_summary.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/providers/category_page_notifier.dart';
 import 'package:downloadak3alaya/features/favourites/data/favourites_repository.dart';
+import 'package:downloadak3alaya/features/favourites/domain/favourite.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const favouritesPageSize = 32;
 
 final favouritesProvider =
-    AsyncNotifierProvider<FavouritesNotifier, List<ItemModel>>(
+    AsyncNotifierProvider<FavouritesNotifier, List<Favourite>>(
       FavouritesNotifier.new,
     );
 
-/// All favourites of the user, loaded once. The providers below derive from
-/// this list in memory. Realtime changes are applied one item at a time
-/// instead of loading the list again.
-class FavouritesNotifier extends AsyncNotifier<List<ItemModel>> {
+/// The id, category and size of every favourite, loaded once. The items are
+/// loaded one page at a time. Realtime changes are applied one by one instead
+/// of loading the list again.
+class FavouritesNotifier extends AsyncNotifier<List<Favourite>> {
   FavouritesRepository get _repository =>
       ref.read(favouritesRepositoryProvider);
 
-  List<ItemModel> get _items => state.value ?? const [];
+  List<Favourite> get _items => state.value ?? const [];
 
   @override
-  Future<List<ItemModel>> build() async {
+  Future<List<Favourite>> build() async {
     final userId = ref.watch(currentUserIdProvider);
     if (userId == null) return [];
 
@@ -43,9 +44,10 @@ class FavouritesNotifier extends AsyncNotifier<List<ItemModel>> {
       state = AsyncData(_without({itemId}));
     } else if (!_contains(itemId)) {
       try {
-        final item = await ref.read(itemsRepositoryProvider).fetchById(itemId);
-        if (!ref.mounted || _contains(itemId)) return;
-        state = AsyncData([..._items, item]);
+        final items = await ref.read(itemsRepositoryProvider).fetchByIds([
+          itemId,
+        ]);
+        if (ref.mounted) items.forEach(_add);
       } on AppException {
         // One new row could not be read. Load the list again, which shows
         // the error if it persists.
@@ -61,18 +63,24 @@ class FavouritesNotifier extends AsyncNotifier<List<ItemModel>> {
     if (ref.mounted) state = items;
   }
 
-  Future<void> toggle(String itemId) async {
-    if (_contains(itemId)) {
-      await _removeAll({itemId});
+  Future<void> toggle(ItemModel item) async {
+    if (_contains(item.id)) {
+      await _removeAll({item.id});
     } else {
-      // The realtime change adds the item to the list.
-      await _repository.add(ref.requireUserId(), itemId);
+      await _repository.add(ref.requireUserId(), item.id);
+      if (ref.mounted) _add(item);
     }
+  }
+
+  /// The realtime change for the same item can arrive before or after.
+  void _add(ItemModel item) {
+    if (_contains(item.id)) return;
+    state = AsyncData([..._items, Favourite.of(item)]);
   }
 
   Future<void> removeCategory(String category) => _removeAll({
     for (final item in _items)
-      if (item.category == category) item.id,
+      if (item.category == category) item.itemId,
   });
 
   /// Removes the items at once and puts them back if the server refuses.
@@ -89,16 +97,16 @@ class FavouritesNotifier extends AsyncNotifier<List<ItemModel>> {
     }
   }
 
-  bool _contains(String itemId) => _items.any((item) => item.id == itemId);
+  bool _contains(String itemId) => _items.any((item) => item.itemId == itemId);
 
-  List<ItemModel> _without(Set<String> itemIds) =>
-      _items.where((item) => !itemIds.contains(item.id)).toList();
+  List<Favourite> _without(Set<String> itemIds) =>
+      _items.where((item) => !itemIds.contains(item.itemId)).toList();
 }
 
 final isFavouriteProvider = Provider.family<bool, String>(
   (ref, itemId) => ref.watch(
     favouritesProvider.select(
-      (items) => items.value?.any((item) => item.id == itemId) ?? false,
+      (items) => items.value?.any((item) => item.itemId == itemId) ?? false,
     ),
   ),
 );
@@ -110,17 +118,22 @@ final favouritesPageProvider =
     );
 
 final favouritesSummaryProvider = Provider<List<CategorySummary>>(
-  (ref) => CategorySummary.fromItems(
-    ref.watch(favouritesProvider).value ?? const [],
-  ),
+  (ref) => CategorySummary.fromSizes([
+    for (final item in ref.watch(favouritesProvider).value ?? const [])
+      (item.category, item.size),
+  ]),
 );
 
-final paginatedFavouritesProvider = Provider<List<ItemModel>>((ref) {
-  final view = ref.watch(favouritesPageProvider);
-  final items = ref.watch(favouritesProvider).value ?? const [];
-  return items
-      .where((item) => item.category == view.category)
-      .skip((view.page - 1) * favouritesPageSize)
-      .take(favouritesPageSize)
-      .toList();
-});
+final paginatedFavouritesProvider = FutureProvider.autoDispose<List<ItemModel>>(
+  (ref) {
+    final view = ref.watch(favouritesPageProvider);
+    final favourites = ref.watch(favouritesProvider).value ?? const [];
+    final ids = favourites
+        .where((item) => item.category == view.category)
+        .skip((view.page - 1) * favouritesPageSize)
+        .take(favouritesPageSize)
+        .map((item) => item.itemId)
+        .toList();
+    return ref.watch(itemsRepositoryProvider).fetchByIds(ids);
+  },
+);

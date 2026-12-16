@@ -1,6 +1,8 @@
 import 'package:downloadak3alaya/core/formatters/locale_extension.dart';
 import 'package:downloadak3alaya/core/theme/app_palette.dart';
 import 'package:downloadak3alaya/core/widgets/auto_direction_text.dart';
+import 'package:downloadak3alaya/core/widgets/error_icon.dart';
+import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
 import 'package:downloadak3alaya/core/widgets/run_action.dart';
 import 'package:downloadak3alaya/features/auth/presentation/require_sign_in.dart';
 import 'package:downloadak3alaya/features/cart/presentation/providers/cart_provider.dart';
@@ -9,6 +11,7 @@ import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_quality.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_sub_category.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/item_details/item_details_poster.dart';
+import 'package:downloadak3alaya/features/catalog/presentation/providers/search_results_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -182,16 +185,7 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        AutoDirectionText(
-                          widget.item.description.isNotEmpty
-                              ? widget.item.description
-                              : 'item.no_description'.tr(),
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: palette.textPrimary.withValues(alpha: 0.8),
-                            height: 1.5,
-                          ),
-                        ),
+                        _Description(item: widget.item),
                         const SizedBox(height: 32),
 
                         // Action Buttons
@@ -285,5 +279,31 @@ class _ItemDetailsDialogState extends ConsumerState<ItemDetailsDialog> {
     final cart = ref.read(cartProvider.notifier);
     final id = widget.item.id;
     runAction(() => isInCart ? cart.removeItem(id) : cart.addItem(id));
+  }
+}
+
+class _Description extends ConsumerWidget {
+  const _Description({required this.item});
+
+  final ItemModel item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final description = switch (item.description) {
+      final description? => AsyncData(description),
+      null => ref.watch(itemDescriptionProvider(item.id)),
+    };
+    return description.when(
+      data: (text) => AutoDirectionText(
+        text.isNotEmpty ? text : 'item.no_description'.tr(),
+        style: TextStyle(
+          fontSize: 16,
+          color: context.palette.textPrimary.withValues(alpha: 0.8),
+          height: 1.5,
+        ),
+      ),
+      loading: () => const LoadingIcon(),
+      error: (_, _) => const ErrorIcon(),
+    );
   }
 }

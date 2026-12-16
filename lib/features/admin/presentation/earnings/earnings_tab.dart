@@ -1,3 +1,4 @@
+import 'package:downloadak3alaya/core/formatters/dates.dart';
 import 'package:downloadak3alaya/core/formatters/formatters.dart';
 import 'package:downloadak3alaya/core/theme/app_colors.dart';
 import 'package:downloadak3alaya/core/widgets/app_toast.dart';
@@ -55,7 +56,6 @@ class _EarningsView extends ConsumerStatefulWidget {
 
 class _EarningsViewState extends ConsumerState<_EarningsView> {
   bool _withdrawing = false;
-  final _dateFormat = DateFormat('MMM dd, yyyy • HH:mm');
 
   Future<void> _confirmWithdraw() async {
     final confirmed = await showDialog<bool>(
@@ -313,9 +313,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
               ),
             )
           else
-            ...s.recentWithdrawals.map(
-              (w) => _WithdrawalCard(withdrawal: w, dateFormat: _dateFormat),
-            ),
+            ...s.recentWithdrawals.map((w) => _WithdrawalCard(withdrawal: w)),
         ],
       ),
     );
@@ -394,9 +392,8 @@ class _StatCard extends StatelessWidget {
 
 class _WithdrawalCard extends StatelessWidget {
   final WithdrawalModel withdrawal;
-  final DateFormat dateFormat;
 
-  const _WithdrawalCard({required this.withdrawal, required this.dateFormat});
+  const _WithdrawalCard({required this.withdrawal});
 
   @override
   Widget build(BuildContext context) {
@@ -439,7 +436,7 @@ class _WithdrawalCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  dateFormat.format(withdrawal.createdAt),
+                  context.formatDateTime(withdrawal.createdAt),
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.darkTextDisabled,

@@ -1,3 +1,4 @@
+import 'package:downloadak3alaya/core/formatters/dates.dart';
 import 'package:downloadak3alaya/core/formatters/formatters.dart';
 import 'package:downloadak3alaya/core/theme/app_colors.dart';
 import 'package:downloadak3alaya/core/theme/app_palette.dart';
@@ -87,8 +88,6 @@ class _OrderCompactTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final dateFormat = DateFormat('MMM dd, yyyy');
-    final timeFormat = DateFormat('HH:mm');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -151,7 +150,7 @@ class _OrderCompactTile extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '${dateFormat.format(order.createdAt)}  ·  ${timeFormat.format(order.createdAt)}',
+                            context.formatDateTime(order.createdAt),
                             style: AppTextStyles.bodySmall.copyWith(
                               color: palette.textSecondary,
                             ),

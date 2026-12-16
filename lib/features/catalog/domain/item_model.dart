@@ -1,7 +1,9 @@
 class ItemModel {
   final String id;
   final String title;
-  final String description;
+
+  /// Null when the item comes from a list, which does not load it.
+  final String? description;
   final List<String> images;
   final String category;
   final String subCategory;
@@ -16,7 +18,7 @@ class ItemModel {
   const ItemModel({
     required this.id,
     required this.title,
-    required this.description,
+    this.description,
     required this.images,
     required this.category,
     required this.subCategory,
@@ -36,7 +38,9 @@ class ItemModel {
   factory ItemModel.fromJson(Map<String, dynamic> j) => ItemModel(
     id: j['id'] as String,
     title: j['title'] as String? ?? '',
-    description: j['description'] as String? ?? '',
+    description: j.containsKey('description')
+        ? j['description'] as String? ?? ''
+        : null,
     images: List<String>.from(j['images'] ?? []),
     category: j['category'] as String? ?? '',
     subCategory: j['sub_category'] as String? ?? '',
@@ -55,7 +59,8 @@ class ItemModel {
   /// database.
   Map<String, dynamic> toRow() => {
     'title': title,
-    'description': description,
+    // Never overwrites a description that was not loaded.
+    'description': ?description,
     'images': images,
     'category': category,
     'sub_category': subCategory,

@@ -1,10 +1,10 @@
 # flutter pub run flutter_launcher_icons
 flutter_launcher_icons:
-  image_path: "assets/images/logo.png"
+  image_path: "branding/logo.png"
 
   web:
     generate: true
-    image_path: "assets/images/logo.png"
+    image_path: "branding/logo.png"
     background_color: "#hexcode"
     theme_color: "#hexcode"
 

@@ -257,7 +257,15 @@ class _CategoryItems extends ConsumerWidget {
             ),
           ),
         ),
-        SliverItemCardGrid(items: ref.watch(paginatedFavouritesProvider)),
+        ref
+            .watch(paginatedFavouritesProvider)
+            .when(
+              // Keeps the cards in place while one is removed.
+              skipLoadingOnReload: true,
+              data: (items) => SliverItemCardGrid(items: items),
+              loading: () => const SliverToBoxAdapter(child: LoadingIcon()),
+              error: (_, _) => const SliverToBoxAdapter(child: ErrorIcon()),
+            ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(top: 32),

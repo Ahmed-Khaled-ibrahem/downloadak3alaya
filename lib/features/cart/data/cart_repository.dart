@@ -1,6 +1,7 @@
 import 'package:downloadak3alaya/data/guard.dart';
 import 'package:downloadak3alaya/data/item_changes.dart';
 import 'package:downloadak3alaya/data/supabase_provider.dart';
+import 'package:downloadak3alaya/features/catalog/data/items_repository.dart';
 import 'package:downloadak3alaya/features/catalog/domain/category_summary.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,7 +44,7 @@ class CartRepository {
   }) => guard(() async {
     var query = _client
         .from('cart_items')
-        .select('added_at, items!inner(*)')
+        .select('added_at, items!inner($itemListColumns)')
         .eq('user_id', userId);
     if (category != null) query = query.eq('items.category', category);
 

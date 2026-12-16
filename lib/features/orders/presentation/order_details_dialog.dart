@@ -1,10 +1,10 @@
+import 'package:downloadak3alaya/core/formatters/dates.dart';
 import 'package:downloadak3alaya/core/widgets/app_toast.dart';
 import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
 import 'package:downloadak3alaya/core/widgets/run_action.dart';
 import 'package:downloadak3alaya/features/cart/presentation/providers/cart_provider.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/widgets/category_size_tags.dart';
 import 'package:downloadak3alaya/features/orders/domain/order_model.dart';
-import 'package:downloadak3alaya/features/orders/presentation/order_items_screen.dart';
 import 'package:downloadak3alaya/features/orders/presentation/providers/order_items_provider.dart';
 import 'package:downloadak3alaya/features/orders/presentation/widgets/order_client_info.dart';
 import 'package:downloadak3alaya/features/orders/presentation/widgets/order_payment_details.dart';
@@ -105,11 +105,9 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
                       const SizedBox(height: 20),
                     ],
                     ElevatedButton.icon(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) => OrderItemsScreen(order: order),
-                        ),
+                      onPressed: () => context.pushNamed(
+                        'order_items',
+                        pathParameters: {'orderId': '${order.id}'},
                       ),
                       icon: const Icon(Icons.grid_view_rounded, size: 20),
                       label: Text('orders.view_details'.tr()),
@@ -180,7 +178,7 @@ class _Header extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  DateFormat('MMM dd, yyyy HH:mm').format(order.createdAt),
+                  context.formatDateTime(order.createdAt),
                   style: TextStyle(color: Colors.grey[600], fontSize: 13),
                 ),
               ],

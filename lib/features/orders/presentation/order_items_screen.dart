@@ -11,7 +11,6 @@ import 'package:downloadak3alaya/features/catalog/presentation/providers/categor
 import 'package:downloadak3alaya/features/catalog/presentation/widgets/category_filter_chips.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/widgets/poster_grid.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/widgets/quality_color.dart';
-import 'package:downloadak3alaya/features/orders/domain/order_model.dart';
 import 'package:downloadak3alaya/features/orders/presentation/providers/order_items_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,9 +19,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Every item of an order, by page and category.
 class OrderItemsScreen extends ConsumerStatefulWidget {
-  const OrderItemsScreen({super.key, required this.order});
+  const OrderItemsScreen({super.key, required this.orderId});
 
-  final OrderModel order;
+  final int orderId;
 
   @override
   ConsumerState<OrderItemsScreen> createState() => _OrderItemsScreenState();
@@ -31,7 +30,7 @@ class OrderItemsScreen extends ConsumerStatefulWidget {
 class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
   final _scrollController = ScrollController();
 
-  int get _orderId => widget.order.id;
+  int get _orderId => widget.orderId;
 
   @override
   void dispose() {
@@ -54,10 +53,8 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
     final summary =
         ref.watch(orderCategorySummaryProvider(_orderId)).value ?? const [];
     final view = ref.watch(orderItemsPageProvider(_orderId));
-    final totalCount = widget.order.itemIds.length;
-    final filteredCount = view.category == null
-        ? totalCount
-        : summary.countOf(view.category);
+    final totalCount = summary.itemCount;
+    final filteredCount = summary.countOf(view.category);
 
     return Scaffold(
       backgroundColor: context.palette.background,
@@ -71,7 +68,10 @@ class _OrderItemsScreenState extends ConsumerState<OrderItemsScreen> {
                 children: [
                   PageHeader(
                     title: 'orders.order_items_title'.tr(args: ['$_orderId']),
-                    onBack: () => context.pop(),
+                    // Opened from a link, there is no page to return to.
+                    onBack: () => context.canPop()
+                        ? context.pop()
+                        : context.goNamed('orders'),
                   ),
                   if (summary.isNotEmpty) ...[
                     const SizedBox(height: 20),

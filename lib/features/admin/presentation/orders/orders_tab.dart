@@ -1,3 +1,4 @@
+import 'package:downloadak3alaya/core/formatters/dates.dart';
 import 'package:downloadak3alaya/core/formatters/formatters.dart';
 import 'package:downloadak3alaya/core/theme/app_colors.dart';
 import 'package:downloadak3alaya/core/widgets/app_toast.dart';
@@ -179,7 +180,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
           ),
           if (filter.date != null) ...[
             Text(
-              DateFormat('MMM dd').format(filter.date!),
+              context.formatDay(filter.date!),
               style: const TextStyle(
                 color: AppColors.darkTextPrimary,
                 fontSize: 13,
@@ -302,7 +303,6 @@ class _OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('MMM dd, HH:mm');
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       color: AppColors.darkSurface,
@@ -352,7 +352,7 @@ class _OrderCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    dateFormat.format(order.createdAt),
+                    context.formatDateTime(order.createdAt),
                     style: const TextStyle(
                       color: AppColors.darkTextDisabled,
                       fontSize: 12,
@@ -390,7 +390,7 @@ class _OrderCard extends StatelessWidget {
                       'admin.last_updated'.tr(
                         args: [
                           order.updatedAt != null
-                              ? dateFormat.format(order.updatedAt!)
+                              ? context.formatDateTime(order.updatedAt!)
                               : 'admin.na'.tr(),
                         ],
                       ),

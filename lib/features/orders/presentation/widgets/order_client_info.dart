@@ -1,3 +1,4 @@
+import 'package:downloadak3alaya/core/formatters/phone.dart';
 import 'package:downloadak3alaya/core/widgets/error_icon.dart';
 import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
 import 'package:downloadak3alaya/features/profile/presentation/providers/profile_provider.dart';
@@ -46,11 +47,7 @@ class _PhoneRow extends StatelessWidget {
   final String phone;
 
   Future<void> _openWhatsApp() async {
-    var number = phone.replaceAll(RegExp(r'[^\d+]'), '');
-    // Numbers without a country code are Egyptian.
-    if (!number.startsWith('+')) number = '+20$number';
-
-    final uri = Uri.parse('https://wa.me/$number');
+    final uri = Uri.parse('https://wa.me/${whatsAppNumber(phone)}');
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }

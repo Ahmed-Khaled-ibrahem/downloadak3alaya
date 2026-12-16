@@ -53,7 +53,7 @@ class NavBar extends ConsumerWidget {
                   child: Row(
                     children: [
                       Image.asset(
-                        'assets/images/logo.png',
+                        'assets/images/logo.webp',
                         width: 50,
                         height: 50,
                         excludeFromSemantics: true,
@@ -107,14 +107,7 @@ class NavBar extends ConsumerWidget {
     final bool isArabic = context.isArabic;
     final theme = Theme.of(context);
     return TextButton(
-      onPressed: () async {
-        if (isArabic) {
-          context.setLocale(const Locale('en'));
-        } else {
-          context.setLocale(const Locale('ar'));
-        }
-        context.go('/');
-      },
+      onPressed: () => context.setLocale(Locale(isArabic ? 'en' : 'ar')),
       style: TextButton.styleFrom(
         foregroundColor: theme.colorScheme.onSurface,
         backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.1),

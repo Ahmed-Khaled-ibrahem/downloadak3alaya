@@ -81,7 +81,7 @@ class WebsiteFooter extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Image.asset('assets/images/logo.png', width: 100, height: 100),
+        Image.asset('assets/images/logo.webp', width: 100, height: 100),
         const SizedBox(height: 16),
         Text(
           'app.title'.tr(),

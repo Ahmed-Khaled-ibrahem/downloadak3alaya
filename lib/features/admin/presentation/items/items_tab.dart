@@ -22,6 +22,8 @@ class ItemsTab extends ConsumerWidget {
 
   void _refresh(WidgetRef ref) {
     ref.invalidate(searchResultsProvider);
+    ref.invalidate(adminSearchResultsProvider);
+    ref.invalidate(itemDescriptionProvider);
     ref.invalidate(searchResultsCountProvider);
     ref.invalidate(recentItemsProvider);
     ref.invalidate(topRatedItemsProvider);
@@ -143,7 +145,7 @@ class _ItemsList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(searchResultsProvider);
+    final async = ref.watch(adminSearchResultsProvider);
 
     return async.when(
       loading: () => const LoadingIcon(),

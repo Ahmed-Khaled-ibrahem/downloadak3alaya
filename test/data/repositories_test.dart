@@ -118,4 +118,38 @@ void main() {
       startsWith('gt.2026-01-01'),
     );
   });
+
+  test('lists do not load the descriptions, the admin list does', () async {
+    final repository = ItemsRepository(client((_) => json([])));
+    await repository.fetchRecent();
+    await repository.fetchTopRated();
+    await repository.fetchByIds(['a']);
+    await repository.search(const ItemFilter());
+    expect(requests, hasLength(4));
+    for (final request in requests) {
+      final columns = request.url.queryParameters['select']!;
+      expect(columns, isNot(contains('description')));
+      expect(columns, isNot(contains('*')));
+    }
+    await repository.search(const ItemFilter(), withDescription: true);
+    expect(
+      requests.last.url.queryParameters['select'],
+      contains('description'),
+    );
+  });
+
+  test('items come back in the order of their ids', () async {
+    final repository = ItemsRepository(
+      client(
+        (_) => json([
+          {'id': 'a'},
+          {'id': 'b'},
+        ]),
+      ),
+    );
+    final items = await repository.fetchByIds(['b', 'deleted', 'a']);
+    expect(items.map((item) => item.id), ['b', 'a']);
+    // A description that was not loaded must not be saved as empty.
+    expect(items.first.toRow().containsKey('description'), isFalse);
+  });
 }

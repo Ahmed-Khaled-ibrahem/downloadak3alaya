@@ -1,4 +1,5 @@
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:downloadak3alaya/core/widgets/on_screen.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/widgets/item_card.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -59,23 +60,27 @@ class ItemCarousel extends StatelessWidget {
                 1.0,
               );
 
-              return CarouselSlider.builder(
-                itemCount: movies.length,
-                itemBuilder: (context, index, realIndex) =>
-                    ItemCard(item: movies[index]),
-                options: CarouselOptions(
-                  height: 280,
-                  viewportFraction: fraction,
-                  initialPage: 0,
-                  enableInfiniteScroll: true,
-                  reverse: false,
-                  autoPlay: true,
-                  autoPlayInterval: const Duration(seconds: 5),
-                  autoPlayAnimationDuration: const Duration(milliseconds: 600),
-                  autoPlayCurve: Curves.easeOutCubic,
-                  enlargeCenterPage: false,
-                  scrollDirection: Axis.horizontal,
-                  padEnds: false,
+              return OnScreen(
+                builder: (context, isVisible) => CarouselSlider.builder(
+                  itemCount: movies.length,
+                  itemBuilder: (context, index, realIndex) =>
+                      ItemCard(item: movies[index]),
+                  options: CarouselOptions(
+                    height: 280,
+                    viewportFraction: fraction,
+                    initialPage: 0,
+                    enableInfiniteScroll: true,
+                    reverse: false,
+                    autoPlay: isVisible,
+                    autoPlayInterval: const Duration(seconds: 5),
+                    autoPlayAnimationDuration: const Duration(
+                      milliseconds: 600,
+                    ),
+                    autoPlayCurve: Curves.easeOutCubic,
+                    enlargeCenterPage: false,
+                    scrollDirection: Axis.horizontal,
+                    padEnds: false,
+                  ),
                 ),
               );
             },

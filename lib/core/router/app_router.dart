@@ -1,4 +1,3 @@
-import 'package:downloadak3alaya/core/shell/splash_screen.dart';
 import 'package:downloadak3alaya/core/shell/static_pages.dart';
 import 'package:downloadak3alaya/features/admin/presentation/admin_page.dart';
 import 'package:downloadak3alaya/features/auth/presentation/providers/auth_provider.dart';
@@ -6,8 +5,10 @@ import 'package:downloadak3alaya/features/cart/presentation/cart_details_screen.
 import 'package:downloadak3alaya/features/catalog/presentation/find/find_screen.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/home/home_screen.dart';
 import 'package:downloadak3alaya/features/favourites/presentation/favourites_screen.dart';
+import 'package:downloadak3alaya/features/orders/presentation/order_items_screen.dart';
 import 'package:downloadak3alaya/features/orders/presentation/orders_history_screen.dart';
 import 'package:downloadak3alaya/features/profile/presentation/providers/profile_provider.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +28,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     navigatorKey: rootKey,
-    initialLocation: '/',
+    initialLocation: '/home',
     redirect: (context, state) {
       final isGoingToAdmin = state.matchedLocation.startsWith('/admin_control');
       if (!isGoingToAdmin) return null;
@@ -46,65 +47,74 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       );
     },
     routes: [
-      GoRoute(
-        path: '/',
-        name: 'splash',
-        pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const SplashScreen()),
-      ),
+      GoRoute(path: '/', redirect: (_, _) => '/home'),
       GoRoute(
         path: '/home',
         name: 'home',
         pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const HomeScreen()),
+            _fadePage(context, state: state, child: const HomeScreen()),
       ),
       GoRoute(
         path: '/admin_control',
         name: 'admin_control',
         pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const AdminPage()),
+            _fadePage(context, state: state, child: const AdminPage()),
       ),
       GoRoute(
         path: '/find',
         name: 'find',
         pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const FindScreen()),
+            _fadePage(context, state: state, child: const FindScreen()),
       ),
       GoRoute(
         path: '/favourites',
         name: 'favourites',
         pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const FavouritesScreen()),
+            _fadePage(context, state: state, child: const FavouritesScreen()),
       ),
       GoRoute(
         path: '/cart',
         name: 'cart',
         pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const CartDetailsScreen()),
+            _fadePage(context, state: state, child: const CartDetailsScreen()),
       ),
       GoRoute(
         path: '/orders',
         name: 'orders',
-        pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const OrdersHistoryScreen()),
+        pageBuilder: (context, state) => _fadePage(
+          context,
+          state: state,
+          child: const OrdersHistoryScreen(),
+        ),
+      ),
+      GoRoute(
+        path: r'/orders/:orderId(\d+)/items',
+        name: 'order_items',
+        pageBuilder: (context, state) => _fadePage(
+          context,
+          state: state,
+          child: OrderItemsScreen(
+            orderId: int.parse(state.pathParameters['orderId']!),
+          ),
+        ),
       ),
       GoRoute(
         path: '/privacy',
         name: 'privacy',
         pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const PrivacyScreen()),
+            _fadePage(context, state: state, child: const PrivacyScreen()),
       ),
       GoRoute(
         path: '/terms',
         name: 'terms',
         pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const TermsScreen()),
+            _fadePage(context, state: state, child: const TermsScreen()),
       ),
       GoRoute(
         path: '/faq',
         name: 'faq',
         pageBuilder: (context, state) =>
-            _fadePage(state: state, child: const FAQScreen()),
+            _fadePage(context, state: state, child: const FAQScreen()),
       ),
     ],
   );
@@ -119,12 +129,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-CustomTransitionPage<void> _fadePage({
+CustomTransitionPage<void> _fadePage(
+  BuildContext context, {
   required GoRouterState state,
   required Widget child,
 }) {
   return CustomTransitionPage<void>(
-    key: state.pageKey,
+    // A new key per language, because texts are translated only when a widget
+    // is built.
+    key: ValueKey((state.pageKey.value, context.locale)),
     child: child,
     transitionDuration: const Duration(milliseconds: 400),
     reverseTransitionDuration: const Duration(milliseconds: 400),

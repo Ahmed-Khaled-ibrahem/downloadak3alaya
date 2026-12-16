@@ -212,7 +212,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
     if (!requireSignIn(context, ref)) return;
     setState(() => _isFavouriteLoading = true);
     await runAction(
-      () => ref.read(favouritesProvider.notifier).toggle(widget.item.id),
+      () => ref.read(favouritesProvider.notifier).toggle(widget.item),
     );
     await Future<void>.delayed(_settleDelay);
     if (mounted) setState(() => _isFavouriteLoading = false);

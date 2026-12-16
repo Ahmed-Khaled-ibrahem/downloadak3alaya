@@ -97,7 +97,7 @@ class ItemGridCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Expanded(
                     child: AutoDirectionText(
-                      item.description,
+                      item.description ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

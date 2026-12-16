@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:downloadak3alaya/core/errors/app_exception.dart';
 import 'package:downloadak3alaya/core/theme/app_colors.dart';
 import 'package:downloadak3alaya/core/theme/app_theme.dart';
@@ -17,7 +18,10 @@ import 'package:downloadak3alaya/features/cart/presentation/cart_details_screen.
 import 'package:downloadak3alaya/features/cart/presentation/cart_summary_dialog.dart';
 import 'package:downloadak3alaya/features/cart/presentation/confirm_order_dialog.dart';
 import 'package:downloadak3alaya/features/catalog/data/items_repository.dart';
+import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/find/find_screen.dart';
+import 'package:downloadak3alaya/features/catalog/presentation/home/hero_section.dart';
+import 'package:downloadak3alaya/features/catalog/presentation/home/item_carousel.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/item_details/item_details_dialog.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/widgets/item_card.dart';
 import 'package:downloadak3alaya/features/favourites/data/favourites_repository.dart';
@@ -38,6 +42,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
+import 'package:video_player/video_player.dart';
 
 import '../support/fakes.dart';
 
@@ -80,6 +85,13 @@ void main() {
           path: '/cart',
           name: 'cart',
           builder: (_, _) => const CartDetailsScreen(),
+        ),
+        GoRoute(
+          path: '/orders/:orderId/items',
+          name: 'order_items',
+          builder: (_, state) => OrderItemsScreen(
+            orderId: int.parse(state.pathParameters['orderId']!),
+          ),
         ),
       ],
     );
@@ -144,7 +156,7 @@ void main() {
     'cart summary': () => const Scaffold(body: CartSummaryDialog()),
     'confirm order': () => const Scaffold(body: ConfirmOrderDialog()),
     'order history': OrdersHistoryScreen.new,
-    'order items': () => OrderItemsScreen(order: testOrder),
+    'order items': () => const OrderItemsScreen(orderId: 7),
     'order details': () => Scaffold(body: OrderDetailsDialog(order: testOrder)),
     'item details': () =>
         Scaffold(body: ItemDetailsDialog(item: testItems.first)),
@@ -236,6 +248,72 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await settle(tester);
     expect(find.text('another page'), findsOneWidget);
+  });
+
+  testWidgets('an order opens its items on their own URL', (tester) async {
+    GoRouter.optionURLReflectsImperativeAPIs = true;
+    await pump(tester, Scaffold(body: OrderDetailsDialog(order: testOrder)));
+    final router = GoRouter.of(tester.element(find.byType(OrderDetailsDialog)));
+    await tester.tap(find.byIcon(Icons.grid_view_rounded));
+    await settle(tester);
+    expect(find.byType(OrderItemsScreen), findsOneWidget);
+    expect(router.routeInformationProvider.value.uri.path, '/orders/7/items');
+  });
+
+  testWidgets('dates are Arabic in Arabic', (tester) async {
+    await pump(tester, const OrdersHistoryScreen(), language: 'ar');
+    expect(find.textContaining('يناير'), findsOneWidget);
+    expect(find.textContaining('Jan'), findsNothing);
+    expect(find.textContaining('2026'), findsOneWidget);
+  });
+
+  testWidgets('the details load the description a list left out', (
+    tester,
+  ) async {
+    final item = ItemModel.fromJson(const {'id': 'x', 'title': 'Short'});
+    await pump(tester, Scaffold(body: ItemDetailsDialog(item: item)));
+    expect(find.text('Loaded for x'), findsOneWidget);
+  });
+
+  testWidgets('a carousel moves only while it is visible', (tester) async {
+    await pump(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              ItemCarousel(title: 'Row', movies: testItems),
+              const SizedBox(height: 3000),
+            ],
+          ),
+        ),
+      ),
+    );
+    bool plays() => tester
+        .widget<CarouselSlider>(find.byType(CarouselSlider))
+        .options
+        .autoPlay;
+    final scrollable = Scrollable.of(tester.element(find.byType(ItemCarousel)))
+        .position;
+    expect(plays(), isTrue);
+    scrollable.jumpTo(900);
+    await settle(tester);
+    expect(plays(), isFalse);
+    scrollable.jumpTo(0);
+    await settle(tester);
+    expect(plays(), isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('phones show the poster instead of the video', (tester) async {
+    await pump(
+      tester,
+      const Scaffold(body: SingleChildScrollView(child: HeroSection())),
+      size: const Size(400, 800),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(VideoPlayer), findsNothing);
+    expect(find.byType(Image), findsOneWidget);
   });
 
   testWidgets('the cart button of a card works with the keyboard', (

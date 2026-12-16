@@ -17,6 +17,7 @@ import 'package:downloadak3alaya/features/catalog/domain/category_summary.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_filter.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:downloadak3alaya/features/favourites/data/favourites_repository.dart';
+import 'package:downloadak3alaya/features/favourites/domain/favourite.dart';
 import 'package:downloadak3alaya/features/orders/data/orders_repository.dart';
 import 'package:downloadak3alaya/features/orders/domain/order_model.dart';
 import 'package:downloadak3alaya/features/profile/data/profiles_repository.dart';
@@ -200,7 +201,12 @@ class FakeFavouritesRepository extends Fake implements FavouritesRepository {
   Exception? writeError;
 
   @override
-  Future<List<ItemModel>> fetchAll(String userId) async => [...testItems];
+  Future<List<Favourite>> fetchAll(String userId) async => [
+    for (final item in testItems) Favourite.of(item),
+  ];
+
+  @override
+  Future<void> add(String userId, String itemId) async {}
 
   @override
   Future<void> remove(String userId, List<String> itemIds) async {
@@ -212,11 +218,24 @@ class FakeFavouritesRepository extends Fake implements FavouritesRepository {
 }
 
 class FakeItemsRepository extends Fake implements ItemsRepository {
-  @override
-  Future<List<ItemModel>> search(ItemFilter filter) async => testItems;
+  final searches = <ItemFilter>[];
+  var counts = 0;
 
   @override
-  Future<int> count(ItemFilter filter) async => 500;
+  Future<List<ItemModel>> search(
+    ItemFilter filter, {
+    bool withDescription = false,
+    Future<void>? cancelled,
+  }) async {
+    searches.add(filter);
+    return testItems;
+  }
+
+  @override
+  Future<int> count(ItemFilter filter, {Future<void>? cancelled}) async {
+    counts++;
+    return 500;
+  }
 
   @override
   Future<List<ItemModel>> fetchRecent({int limit = 15}) async => testItems;
@@ -228,7 +247,10 @@ class FakeItemsRepository extends Fake implements ItemsRepository {
   Future<List<ItemModel>> fetchFrequent() async => testItems;
 
   @override
-  Future<ItemModel> fetchById(String id) async => _byIds([id]).single;
+  Future<List<ItemModel>> fetchByIds(List<String> ids) async => _byIds(ids);
+
+  @override
+  Future<String> fetchDescription(String id) async => 'Loaded for $id';
 }
 
 class FakeCatalogStatsRepository extends Fake

@@ -146,9 +146,21 @@ void main() {
     await ref.read(favouritesProvider.future);
     favourites.writeError = const NetworkException();
 
-    final removal = ref.read(favouritesProvider.notifier).toggle('item1');
+    final removal = ref
+        .read(favouritesProvider.notifier)
+        .toggle(testItems.first);
     expect(ref.read(isFavouriteProvider('item1')), isFalse);
     await expectLater(removal, throwsA(isA<NetworkException>()));
+    expect(ref.read(isFavouriteProvider('item1')), isTrue);
+  });
+
+  test('a new favourite shows without waiting for realtime', () async {
+    final ref = container();
+    await ref.read(favouritesProvider.future);
+    final notifier = ref.read(favouritesProvider.notifier);
+    await notifier.toggle(testItems.first);
+    expect(ref.read(isFavouriteProvider('item1')), isFalse);
+    await notifier.toggle(testItems.first);
     expect(ref.read(isFavouriteProvider('item1')), isTrue);
   });
 }

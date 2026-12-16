@@ -10,29 +10,49 @@ final itemsRepositoryProvider = Provider<ItemsRepository>(
   (ref) => ItemsRepository(ref.watch(supabaseProvider)),
 );
 
+/// What the lists show: everything except the description, which is the
+/// longest column.
+const itemListColumns =
+    'id, title, images, category, sub_category, size, quality, rate, added_at, '
+    'year, number_of_sessions, number_of_episodes';
+
 class ItemsRepository {
   ItemsRepository(this._client);
 
   final SupabaseClient _client;
 
   /// One page of the items that match [filter].
-  Future<List<ItemModel>> search(ItemFilter filter) => guard(() async {
+  ///
+  /// The request is aborted when [cancelled] completes first.
+  Future<List<ItemModel>> search(
+    ItemFilter filter, {
+    bool withDescription = false,
+    Future<void>? cancelled,
+  }) => guard(() async {
     final from = (filter.page - 1) * filter.pageSize;
-    final rows = await _where(_client.from('items').select(), filter)
+    final columns = withDescription
+        ? '$itemListColumns, description'
+        : itemListColumns;
+    final query = _where(_client.from('items').select(columns), filter)
         .order(filter.sortBy, ascending: filter.sortAsc)
         .order('id', ascending: filter.sortAsc)
         .range(from, from + filter.pageSize - 1);
-    return _toItems(rows);
+    return _toItems(
+      await (cancelled == null ? query : query.abortSignal(cancelled)),
+    );
   });
 
   /// The number of items that match [filter], on all pages.
-  Future<int> count(ItemFilter filter) =>
-      guard(() async => _where(_client.from('items').count(), filter));
+  Future<int> count(ItemFilter filter, {Future<void>? cancelled}) =>
+      guard(() async {
+        final query = _where(_client.from('items').count(), filter);
+        return cancelled == null ? query : query.abortSignal(cancelled);
+      });
 
   Future<List<ItemModel>> fetchRecent({int limit = 15}) => guard(() async {
     final rows = await _client
         .from('items')
-        .select()
+        .select(itemListColumns)
         .order('added_at', ascending: false)
         .limit(limit);
     return _toItems(rows);
@@ -41,15 +61,31 @@ class ItemsRepository {
   Future<List<ItemModel>> fetchTopRated({int limit = 10}) => guard(() async {
     final rows = await _client
         .from('items')
-        .select()
+        .select(itemListColumns)
         .order('rate', ascending: false)
         .limit(limit);
     return _toItems(rows);
   });
 
-  Future<ItemModel> fetchById(String id) => guard(() async {
-    final row = await _client.from('items').select().eq('id', id).single();
-    return ItemModel.fromJson(row);
+  /// The items with these ids, in the same order. Ids travel in the URL, so
+  /// this is meant for one page of items.
+  Future<List<ItemModel>> fetchByIds(List<String> ids) => guard(() async {
+    if (ids.isEmpty) return [];
+    final rows = await _client
+        .from('items')
+        .select(itemListColumns)
+        .inFilter('id', ids);
+    final items = {for (final item in _toItems(rows)) item.id: item};
+    return [for (final id in ids) ?items[id]];
+  });
+
+  Future<String> fetchDescription(String id) => guard(() async {
+    final row = await _client
+        .from('items')
+        .select('description')
+        .eq('id', id)
+        .single();
+    return row['description'] as String? ?? '';
   });
 
   Future<void> add(ItemModel item) =>
@@ -68,7 +104,7 @@ class ItemsRepository {
     if (ids.isEmpty) return [];
     final rows = await _client
         .from('items')
-        .select()
+        .select(itemListColumns)
         .inFilter('id', ids.map((row) => row['id']).toList());
     return _toItems(rows);
   });
