@@ -44,6 +44,23 @@ class NotFoundException extends AppException {
   String toString() => 'NotFoundException: $what';
 }
 
+/// The order contains items that are no longer in the cart. Usually they were
+/// ordered already, but the answer of the server got lost.
+class CartChangedException extends AppException {
+  const CartChangedException();
+
+  @override
+  String get messageKey => 'errors.cart_changed';
+}
+
+/// The admin changed the prices or a size after the customer saw the total.
+class PriceChangedException extends AppException {
+  const PriceChangedException();
+
+  @override
+  String get messageKey => 'errors.price_changed';
+}
+
 /// Sign-in, sign-up or code verification was rejected.
 class AuthFailure extends AppException {
   const AuthFailure(this.message);

@@ -1,6 +1,7 @@
 import 'package:downloadak3alaya/core/errors/app_exception.dart';
 import 'package:downloadak3alaya/features/auth/presentation/providers/auth_provider.dart';
 import 'package:downloadak3alaya/features/cart/presentation/providers/cart_provider.dart';
+import 'package:downloadak3alaya/features/cart/presentation/providers/pricing_settings_provider.dart';
 import 'package:downloadak3alaya/features/orders/data/orders_repository.dart';
 import 'package:downloadak3alaya/features/orders/domain/order_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,28 +28,35 @@ class OrdersNotifier extends AsyncNotifier<List<OrderModel>> {
     return repository.fetchForClient(userId);
   }
 
-  /// Orders everything in the cart, then empties it.
+  /// Orders everything in the cart. The server empties it with the order.
   ///
-  /// Throws before the cart is touched if the order was not created.
+  /// Throws if the order was not created, and then the cart is as it was.
   Future<int> placeOrder() async {
-    final userId = ref.requireUserId();
+    ref.requireUserId();
     final itemIds = await ref.read(cartProvider.future);
     final quote = await ref.read(cartQuoteProvider.future);
     if (itemIds.isEmpty || !quote.canBeOrdered) {
       throw const UnexpectedException('The cart has no price');
     }
 
-    final orderId = await ref
-        .read(ordersRepositoryProvider)
-        .create(clientId: userId, itemIds: itemIds, quote: quote);
-
+    final cart = ref.read(cartProvider.notifier);
     try {
-      await ref.read(cartProvider.notifier).clear();
-    } on AppException {
-      // The order exists, so this must not be reported as a failed order.
-      // Reload the cart to show what is really left in it.
-      await ref.read(cartProvider.notifier).reload();
+      final orderId = await ref
+          .read(ordersRepositoryProvider)
+          .create(itemIds: itemIds, quote: quote);
+      await cart.reload();
+      ref.read(cartPageProvider.notifier).reset();
+      return orderId;
+    } on CartChangedException {
+      // Show what is really in the cart, and the order if there is one.
+      await cart.reload();
+      ref.invalidateSelf();
+      rethrow;
+    } on PriceChangedException {
+      // Show the new total, so that the customer can agree to it.
+      ref.invalidate(pricingSettingsProvider);
+      ref.invalidate(cartCategorySummaryProvider);
+      rethrow;
     }
-    return orderId;
   }
 }

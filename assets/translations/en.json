@@ -349,6 +349,8 @@
   "errors.not_signed_in": "Please sign in first",
   "errors.permission": "You are not allowed to do this",
   "errors.not_found": "Not found",
+  "errors.cart_changed": "Your cart has changed, or this order was already placed. Check your orders.",
+  "errors.price_changed": "The price has changed. Check the new total and try again.",
   "errors.unexpected": "Something went wrong. Please try again.",
 
   "storageWarning": {

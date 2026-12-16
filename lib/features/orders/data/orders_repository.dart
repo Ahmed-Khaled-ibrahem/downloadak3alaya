@@ -1,3 +1,5 @@
+import 'package:downloadak3alaya/core/errors/app_exception.dart';
+import 'package:downloadak3alaya/data/fetch_all_rows.dart';
 import 'package:downloadak3alaya/data/guard.dart';
 import 'package:downloadak3alaya/data/item_changes.dart';
 import 'package:downloadak3alaya/data/supabase_provider.dart';
@@ -20,20 +22,19 @@ class OrdersRepository {
 
   final SupabaseClient _client;
 
-  /// Creates the order and its items in one transaction, and returns its id.
+  /// Creates the order and takes its items out of the cart in one transaction,
+  /// and returns the id. The server calculates the price.
+  ///
+  /// Throws a [CartChangedException] if an item is no longer in the cart, for
+  /// example because it was ordered already, and a [PriceChangedException] if
+  /// the total of [quote] is out of date.
   Future<int> create({
-    required String clientId,
     required Set<String> itemIds,
     required PriceQuote quote,
   }) => guard(() async {
     final id = await _client.rpc(
-      'create_order_with_items',
-      params: {
-        'p_client_id': clientId,
-        'p_total': quote.total,
-        'p_discount': quote.discount,
-        'p_item_ids': itemIds.toList(),
-      },
+      'place_order',
+      params: {'p_item_ids': itemIds.toList(), 'p_expected_total': quote.total},
     );
     return id as int;
   });
@@ -103,10 +104,13 @@ class OrdersRepository {
 
   Future<List<CategorySummary>> fetchCategorySummary(int orderId) =>
       guard(() async {
-        final rows = await _client
-            .from('order_items')
-            .select('items!inner(category, size)')
-            .eq('order_id', orderId);
+        final rows = await fetchAllRows(
+          () => _client
+              .from('order_items')
+              .select('items!inner(category, size)')
+              .eq('order_id', orderId)
+              .order('item_id'),
+        );
         return CategorySummary.fromSizes(
           rows.map((row) {
             final item = row['items'] as Map<String, dynamic>;
@@ -131,7 +135,8 @@ class OrdersRepository {
     if (category != null) query = query.eq('items.category', category);
 
     final from = (page - 1) * pageSize;
-    final rows = await query.range(from, from + pageSize - 1);
+    // Without an order, an item could be on two pages or on none.
+    final rows = await query.order('item_id').range(from, from + pageSize - 1);
     return rows
         .map((row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>))
         .toList();

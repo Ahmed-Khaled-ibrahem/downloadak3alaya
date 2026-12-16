@@ -1,3 +1,4 @@
+import 'package:downloadak3alaya/data/fetch_all_rows.dart';
 import 'package:downloadak3alaya/data/guard.dart';
 import 'package:downloadak3alaya/data/supabase_provider.dart';
 import 'package:downloadak3alaya/features/admin/domain/earnings_summary.dart';
@@ -26,15 +27,16 @@ class WithdrawalsRepository {
   /// Totals of the completed orders created after [since], or of all of them.
   Future<OrderTotals> fetchCompletedTotals({DateTime? since}) =>
       guard(() async {
-        var query = _client
-            .from('orders')
-            .select('total')
-            .eq('status', 'completed');
-        if (since != null) {
-          query = query.gt('created_at', since.toIso8601String());
-        }
-
-        final rows = await query;
+        final rows = await fetchAllRows(() {
+          final query = _client
+              .from('orders')
+              .select('total')
+              .eq('status', 'completed');
+          return (since == null
+                  ? query
+                  : query.gt('created_at', since.toIso8601String()))
+              .order('id');
+        });
         return (
           count: rows.length,
           money: rows.fold<double>(

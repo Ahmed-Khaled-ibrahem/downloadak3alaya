@@ -349,6 +349,8 @@
   "errors.not_signed_in": "يرجى تسجيل الدخول أولاً",
   "errors.permission": "غير مسموح لك بهذا الإجراء",
   "errors.not_found": "غير موجود",
+  "errors.cart_changed": "تغيّرت سلتك، أو تم إرسال هذا الطلب بالفعل. راجع طلباتك.",
+  "errors.price_changed": "تغيّر السعر. راجع الإجمالي الجديد وحاول مرة أخرى.",
   "errors.unexpected": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
 
   "storageWarning": {

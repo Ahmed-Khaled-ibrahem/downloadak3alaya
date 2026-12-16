@@ -117,7 +117,7 @@ To use your own backend, put the URL and publishable key of a Supabase project i
 supabase start
 ```
 
-The migration was reconstructed from an old dump and from the queries in the app. It is not a copy of the live database, so do not push it to the live project. Compare it with the output of `supabase db pull` first.
+The migration was reconstructed from an old dump and from the queries in the app. It is not a copy of the live database, so do not push it to the live project. Compare it with the output of `supabase db pull` first. The later migrations only add to the database and are safe for the live project. Run `20261216000002_place_order.sql` before deploying, because the app needs it to place orders, and `20261216000003_close_old_order_path.sql` after. `20261216000004_protect_roles_and_orders.sql` can run at any time.
 
 Check:
 

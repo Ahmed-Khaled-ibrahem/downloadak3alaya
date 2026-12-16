@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:downloadak3alaya/data/fetch_all_rows.dart';
 import 'package:downloadak3alaya/data/guard.dart';
 import 'package:downloadak3alaya/data/item_changes.dart';
 import 'package:downloadak3alaya/data/supabase_provider.dart';
@@ -20,11 +21,14 @@ class FavouritesRepository {
   final SupabaseClient _client;
 
   Future<List<Favourite>> fetchAll(String userId) => guard(() async {
-    final rows = await _client
-        .from('favourites')
-        .select('item_id, items!inner(category, size)')
-        .eq('user_id', userId)
-        .order('added_at');
+    final rows = await fetchAllRows(
+      () => _client
+          .from('favourites')
+          .select('item_id, items!inner(category, size)')
+          .eq('user_id', userId)
+          .order('added_at')
+          .order('item_id'),
+    );
     return rows.map((row) {
       final item = row['items'] as Map<String, dynamic>;
       return Favourite(
