@@ -1,0 +1,58 @@
+enum OrderStatus { pending, completed, cancelled }
+
+class OrderModel {
+  final int id;
+  final String clientId;
+  final List<String> itemIds;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final OrderStatus status;
+  final double total;
+  final double discount;
+
+  const OrderModel({
+    required this.id,
+    required this.clientId,
+    required this.itemIds,
+    required this.createdAt,
+    this.updatedAt,
+    required this.status,
+    required this.total,
+    required this.discount,
+  });
+
+  factory OrderModel.fromJson(Map<String, dynamic> json) {
+    final orderItems = json['order_items'] as List<dynamic>? ?? [];
+
+    return OrderModel(
+      id: json['id'] as int,
+      clientId: json['client_id'] as String,
+      itemIds: orderItems.map((e) => e['item_id'] as String).toList(),
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'] as String)
+          : null,
+      status: _parseStatus(json['status'] as String?),
+      total: (json['total'] as num?)?.toDouble() ?? 0.0,
+      discount: (json['discount'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+
+  static OrderStatus _parseStatus(String? status) {
+    switch (status) {
+      case 'completed':
+        return OrderStatus.completed;
+      case 'cancelled':
+        return OrderStatus.cancelled;
+      case 'pending':
+      default:
+        return OrderStatus.pending;
+    }
+  }
+
+  /// Before the discount.
+  double get subtotal => total + discount;
+
+  /// The discount in percent of the subtotal.
+  double get discountPercent => subtotal > 0 ? discount / subtotal * 100 : 0;
+}

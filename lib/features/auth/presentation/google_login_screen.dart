@@ -1,0 +1,116 @@
+import 'package:downloadak3alaya/core/config/env.dart';
+import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
+import 'package:downloadak3alaya/core/widgets/run_action.dart';
+import 'package:downloadak3alaya/features/auth/data/auth_repository.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+class GoogleLoginScreen extends ConsumerWidget {
+  const GoogleLoginScreen({super.key, required this.onEmailLoginTab});
+
+  final VoidCallback onEmailLoginTab;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('auth.quick_login'.tr()),
+        const SizedBox(height: 16),
+        GoogleLoginButton(
+          onPressed: () => runAction(
+            ref.read(authRepositoryProvider).signInWithGoogle,
+            errorTitle: 'auth.failed_to_login'.tr(),
+          ),
+        ),
+        if (kDebugMode && Env.debugLoginEmail.isNotEmpty)
+          GoogleLoginButton(
+            onPressed: () => runAction(
+              () => ref
+                  .read(authRepositoryProvider)
+                  .signIn(
+                    email: Env.debugLoginEmail,
+                    password: Env.debugLoginPassword,
+                  ),
+            ),
+          ),
+        const SizedBox(height: 16),
+        Text('auth.or'.tr()),
+        const SizedBox(height: 16),
+        TextButton(
+          onPressed: () {
+            onEmailLoginTab();
+          },
+          child: Text('auth.login_with_email'.tr()),
+        ),
+      ],
+    );
+  }
+}
+
+class GoogleLoginButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final bool isLoading;
+
+  const GoogleLoginButton({super.key, this.onPressed, this.isLoading = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: ElevatedButton(
+        onPressed: isLoading ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.grey[800],
+          elevation: 1,
+          shadowColor: Colors.grey.withValues(alpha: 0.3),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(4),
+            side: BorderSide(color: Colors.grey[300]!),
+          ),
+        ),
+        child: isLoading
+            ? const LoadingIcon()
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Google G Logo
+                  SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: Image.network(
+                      'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg',
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Text(
+                          'G',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.red,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Text
+                  Text(
+                    'auth.sign_in_with_google'.tr(),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}

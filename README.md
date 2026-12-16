@@ -63,30 +63,41 @@ Many people would rather receive a large library on a hard drive than download i
 
 ```mermaid
 flowchart LR
-    UI["Views"] --> P["Riverpod providers"]
-    P --> R["Repositories and services"]
-    P --> S[("Supabase")]
-    R --> S
-    S -- "Realtime: cart, favourites, orders" --> P
+    UI["Presentation: widgets"] --> P["Presentation: Riverpod notifiers"]
+    P --> R["Data: repositories"]
+    P --> D["Domain: models and rules"]
+    R --> D
+    R --> S[("Supabase")]
+    S -- "Realtime: cart, favourites, orders" --> R
 ```
 
 ```text
 lib/
-├── app/         app setup, router, theme, shared helpers
-├── const/       categories, genres and qualities
-├── model/       data models
-├── providers/   Riverpod state, grouped by feature
-├── repo/        database access
-├── service/     authentication and profile
-└── view/        screens and widgets, grouped by feature
+├── core/        config, router, theme, errors, formatters, shared widgets, site shell
+├── data/        Supabase client, error mapping, realtime helpers
+└── features/
+    ├── auth/        each feature has up to three folders:
+    ├── catalog/       data/          repositories, the only code that talks to Supabase
+    ├── cart/          domain/        plain Dart models and rules, such as the price
+    ├── favourites/    presentation/  notifiers, screens and widgets
+    ├── orders/
+    ├── profile/
+    └── admin/
 ```
+
+**Rules that keep it clean**, checked by [`architecture_test.dart`](test/architecture_test.dart):
+
+1. Widgets never import `supabase_flutter`. Only `data/` folders do.
+2. Repositories are normal classes given by a provider, so tests can replace them.
+3. Repositories throw typed errors (`AppException`). They never return `[]` to hide a failure.
+4. Prices are calculated in one tested function, `PricingSettings.quoteFor`, and the server has the final word.
 
 **Details worth a look**
 
-- [`filter_provider.dart`](lib/providers/items/filter_provider.dart) and [`item_filter.dart`](lib/model/item_filter.dart): filters kept in sync with the URL
-- [`filtered_items_provider.dart`](lib/providers/items/filtered_items_provider.dart): Arabic text normalization for search
-- [`show_harddisk_alert/`](lib/view/cart/show_harddisk_alert): advertised versus usable disk capacity
-- [`cart_provider.dart`](lib/providers/cart/cart_provider.dart): cart synced across devices with Supabase Realtime
+- [`item_filter_provider.dart`](lib/features/catalog/presentation/providers/item_filter_provider.dart) and [`item_filter.dart`](lib/features/catalog/domain/item_filter.dart): filters kept in sync with the URL
+- [`arabic_normalizer.dart`](lib/features/catalog/domain/arabic_normalizer.dart): Arabic text normalization for search
+- [`hard_disk_tier.dart`](lib/features/cart/domain/hard_disk_tier.dart): advertised versus usable disk capacity
+- [`cart_provider.dart`](lib/features/cart/presentation/providers/cart_provider.dart): cart synced across devices with Supabase Realtime
 
 ## Run it locally
 
@@ -100,10 +111,13 @@ flutter pub get
 flutter run -d chrome --dart-define-from-file=.env
 ```
 
-To use your own backend, create a Supabase project and put its URL and publishable key in `.env`. The app expects these objects, which are not yet provided as migrations:
+To use your own backend, put the URL and publishable key of a Supabase project in `.env`. The tables, functions and access rules are in [`supabase/migrations`](supabase/migrations), with made-up items in [`seed.sql`](supabase/seed.sql). To run everything locally, with Docker:
 
-- **Tables:** `items`, `frequent_items`, `profiles`, `cart_items`, `favourites`, `orders`, `order_items`, `global`, `withdrawals`
-- **Functions:** `create_order_with_items`, `cart_category_summary`, `get_item_stats`
+```bash
+supabase start
+```
+
+The migration was reconstructed from an old dump and from the queries in the app. It is not a copy of the live database, so do not push it to the live project. Compare it with the output of `supabase db pull` first.
 
 Check and test:
 

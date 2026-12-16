@@ -1,6 +1,6 @@
-import 'package:downloadak3alaya/app/app.dart';
-import 'package:downloadak3alaya/app/helpers/app_toast.dart';
-import 'package:downloadak3alaya/app/routes/app_router.dart';
+import 'package:downloadak3alaya/app.dart';
+import 'package:downloadak3alaya/core/router/app_router.dart';
+import 'package:downloadak3alaya/core/widgets/app_toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
