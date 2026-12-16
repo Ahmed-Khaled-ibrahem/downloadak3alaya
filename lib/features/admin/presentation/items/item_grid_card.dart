@@ -1,7 +1,7 @@
 import 'package:downloadak3alaya/core/formatters/locale_extension.dart';
 import 'package:downloadak3alaya/core/theme/app_colors.dart';
 import 'package:downloadak3alaya/core/widgets/auto_direction_text.dart';
-import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
+import 'package:downloadak3alaya/core/widgets/poster_image.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_category.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_quality.dart';
@@ -46,19 +46,7 @@ class ItemGridCard extends StatelessWidget {
                   top: Radius.circular(12),
                 ),
                 child: item.images.isNotEmpty
-                    ? Image.network(
-                        item.image,
-                        width: double.infinity,
-                        height: double.infinity,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, progress) {
-                          if (progress == null) return child;
-                          return const LoadingIcon();
-                        },
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(Icons.movie, size: 50);
-                        },
-                      )
+                    ? PosterImage(item.image)
                     : const Center(
                         child: Icon(
                           Icons.movie_creation_outlined,

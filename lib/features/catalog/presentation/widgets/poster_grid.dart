@@ -4,6 +4,7 @@ import 'package:downloadak3alaya/core/theme/app_colors.dart';
 import 'package:downloadak3alaya/core/theme/app_palette.dart';
 import 'package:downloadak3alaya/core/theme/app_text_styles.dart';
 import 'package:downloadak3alaya/core/widgets/auto_direction_text.dart';
+import 'package:downloadak3alaya/core/widgets/poster_image.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_category.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,11 +100,9 @@ class _PosterCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.network(
+                PosterImage(
                   item.image,
-                  fit: BoxFit.cover,
-                  excludeFromSemantics: true,
-                  errorBuilder: (_, _, _) => ColoredBox(
+                  error: ColoredBox(
                     color: palette.border.withValues(alpha: 0.2),
                     child: const Center(
                       child: Icon(Icons.movie_outlined, size: 24),

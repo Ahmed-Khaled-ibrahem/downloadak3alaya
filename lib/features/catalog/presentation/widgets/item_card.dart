@@ -1,7 +1,7 @@
 import 'package:downloadak3alaya/core/formatters/formatters.dart';
 import 'package:downloadak3alaya/core/formatters/locale_extension.dart';
 import 'package:downloadak3alaya/core/widgets/auto_direction_text.dart';
-import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
+import 'package:downloadak3alaya/core/widgets/poster_image.dart';
 import 'package:downloadak3alaya/core/widgets/run_action.dart';
 import 'package:downloadak3alaya/features/auth/presentation/require_sign_in.dart';
 import 'package:downloadak3alaya/features/cart/presentation/providers/cart_provider.dart';
@@ -79,33 +79,7 @@ class _ItemCardState extends ConsumerState<ItemCard> {
                       borderRadius: BorderRadius.circular(8),
                       child: Stack(
                         children: [
-                          Image.network(
-                            widget.item.image,
-                            fit: BoxFit.cover,
-                            height: double.infinity,
-                            width: double.infinity,
-                            cacheWidth: 300,
-                            excludeFromSemantics: true,
-                            loadingBuilder: (context, child, progress) {
-                              if (progress == null) return child;
-                              return const LoadingIcon();
-                            },
-                            frameBuilder:
-                                (
-                                  context,
-                                  child,
-                                  frame,
-                                  wasSynchronouslyLoaded,
-                                ) {
-                                  if (wasSynchronouslyLoaded || frame != null) {
-                                    return child;
-                                  }
-                                  return const LoadingIcon();
-                                },
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(Icons.movie, size: 50);
-                            },
-                          ),
+                          PosterImage(widget.item.image),
                           Positioned(
                             top: 8,
                             right: 8,

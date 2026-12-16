@@ -1,4 +1,5 @@
 import 'package:downloadak3alaya/core/theme/app_palette.dart';
+import 'package:downloadak3alaya/core/widgets/poster_image.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_category.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/item_details/full_screen_image.dart';
@@ -85,27 +86,15 @@ class _ItemDetailsPosterState extends State<ItemDetailsPoster> {
                       },
                       itemCount: widget.item.images.length,
                       itemBuilder: (context, index) {
-                        return Container(
-                          decoration: BoxDecoration(
-                            image: DecorationImage(
-                              image: NetworkImage(widget.item.images[index]),
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        );
+                        return PosterImage(widget.item.images[index]);
                       },
                     ),
                   ),
                 )
-              : Container(
+              : SizedBox(
                   height: isMobile ? 250 : 400,
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: NetworkImage(widget.item.image),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+                  child: PosterImage(widget.item.image),
                 ),
         ),
         // Lets taps and swipes through to the image.
