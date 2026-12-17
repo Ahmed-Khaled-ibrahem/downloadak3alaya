@@ -18,7 +18,8 @@ class App extends ConsumerWidget {
     return ToastificationWrapper(
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        title: 'app.title'.tr(),
+        // Also in web/index.html, for search engines.
+        title: 'app.page_title'.tr(),
         locale: context.locale,
         supportedLocales: context.supportedLocales,
         localizationsDelegates: [

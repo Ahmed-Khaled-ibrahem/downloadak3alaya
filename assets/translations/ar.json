@@ -1,5 +1,6 @@
 {
   "app.title": "داونلودك عليا",
+  "app.page_title": "داونلودك عليا | أفلام ومسلسلات عربي وأجنبي وتركي بدون إنترنت",
   "app.tagline": "الوجهة المثالية لعشاق الأفلام والمسلسلات محتوى عالي الجودة في متناول يدك.",
   "app.made_with_love_part1": "صنع بـ",
   "app.made_with_love_part2": "لعشاق الأفلام والمسلسلات",
@@ -233,6 +234,7 @@
   "admin.rate": "التقييم (0-10)",
   "admin.rate_range": "فقط 0-10",
   "admin.year": "السنة",
+  "admin.field_required": "هذا الحقل مطلوب",
   "admin.year_required": "السنة مطلوبة",
   "admin.invalid_year": "سنة غير صالحة",
   "admin.year_range": "1900-2100",

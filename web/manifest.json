@@ -3,9 +3,9 @@
     "short_name": "downloadak3alaya",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#hexcode",
-    "theme_color": "#hexcode",
-    "description": "A new Flutter project.",
+    "background_color": "#280606",
+    "theme_color": "#280606",
+    "description": "شاهد افضل الافلام بدون انترنت",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

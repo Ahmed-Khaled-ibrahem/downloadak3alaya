@@ -64,7 +64,7 @@ class ItemTextField extends StatelessWidget {
           validator ??
           (required
               ? (v) => (v == null || v.trim().isEmpty)
-                    ? '$label is required'
+                    ? 'admin.field_required'.tr()
                     : null
               : null),
     );

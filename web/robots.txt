@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://downlodak3alaya.eg-app.online/sitemap.xml

@@ -1,4 +1,21 @@
 # -----------------------------
+# Addresses typed without the "#"
+# -----------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # /find?category=plays -> /#/find?category=plays
+    # Keep this list the same as the routes in lib/core/router/app_router.dart.
+    RewriteRule ^(home|find|favourites|cart|orders|orders/[0-9]+/items|admin_control|privacy|terms|faq)/?$ /#/$1 [R=302,NE,L]
+
+    # Files of the build that visitors do not need. Hidden files too, except
+    # .well-known, which the SSL certificate is renewed with.
+    RewriteRule ^\.(?!well-known(/|$)) - [R=404,L]
+    RewriteRule ^precache_manifest\.json$ - [R=404,L]
+    RewriteRule \.(map|symbols)$ - [R=404,L]
+</IfModule>
+
+# -----------------------------
 # FORCE NO CACHE FOR INDEX.HTML AND VERSION
 # -----------------------------
 <IfModule mod_headers.c>

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar">
 <head>
+    <!-- Has to be in the first 1024 bytes. -->
+    <meta charset="UTF-8">
     <script>
         (function() {
           var ua = navigator.userAgent || navigator.vendor || window.opera;
@@ -36,11 +38,11 @@
         })();
     </script>
     <base href="/">
-    <meta charset="UTF-8">
     <meta content="IE=Edge" http-equiv="X-UA-Compatible">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <meta name="description" content="شاهد افضل الافلام بدون انترنت">
+    <meta name="description"
+          content="أكثر من 3000 فيلم ومسلسل عربي وأجنبي وتركي. اختر ما تحب، واطلبه من الموقع، وشاهده بدون إنترنت. نتواصل معك عبر واتساب لإتمام التسليم.">
     <!-- iOS meta tags & icons -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -49,12 +51,16 @@
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="favicon.png"/>
-    <title>داونلودك عليا</title>
+    <!-- The app sets the same title when it starts: app.page_title. -->
+    <title>داونلودك عليا | أفلام ومسلسلات عربي وأجنبي وتركي بدون إنترنت</title>
+    <link rel="canonical" href="https://downlodak3alaya.eg-app.online/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://downlodak3alaya.eg-app.online/">
-    <meta property="og:title" content="داونلودك عليا">
+    <meta property="og:title" content="داونلودك عليا | أفلام ومسلسلات عربي وأجنبي وتركي بدون إنترنت">
+    <meta property="og:site_name" content="داونلودك عليا">
+    <meta property="og:locale" content="ar_EG">
     <meta property="og:description"
-          content="شاهد افضل الافلام بدون انترنت">
+          content="أكثر من 3000 فيلم ومسلسل عربي وأجنبي وتركي. اختر ما تحب، واطلبه من الموقع، وشاهده بدون إنترنت. نتواصل معك عبر واتساب لإتمام التسليم.">
     <meta property="og:image"
           content="https://downlodak3alaya.eg-app.online/share.jpg">
     <meta property="og:image:secure_url" content="https://downlodak3alaya.eg-app.online/share.jpg">
@@ -62,9 +68,41 @@
     <meta property="og:image:width" content="1000">
     <meta property="og:image:height" content="1000">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="داونلودك عليا">
-    <meta name="twitter:description" content="شاهد افضل الافلام بدون انترنت">
+    <meta name="twitter:title" content="داونلودك عليا | أفلام ومسلسلات عربي وأجنبي وتركي بدون إنترنت">
+    <meta name="twitter:description" content="أكثر من 3000 فيلم ومسلسل عربي وأجنبي وتركي. اختر ما تحب، واطلبه من الموقع، وشاهده بدون إنترنت. نتواصل معك عبر واتساب لإتمام التسليم.">
     <meta name="twitter:image" content="https://downlodak3alaya.eg-app.online/share.jpg">
+    <!-- What the business is, for search engines. Keep the contact details the
+         same as lib/core/config/contact.dart and website_footer.dart. -->
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "name": "داونلودك عليا",
+              "alternateName": ["Downloadak 3alaya", "downloadak3alaya"],
+              "url": "https://downlodak3alaya.eg-app.online/",
+              "inLanguage": ["ar", "en"]
+            },
+            {
+              "@type": "Store",
+              "name": "داونلودك عليا",
+              "alternateName": "Downloadak 3alaya",
+              "url": "https://downlodak3alaya.eg-app.online/",
+              "logo": "https://downlodak3alaya.eg-app.online/icons/Icon-512.png",
+              "image": "https://downlodak3alaya.eg-app.online/share.jpg",
+              "telephone": "+201200969010",
+              "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "باب شرقي",
+                "addressLocality": "الإسكندرية",
+                "addressCountry": "EG"
+              },
+              "sameAs": ["https://www.facebook.com/share/1DgtDP1vx7"]
+            }
+          ]
+        }
+    </script>
     <style>
         /* Shown until Flutter draws its first frame, and if it cannot start. */
         #loading {
@@ -91,9 +129,17 @@
             background: #fff; color: #ad0d0d; font: 700 16px sans-serif; cursor: pointer;
         }
         #problem button:disabled { opacity: .6; cursor: default; }
+        /* Behind the loading screen and the app. */
+        #about {
+            position: fixed; inset: 0; z-index: -1; overflow: auto; padding: 32px 24px;
+            background: #280606; color: #fff; font: 400 16px/1.8 sans-serif;
+        }
+        #about > * { max-width: 720px; margin-inline: auto; }
+        #about a { color: #ffb3b3; }
         @keyframes pulse { to { transform: scale(1.05); } }
         @media (prefers-reduced-motion: reduce) { #loading .logo { animation: none; } }
     </style>
+    <noscript><style>#loading { display: none; }</style></noscript>
 </head>
 <body>
 <div id="loading" role="status" lang="ar" dir="rtl">
@@ -106,7 +152,41 @@
         <button type="button">حاول مرة أخرى · Try again</button>
     </div>
 </div>
+<!-- The app is drawn as a picture, which search engines cannot read. This says
+     the same as its footer and FAQ in plain text. People see it only when the
+     browser does not run scripts. Keep it true to what the app says. -->
+<main id="about" dir="rtl">
+    <h1>داونلودك عليا: أفلام ومسلسلات تشاهدها بدون إنترنت</h1>
+    <p>أكثر من 3000 فيلم ومسلسل في مكان واحد. تختار ما تحب من الموقع، ونحن نجهزه لك لتشاهده في أي وقت بدون إنترنت.</p>
+    <h2>ماذا ستجد؟</h2>
+    <ul>
+        <li>أفلام عربي وأفلام أجنبي</li>
+        <li>سلاسل أفلام أجنبي كاملة</li>
+        <li>مسلسلات عربي ومسلسلات أجنبي ومسلسلات تركي</li>
+        <li>مسرحيات ومكتبات مجمعة</li>
+    </ul>
+    <p>يمكنك البحث بالاسم، أو التصفح حسب النوع مثل الأكشن والكوميديا والدراما والرعب والخيال العلمي.</p>
+    <h2>كيف أقدم طلبًا؟</h2>
+    <ol>
+        <li>تصفح الأفلام والمسلسلات وأضف ما يعجبك إلى السلة.</li>
+        <li>يظهر لك السعر قبل الطلب، وهو يعتمد على الحجم بالجيجا.</li>
+        <li>أكد الطلب، وسنتواصل معك عبر واتساب لإتمام التسليم.</li>
+    </ol>
+    <h2>ما هو وقت التسليم؟</h2>
+    <p>يستغرق التسليم عادةً من 24 إلى 48 ساعة حسب حجم طلبك وموقعك.</p>
+    <h2>اتصل بنا</h2>
+    <p>
+        باب شرقي، الإسكندرية، مصر.<br>
+        الهاتف: <a href="tel:+201200969010" dir="ltr">+201200969010</a><br>
+        <a href="https://wa.me/201200969010">واتساب</a> ·
+        <a href="https://www.facebook.com/share/1DgtDP1vx7">فيسبوك</a>
+    </p>
+    <p lang="en" dir="ltr">Downloadak 3alaya: order Arabic, English and Turkish movies and series online, and watch them without internet. Alexandria, Egypt.</p>
+</main>
 <script>
+    // Keyboards and screen readers should find only the app.
+    document.getElementById('about').inert = true;
+
     (function () {
       var loading = document.getElementById('loading');
       var problem = document.getElementById('problem');
@@ -173,15 +253,39 @@
 
       button.addEventListener('click', function () {
         button.disabled = true;
-        // Also replaces an old copy in the browser cache. Without a connection
-        // this stays here, instead of leaving for the error page of the browser.
-        fetch('flutter_bootstrap.js', {cache: 'reload'}).then(
+        // Without a connection this stays here, instead of leaving for the
+        // error page of the browser.
+        fetch('version.json', {cache: 'no-store'}).then(
           function () { location.reload(); },
           function () { button.disabled = false; }
         );
       });
     })();
 </script>
-<script src="flutter_bootstrap.js" async></script>
+<script>
+    // Every visit starts the newest version, whatever the browser has stored.
+    (function () {
+      // This small file names all the others, which have a new name in every
+      // build. The time makes its address new, so no cache can answer with an
+      // old copy. Do not call it "v": the old service worker ignores "?v=".
+      var script = document.createElement('script');
+      script.src = 'flutter_bootstrap.js?t=' + Date.now();
+      script.async = true;
+      document.body.appendChild(script);
+
+      // Older versions installed a service worker, which kept serving the old
+      // app from its own cache.
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (registrations) {
+          registrations.forEach(function (registration) { registration.unregister(); });
+        }).catch(function () {});
+      }
+      if ('caches' in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (key) { caches.delete(key); });
+        }).catch(function () {});
+      }
+    })();
+</script>
 </body>
 </html>
