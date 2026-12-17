@@ -1,10 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:downloadak3alaya/core/errors/app_exception.dart';
 import 'package:downloadak3alaya/data/fetch_all_rows.dart';
 import 'package:downloadak3alaya/data/guard.dart';
 import 'package:downloadak3alaya/data/item_changes.dart';
 import 'package:downloadak3alaya/data/supabase_provider.dart';
 import 'package:downloadak3alaya/features/cart/domain/price_quote.dart';
-import 'package:downloadak3alaya/features/catalog/data/items_repository.dart';
 import 'package:downloadak3alaya/features/catalog/domain/category_summary.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
 import 'package:downloadak3alaya/features/orders/domain/order_model.dart';
@@ -15,10 +16,17 @@ final ordersRepositoryProvider = Provider<OrdersRepository>(
   (ref) => OrdersRepository(ref.watch(supabaseProvider)),
 );
 
+typedef OrderPage = ({List<OrderModel> orders, int page, int totalCount});
+
 class OrdersRepository {
   OrdersRepository(this._client);
 
   static const _orderColumns = '*, order_items(item_id)';
+
+  /// The copy of the item that was made when it was ordered. It stays the same
+  /// when the item is edited or deleted.
+  static const _orderedItemColumns =
+      'item_id, title, images, category, size, quality, year';
 
   final SupabaseClient _client;
 
@@ -84,17 +92,47 @@ class OrdersRepository {
     ),
   );
 
-  /// The orders of every client. Admins only.
-  Future<List<OrderModel>> fetchAll({
+  /// One page of the orders of every client, newest first. Admins only.
+  ///
+  /// Returns the last page when [page] no longer exists, for example because
+  /// its only order was completed.
+  Future<OrderPage> fetchPage({
+    required List<OrderStatus> statuses,
+    required int page,
+    required int pageSize,
+    int? orderId,
+    DateTime? date,
+  }) => guard(() async {
+    PostgrestFilterBuilder<T> where<T>(PostgrestFilterBuilder<T> query) =>
+        _whereOrder(query, statuses: statuses, orderId: orderId, date: date);
+
+    final totalCount = await where(_client.from('orders').count());
+    final lastPage = math.max(1, (totalCount / pageSize).ceil());
+    final shownPage = math.min(page, lastPage);
+
+    final from = (shownPage - 1) * pageSize;
+    final rows = await where(_client.from('orders').select(_orderColumns))
+        .order('created_at', ascending: false)
+        // Two orders can have the same time.
+        .order('id', ascending: false)
+        .range(from, from + pageSize - 1);
+    return (
+      orders: rows.map(OrderModel.fromJson).toList(),
+      page: shownPage,
+      totalCount: totalCount,
+    );
+  });
+
+  static PostgrestFilterBuilder<T> _whereOrder<T>(
+    PostgrestFilterBuilder<T> query, {
     required List<OrderStatus> statuses,
     int? orderId,
     DateTime? date,
-    int? limit,
-  }) => guard(() async {
-    var query = _client
-        .from('orders')
-        .select(_orderColumns)
-        .inFilter('status', statuses.map((status) => status.name).toList());
+  }) {
+    query = query.inFilter(
+      'status',
+      statuses.map((status) => status.name).toList(),
+    );
 
     if (orderId != null) query = query.eq('id', orderId);
 
@@ -108,10 +146,8 @@ class OrdersRepository {
           .lt('created_at', nextDay.toUtc().toIso8601String());
     }
 
-    final sorted = query.order('created_at', ascending: false);
-    final rows = await (limit == null ? sorted : sorted.limit(limit));
-    return rows.map(OrderModel.fromJson).toList();
-  });
+    return query;
+  }
 
   /// Throws an [OrderChangedException] if the status is no longer [from], and
   /// a [ClientHasPendingOrderException] if a second order would be pending.
@@ -144,18 +180,15 @@ class OrdersRepository {
         final rows = await fetchAllRows(
           () => _client
               .from('order_items')
-              .select('items!inner(category, size)')
+              .select('category, size')
               .eq('order_id', orderId)
-              .order('item_id'),
+              .order('id'),
         );
         return CategorySummary.fromSizes(
-          rows.map((row) {
-            final item = row['items'] as Map<String, dynamic>;
-            return (
-              item['category'] as String? ?? '',
-              (item['size'] as num?)?.toDouble() ?? 0,
-            );
-          }),
+          rows.map(
+            (row) =>
+                (row['category'] as String, (row['size'] as num).toDouble()),
+          ),
         );
       });
 
@@ -167,15 +200,16 @@ class OrdersRepository {
   }) => guard(() async {
     var query = _client
         .from('order_items')
-        .select('items!inner($itemListColumns)')
+        .select(_orderedItemColumns)
         .eq('order_id', orderId);
-    if (category != null) query = query.eq('items.category', category);
+    if (category != null) query = query.eq('category', category);
 
     final from = (page - 1) * pageSize;
     // Without an order, an item could be on two pages or on none.
-    final rows = await query.order('item_id').range(from, from + pageSize - 1);
+    final rows = await query.order('id').range(from, from + pageSize - 1);
     return rows
-        .map((row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>))
+        // A deleted item has no id anymore.
+        .map((row) => ItemModel.fromJson({...row, 'id': row['item_id'] ?? ''}))
         .toList();
   });
 }

@@ -158,7 +158,7 @@ class _OrderCompactTile extends StatelessWidget {
                           const Spacer(),
                           Text(
                             'orders.items_count'.tr(
-                              args: [order.itemIds.length.toString()],
+                              args: [order.itemCount.toString()],
                             ),
                             style: AppTextStyles.bodySmall.copyWith(
                               color: palette.textSecondary,

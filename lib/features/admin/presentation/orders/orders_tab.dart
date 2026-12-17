@@ -3,11 +3,13 @@ import 'package:downloadak3alaya/core/formatters/formatters.dart';
 import 'package:downloadak3alaya/core/theme/app_colors.dart';
 import 'package:downloadak3alaya/core/widgets/app_toast.dart';
 import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
+import 'package:downloadak3alaya/core/widgets/pagination_bar.dart';
 import 'package:downloadak3alaya/core/widgets/run_action.dart';
 import 'package:downloadak3alaya/features/admin/domain/order_number.dart';
 import 'package:downloadak3alaya/features/admin/presentation/orders/status_change_dialog.dart';
 import 'package:downloadak3alaya/features/admin/presentation/providers/admin_orders_provider.dart';
 import 'package:downloadak3alaya/features/admin/presentation/providers/earnings_provider.dart';
+import 'package:downloadak3alaya/features/catalog/presentation/providers/category_page_notifier.dart';
 import 'package:downloadak3alaya/features/orders/data/orders_repository.dart';
 import 'package:downloadak3alaya/features/orders/domain/order_model.dart';
 import 'package:downloadak3alaya/features/orders/presentation/order_details_dialog.dart';
@@ -47,21 +49,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
         _buildFilters(filter),
         Expanded(
           child: ordersAsync.when(
-            data: (orders) => orders.isEmpty
-                ? _buildEmptyState()
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: orders.length,
-                    itemBuilder: (context, index) => _OrderCard(
-                      order: orders[index],
-                      onTap: () => _showOrderDetails(orders[index]),
-                      onStatusChange: (status) => _updateStatus(
-                        orders[index],
-                        orders[index].status,
-                        status,
-                      ),
-                    ),
-                  ),
+            data: _buildOrders,
             loading: () => const LoadingIcon(),
             error: (_, _) => Center(
               child: Text(
@@ -72,6 +60,52 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildOrders(OrderPage result) {
+    final orders = result.orders;
+    if (orders.isEmpty) return _buildEmptyState();
+
+    return ListView.builder(
+      // Another page starts at the top.
+      key: ValueKey(result.page),
+      padding: const EdgeInsets.all(16),
+      itemCount: orders.length + 1,
+      itemBuilder: (context, index) {
+        if (index == orders.length) return _buildPages(result);
+        final order = orders[index];
+        return _OrderCard(
+          order: order,
+          onTap: () => _showOrderDetails(order),
+          onStatusChange: (status) =>
+              _updateStatus(order, order.status, status),
+        );
+      },
+    );
+  }
+
+  Widget _buildPages(OrderPage result) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        children: [
+          Text(
+            'admin.orders_total'.tr(args: ['${result.totalCount}']),
+            style: const TextStyle(
+              color: AppColors.darkTextSecondary,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 8),
+          PaginationBar(
+            currentPage: result.page,
+            totalPages: pageCount(result.totalCount, adminOrdersPageSize),
+            showPageNumbers: true,
+            onPageSelected: ref.read(adminOrderFilterProvider.notifier).setPage,
+          ),
+        ],
+      ),
     );
   }
 

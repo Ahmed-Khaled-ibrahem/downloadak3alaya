@@ -168,6 +168,8 @@
   "orders.status_cancelled": "Cancelled",
   "orders.reorder": "Reorder",
   "orders.reorder_success": "{} items added to cart",
+  "orders.reorder_partial": "{} items added to cart. {} are no longer available.",
+  "orders.reorder_unavailable": "These items are no longer available",
   "orders.reorder_failed": "Failed to add items to cart",
 
   "item.description": "Description",
@@ -210,6 +212,7 @@
   "admin.go_back": "Go back",
   "admin.invalid_image_url": "The link must start with http:// or https://",
   "admin.pending": "PENDING",
+  "admin.orders_total": "Total orders: {}",
   "admin.archived": "ARCHIVED",
   "admin.retry": "Retry",
   "admin.earnings": "EARNINGS",

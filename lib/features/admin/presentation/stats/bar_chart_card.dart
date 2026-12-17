@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// One bar. The note is shown next to its value.
 typedef BarData = ({String label, int value, String? note});
 
-/// The six longest bars of a set.
+/// Every bar of a set, the longest first.
 class BarChartCard extends StatelessWidget {
   final String title;
   final List<BarData> data;
@@ -60,9 +60,8 @@ class BarChartCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          ...sorted
-              .take(6)
-              .map((bar) => _BarRow(data: bar, max: maxVal, color: color)),
+          for (final bar in sorted)
+            _BarRow(data: bar, max: maxVal, color: color),
         ],
       ),
     );
@@ -86,14 +85,18 @@ class _BarRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                data.label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.darkTextSecondary,
+              Expanded(
+                child: Text(
+                  data.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.darkTextSecondary,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               if (data.note case final note?) ...[
                 Text(
                   note,
@@ -103,7 +106,7 @@ class _BarRow extends StatelessWidget {
                     color: AppColors.darkTextDisabled,
                   ),
                 ),
-                const SizedBox(width: 20),
+                const SizedBox(width: 12),
               ],
               Text(
                 '${data.value}',

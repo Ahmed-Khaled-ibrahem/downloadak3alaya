@@ -23,6 +23,11 @@ Future<void> unregisterServiceWorkers() async {
   }
 }
 
+/// Shows the message with the retry button of `web/index.html`, which does not
+/// need anything of the app to work.
+void showStartFailure() =>
+    web.window.dispatchEvent(web.Event('app-start-failed'));
+
 void main() {
   // Outside the guarded zone, which would hide the error.
   Env.ensureConfigured();
@@ -30,9 +35,14 @@ void main() {
     () async {
       unregisterServiceWorkers();
       WidgetsFlutterBinding.ensureInitialized();
-      await initializeSupabase();
-      // Initialize Easy Localization
-      await EasyLocalization.ensureInitialized();
+      try {
+        await initializeSupabase();
+        await EasyLocalization.ensureInitialized();
+      } catch (error, stack) {
+        debugPrint('Could not start: $error\n$stack');
+        showStartFailure();
+        return;
+      }
       // setting orientation
       await SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
@@ -52,6 +62,11 @@ void main() {
           path: 'assets/translations',
           fallbackLocale: const Locale('ar'),
           startLocale: const Locale('ar'),
+          // The translations did not load.
+          errorWidget: (_) {
+            showStartFailure();
+            return const SizedBox.shrink();
+          },
           child: const ProviderScope(retry: retryPolicy, child: App()),
         ),
       );

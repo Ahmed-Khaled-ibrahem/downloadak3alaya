@@ -51,6 +51,12 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
 
   Future<void> _reorder() async {
     final itemIds = widget.order.itemIds;
+    final missing = widget.order.itemCount - itemIds.length;
+    if (itemIds.isEmpty) {
+      AppToast.error('orders.reorder_unavailable'.tr());
+      return;
+    }
+
     setState(() => _isBusy = true);
     final added = await runAction(
       () => ref.read(cartProvider.notifier).addItems(itemIds),
@@ -58,7 +64,11 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
     );
     if (added) {
       AppToast.success(
-        'orders.reorder_success'.tr(args: ['${itemIds.length}']),
+        missing == 0
+            ? 'orders.reorder_success'.tr(args: ['${itemIds.length}'])
+            : 'orders.reorder_partial'.tr(
+                args: ['${itemIds.length}', '$missing'],
+              ),
       );
     }
     if (mounted) setState(() => _isBusy = false);

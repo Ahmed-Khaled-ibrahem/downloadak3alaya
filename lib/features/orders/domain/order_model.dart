@@ -15,7 +15,12 @@ enum OrderStatus {
 class OrderModel {
   final int id;
   final String clientId;
+
+  /// The items that can still be ordered, so without the deleted ones.
   final List<String> itemIds;
+
+  /// How many items were ordered.
+  final int itemCount;
   final DateTime createdAt;
   final DateTime? updatedAt;
   final OrderStatus status;
@@ -26,6 +31,7 @@ class OrderModel {
     required this.id,
     required this.clientId,
     required this.itemIds,
+    required this.itemCount,
     required this.createdAt,
     this.updatedAt,
     required this.status,
@@ -39,7 +45,8 @@ class OrderModel {
     return OrderModel(
       id: json['id'] as int,
       clientId: json['client_id'] as String,
-      itemIds: orderItems.map((e) => e['item_id'] as String).toList(),
+      itemIds: [for (final item in orderItems) ?item['item_id'] as String?],
+      itemCount: orderItems.length,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: json['updated_at'] != null
           ? DateTime.parse(json['updated_at'] as String)

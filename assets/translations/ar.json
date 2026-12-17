@@ -168,6 +168,8 @@
   "orders.status_cancelled": "ملغي",
   "orders.reorder": "إعادة الطلب",
   "orders.reorder_success": "تم إضافة {} عنصر إلى السلة",
+  "orders.reorder_partial": "تم إضافة {} عنصر إلى السلة، و{} لم يعد متاحًا",
+  "orders.reorder_unavailable": "هذه العناصر لم تعد متاحة",
   "orders.reorder_failed": "فشل إضافة العناصر إلى السلة",
 
   "admin.search_hint": "ابحث في العنوان، الوصف، الفئة...",
@@ -184,6 +186,7 @@
   "admin.go_back": "رجوع",
   "admin.invalid_image_url": "يجب أن يبدأ الرابط بـ http:// أو https://",
   "admin.pending": "معلق",
+  "admin.orders_total": "إجمالي الطلبات: {}",
   "admin.archived": "مؤرشف",
   "admin.retry": "إعادة المحاولة",
   "admin.earnings": "الأرباح",

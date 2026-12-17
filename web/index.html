@@ -66,7 +66,7 @@
     <meta name="twitter:description" content="شاهد افضل الافلام بدون انترنت">
     <meta name="twitter:image" content="https://downlodak3alaya.eg-app.online/share.jpg">
     <style>
-        /* Shown until Flutter draws its first frame. */
+        /* Shown until Flutter draws its first frame, and if it cannot start. */
         #loading {
             position: fixed; inset: 0; z-index: 1;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px;
@@ -74,28 +74,113 @@
             color: #fff; font: 800 28px sans-serif;
             transition: opacity .3s;
         }
-        #loading div {
+        #loading .logo {
             width: 160px; height: 160px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             background: #fff; box-shadow: 0 0 60px rgba(246, 38, 38, .6);
             animation: pulse 1.6s ease-in-out infinite alternate;
         }
-        #loading.done { opacity: 0; pointer-events: none; }
+        #loading.done { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+        #loading.failed .logo { animation: none; }
+        #problem { max-width: 420px; padding: 0 24px; text-align: center; font: 400 16px/1.7 sans-serif; }
+        #problem h1 { margin: 0 0 8px; font-size: 20px; }
+        #problem p { margin: 0 0 8px; }
+        #problem [lang=en] { font-size: 14px; opacity: .8; }
+        #problem button {
+            margin-top: 12px; padding: 12px 32px; border: 0; border-radius: 12px;
+            background: #fff; color: #ad0d0d; font: 700 16px sans-serif; cursor: pointer;
+        }
+        #problem button:disabled { opacity: .6; cursor: default; }
         @keyframes pulse { to { transform: scale(1.05); } }
-        @media (prefers-reduced-motion: reduce) { #loading div { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { #loading .logo { animation: none; } }
     </style>
 </head>
 <body>
 <div id="loading" role="status" lang="ar" dir="rtl">
-    <div><img src="logo.webp" width="96" height="76" alt=""></div>
+    <div class="logo"><img src="logo.webp" width="96" height="76" alt=""></div>
     داونلودك عليا
+    <div id="problem" hidden>
+        <h1></h1>
+        <p></p>
+        <p lang="en" dir="ltr"></p>
+        <button type="button">حاول مرة أخرى · Try again</button>
+    </div>
 </div>
 <script>
-    window.addEventListener('flutter-first-frame', function () {
+    (function () {
       var loading = document.getElementById('loading');
-      loading.className = 'done';
-      setTimeout(function () { loading.remove(); }, 300);
-    });
+      var problem = document.getElementById('problem');
+      var button = problem.querySelector('button');
+      var started = false;
+      var failed = false;
+
+      var texts = {
+        slow: ['التحميل يستغرق وقتًا أطول من المعتاد',
+          'يمكنك الانتظار، أو التحقق من الإنترنت والمحاولة مرة أخرى.',
+          'This is taking longer than usual. You can wait, or check your connection and try again.'],
+        failed: ['تعذر فتح الموقع',
+          'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.',
+          'The site could not be opened. Check your connection and try again.'],
+        storage: ['تعذر فتح الموقع',
+          'المتصفح يمنع الموقع من حفظ البيانات. اسمح بملفات تعريف الارتباط (Cookies) ثم حاول مرة أخرى، أو افتح الموقع من متصفح آخر.',
+          'Your browser blocks this site from saving data. Allow cookies and try again, or use another browser.']
+      };
+
+      function storageBlocked() {
+        try {
+          localStorage.setItem('storage-test', '1');
+          localStorage.removeItem('storage-test');
+          return false;
+        } catch (e) {
+          return true;
+        }
+      }
+
+      function show(kind) {
+        if (kind === 'failed' && storageBlocked()) kind = 'storage';
+        problem.children[0].textContent = texts[kind][0];
+        problem.children[1].textContent = texts[kind][1];
+        problem.children[2].textContent = texts[kind][2];
+        problem.hidden = false;
+        loading.className = kind === 'slow' ? '' : 'failed';
+      }
+
+      // Not final: the app may still start, and then this goes away.
+      function showUnlessStarted(kind) {
+        if (!started && !failed) show(kind);
+      }
+
+      var slow = setTimeout(function () { showUnlessStarted('slow'); }, 30000);
+
+      window.addEventListener('flutter-first-frame', function () {
+        started = true;
+        clearTimeout(slow);
+        if (!failed) loading.className = 'done';
+      });
+      // Sent by main.dart.
+      window.addEventListener('app-start-failed', function () {
+        failed = true;
+        clearTimeout(slow);
+        show('failed');
+      });
+      // A file of the app did not load.
+      window.addEventListener('error', function (event) {
+        if (event.target && event.target.tagName === 'SCRIPT') showUnlessStarted('failed');
+      }, true);
+      window.addEventListener('unhandledrejection', function () {
+        showUnlessStarted('failed');
+      });
+
+      button.addEventListener('click', function () {
+        button.disabled = true;
+        // Also replaces an old copy in the browser cache. Without a connection
+        // this stays here, instead of leaving for the error page of the browser.
+        fetch('flutter_bootstrap.js', {cache: 'reload'}).then(
+          function () { location.reload(); },
+          function () { button.disabled = false; }
+        );
+      });
+    })();
 </script>
 <script src="flutter_bootstrap.js" async></script>
 </body>

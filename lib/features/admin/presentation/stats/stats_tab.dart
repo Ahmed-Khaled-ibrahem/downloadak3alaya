@@ -101,12 +101,17 @@ class StatsTab extends ConsumerWidget {
                 child: BarChartCard(
                   title: 'admin.by_category'.tr(),
                   data: [
-                    for (final MapEntry(:key, :value)
-                        in stats.byCategory.entries)
+                    // Also the categories without items.
+                    for (final name in {
+                      ...ItemCategory.values.asNameMap().keys,
+                      ...stats.byCategory.keys,
+                    })
                       (
-                        label: categoryLabel(key, isArabic: context.isArabic),
-                        value: value.count,
-                        note: formatCompact(value.totalSize),
+                        label: categoryLabel(name, isArabic: context.isArabic),
+                        value: stats.byCategory[name]?.count ?? 0,
+                        note: formatCompact(
+                          stats.byCategory[name]?.totalSize ?? 0,
+                        ),
                       ),
                   ],
                   color: AppColors.primary,
@@ -117,11 +122,13 @@ class StatsTab extends ConsumerWidget {
                 child: BarChartCard(
                   title: 'admin.by_quality'.tr(),
                   data: [
-                    for (final MapEntry(:key, :value)
-                        in stats.byQuality.entries)
+                    for (final name in {
+                      ...ItemQuality.values.asNameMap().keys,
+                      ...stats.byQuality.keys,
+                    })
                       (
-                        label: qualityLabel(key, isArabic: context.isArabic),
-                        value: value,
+                        label: qualityLabel(name, isArabic: context.isArabic),
+                        value: stats.byQuality[name] ?? 0,
                         note: null,
                       ),
                   ],
