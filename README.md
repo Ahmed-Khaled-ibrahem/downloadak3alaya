@@ -17,11 +17,16 @@ Customers browse a library of titles, fill a cart measured in gigabytes, and ord
 
 </div>
 
-![Home page](docs/screenshots/home.jpg)
+![Home page in English with the dark theme](docs/screenshots/home.jpg)
 
-| Catalogue (English, dark) | Catalogue (Arabic, right-to-left, light) |
+| English, dark theme | Arabic, right-to-left, light theme |
 |---|---|
-| ![Catalogue in English](docs/screenshots/catalogue.jpg) | ![Catalogue in Arabic](docs/screenshots/catalogue-arabic.jpg) |
+| ![Search page in English, filtered by category and sorted by rating](docs/screenshots/catalogue.jpg) | ![The same search page in Arabic](docs/screenshots/catalogue-arabic.jpg) |
+| Filters live in the URL, so any search can be shared as a link | The whole layout is mirrored, not only the text |
+
+| Home on a phone | Catalogue on a phone | Item details |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/phone-home.jpg" width="240" alt="Home page on a phone"> | <img src="docs/screenshots/phone-catalogue.jpg" width="240" alt="Catalogue on a phone, with prices and ratings"> | <img src="docs/screenshots/phone-item.jpg" width="240" alt="Details of an item on a phone"> |
 
 ## The idea
 
