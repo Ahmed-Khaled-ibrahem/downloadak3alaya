@@ -53,7 +53,12 @@ class CartRepository {
     if (category != null) query = query.eq('items.category', category);
 
     final from = (page - 1) * pageSize;
-    final rows = await query.order('added_at').range(from, from + pageSize - 1);
+    // Items added together have the same date. Without the second order, one
+    // could be on two pages or on none.
+    final rows = await query
+        .order('added_at')
+        .order('item_id')
+        .range(from, from + pageSize - 1);
     return rows
         .map((row) => ItemModel.fromJson(row['items'] as Map<String, dynamic>))
         .toList();

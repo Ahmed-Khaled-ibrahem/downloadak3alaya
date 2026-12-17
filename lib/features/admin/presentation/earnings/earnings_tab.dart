@@ -82,12 +82,12 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
             const SizedBox(height: 16),
             _dialogRow(
               'admin.orders_since_last'.tr(),
-              '${widget.summary.sinceLastWithdrawal.count}',
+              '${widget.summary.pending.count}',
             ),
             const SizedBox(height: 8),
             _dialogRow(
               'admin.amount'.tr(),
-              formatEgp(widget.summary.sinceLastWithdrawal.money, decimals: 2),
+              formatEgp(widget.summary.pending.money),
             ),
             const SizedBox(height: 16),
             Text(
@@ -128,11 +128,11 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
     if (confirmed != true || !mounted) return;
 
     setState(() => _withdrawing = true);
-    final pending = widget.summary.sinceLastWithdrawal;
+    final pending = widget.summary.pending;
     final saved = await runAction(
       () => ref
           .read(withdrawalsRepositoryProvider)
-          .create(orders: pending.count, money: pending.money.round()),
+          .create(orders: pending.count, money: pending.money.toInt()),
       errorTitle: 'admin.withdrawal_failed'.tr(),
     );
     if (saved) {
@@ -225,7 +225,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
                 child: _StatCard(
                   icon: Icons.pending_actions_rounded,
                   label: 'admin.new_orders'.tr(),
-                  value: '${s.sinceLastWithdrawal.count}',
+                  value: '${s.pending.count}',
                   color: AppColors.warning,
                 ),
               ),
@@ -234,7 +234,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
                 child: _StatCard(
                   icon: Icons.account_balance_wallet_rounded,
                   label: 'admin.pending_revenue'.tr(),
-                  value: formatEgp(s.sinceLastWithdrawal.money),
+                  value: formatEgp(s.pending.money),
                   color: AppColors.accent,
                 ),
               ),
@@ -246,7 +246,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: s.sinceLastWithdrawal.count == 0 || _withdrawing
+              onPressed: !s.canWithdraw || _withdrawing
                   ? null
                   : _confirmWithdraw,
               icon: _withdrawing
@@ -271,7 +271,7 @@ class _EarningsViewState extends ConsumerState<_EarningsView> {
               ),
             ),
           ),
-          if (s.sinceLastWithdrawal.count == 0)
+          if (!s.canWithdraw)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(

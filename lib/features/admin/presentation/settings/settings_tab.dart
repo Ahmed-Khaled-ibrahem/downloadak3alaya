@@ -55,9 +55,6 @@ class _PricingFormState extends ConsumerState<_PricingForm> {
   late final _pricePerGbCtrl = TextEditingController(
     text: '${widget.settings.piastresPerGb}',
   );
-  late final _deliveryPriceCtrl = TextEditingController(
-    text: '${widget.settings.deliveryPrice}',
-  );
   late final _discountCtrl = TextEditingController(
     text: '${widget.settings.discountPercent}',
   );
@@ -66,7 +63,6 @@ class _PricingFormState extends ConsumerState<_PricingForm> {
   @override
   void dispose() {
     _pricePerGbCtrl.dispose();
-    _deliveryPriceCtrl.dispose();
     _discountCtrl.dispose();
     super.dispose();
   }
@@ -74,20 +70,15 @@ class _PricingFormState extends ConsumerState<_PricingForm> {
   /// The settings as typed, or null while a field is not valid.
   PricingSettings? get _edited {
     final piastresPerGb = int.tryParse(_pricePerGbCtrl.text.trim());
-    final deliveryPrice = int.tryParse(_deliveryPriceCtrl.text.trim());
     final discount = double.tryParse(_discountCtrl.text.trim());
-    if (piastresPerGb == null || deliveryPrice == null || discount == null) {
+    if (piastresPerGb == null || discount == null) {
       return null;
     }
-    if (piastresPerGb <= 0 ||
-        deliveryPrice < 0 ||
-        discount < 0 ||
-        discount > 100) {
+    if (piastresPerGb <= 0 || discount < 0 || discount > 100) {
       return null;
     }
     return PricingSettings(
       piastresPerGb: piastresPerGb,
-      deliveryPrice: deliveryPrice,
       discountRate: discount / 100,
     );
   }
@@ -128,13 +119,6 @@ class _PricingFormState extends ConsumerState<_PricingForm> {
                 label: 'admin.price_per_gb'.tr(),
                 hint: 'admin.price_per_gb_hint'.tr(),
                 helper: 'admin.price_per_gb_helper'.tr(),
-              ),
-              const SizedBox(height: 16),
-              _buildNumberField(
-                controller: _deliveryPriceCtrl,
-                label: 'admin.delivery_price'.tr(),
-                hint: 'admin.delivery_price_hint'.tr(),
-                helper: 'admin.delivery_price_helper'.tr(),
               ),
             ],
           ),

@@ -1,4 +1,16 @@
-enum OrderStatus { pending, completed, cancelled }
+enum OrderStatus {
+  pending,
+  completed,
+  cancelled;
+
+  /// What the admin can change this status to. A completed order is part of
+  /// the earnings, so it cannot simply go back to pending.
+  List<OrderStatus> get next => switch (this) {
+    pending => const [completed, cancelled],
+    completed => const [cancelled],
+    cancelled => const [pending],
+  };
+}
 
 class OrderModel {
   final int id;

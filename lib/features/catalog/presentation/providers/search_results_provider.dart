@@ -33,11 +33,15 @@ final searchResultsProvider = FutureProvider<List<ItemModel>>((ref) {
   );
 });
 
-/// The same page with the descriptions, which the admin sees and edits.
+final searchResultsCountProvider = FutureProvider<int>(
+  (ref) => _count(ref, itemFilterProvider),
+);
+
+/// The page of the admin, with the descriptions, which the admin edits.
 final adminSearchResultsProvider = FutureProvider.autoDispose<List<ItemModel>>((
   ref,
 ) {
-  final filter = ref.watch(itemFilterProvider);
+  final filter = ref.watch(adminItemFilterProvider);
   final repository = ref.watch(itemsRepositoryProvider);
   return _debounced(
     ref,
@@ -46,10 +50,28 @@ final adminSearchResultsProvider = FutureProvider.autoDispose<List<ItemModel>>((
   );
 });
 
-final searchResultsCountProvider = FutureProvider<int>((ref) {
+final adminSearchResultsCountProvider = FutureProvider.autoDispose<int>(
+  (ref) => _count(ref, adminItemFilterProvider),
+);
+
+/// The items the admin can add to the frequent ones.
+final frequentSearchResultsProvider =
+    FutureProvider.autoDispose<List<ItemModel>>((ref) {
+      final filter = ref.watch(frequentFilterProvider);
+      final repository = ref.watch(itemsRepositoryProvider);
+      return _debounced(
+        ref,
+        (cancelled) => repository.search(filter, cancelled: cancelled),
+      );
+    });
+
+Future<int> _count(
+  Ref ref,
+  NotifierProvider<ItemFilterNotifier, ItemFilter> filterProvider,
+) {
   // The count is the same on every page and in every order.
   final filter = ref.watch(
-    itemFilterProvider.select(
+    filterProvider.select(
       (filter) => filter.copyWith(
         page: 1,
         sortBy: const ItemFilter().sortBy,
@@ -62,7 +84,7 @@ final searchResultsCountProvider = FutureProvider<int>((ref) {
     ref,
     (cancelled) => repository.count(filter, cancelled: cancelled),
   );
-});
+}
 
 /// Lists do not load the descriptions. The details load the one they show.
 final itemDescriptionProvider = FutureProvider.autoDispose

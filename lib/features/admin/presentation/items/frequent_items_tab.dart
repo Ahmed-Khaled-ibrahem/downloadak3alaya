@@ -29,7 +29,7 @@ class _FrequentTabState extends ConsumerState<FrequentItemsTab> {
   void initState() {
     super.initState();
     _searchCtrl = TextEditingController(
-      text: ref.read(itemFilterProvider).search,
+      text: ref.read(frequentFilterProvider).search,
     );
   }
 
@@ -42,7 +42,7 @@ class _FrequentTabState extends ConsumerState<FrequentItemsTab> {
   @override
   Widget build(BuildContext context) {
     final frequentItemsAsync = ref.watch(frequentItemsProvider);
-    final filter = ref.watch(itemFilterProvider);
+    final filter = ref.watch(frequentFilterProvider);
 
     // Sync controller if search cleared elsewhere
     if (_searchCtrl.text != filter.search && filter.search.isEmpty) {
@@ -250,9 +250,9 @@ class _FrequentTabState extends ConsumerState<FrequentItemsTab> {
       child: TextField(
         controller: _searchCtrl,
         onSubmitted: (v) {
-          final current = ref.read(itemFilterProvider).search;
+          final current = ref.read(frequentFilterProvider).search;
           if (v.trim() != current) {
-            ref.read(itemFilterProvider.notifier).setSearch(v.trim());
+            ref.read(frequentFilterProvider.notifier).setSearch(v.trim());
           }
         },
         style: const TextStyle(fontSize: 13),
@@ -264,8 +264,8 @@ class _FrequentTabState extends ConsumerState<FrequentItemsTab> {
                   tooltip: 'find.clear_search'.tr(),
                   onPressed: () {
                     _searchCtrl.clear();
-                    if (ref.read(itemFilterProvider).search.isNotEmpty) {
-                      ref.read(itemFilterProvider.notifier).setSearch("");
+                    if (ref.read(frequentFilterProvider).search.isNotEmpty) {
+                      ref.read(frequentFilterProvider.notifier).setSearch("");
                     }
                     setState(() {});
                   },
@@ -279,7 +279,7 @@ class _FrequentTabState extends ConsumerState<FrequentItemsTab> {
   }
 
   Widget _buildSearchResults(WidgetRef ref) {
-    final filter = ref.watch(itemFilterProvider);
+    final filter = ref.watch(frequentFilterProvider);
     if (filter.search.isEmpty) {
       return Center(
         child: Text(
@@ -289,7 +289,7 @@ class _FrequentTabState extends ConsumerState<FrequentItemsTab> {
       );
     }
 
-    final itemsAsync = ref.watch(searchResultsProvider);
+    final itemsAsync = ref.watch(frequentSearchResultsProvider);
     final frequentItemsAsync = ref.watch(frequentItemsProvider);
 
     return itemsAsync.when(

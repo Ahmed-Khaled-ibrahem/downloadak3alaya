@@ -32,7 +32,7 @@ class OrdersNotifier extends AsyncNotifier<List<OrderModel>> {
   ///
   /// Throws if the order was not created, and then the cart is as it was.
   Future<int> placeOrder() async {
-    ref.requireUserId();
+    final userId = ref.requireUserId();
     final itemIds = await ref.read(cartProvider.future);
     final quote = await ref.read(cartQuoteProvider.future);
     if (itemIds.isEmpty || !quote.canBeOrdered) {
@@ -40,13 +40,20 @@ class OrdersNotifier extends AsyncNotifier<List<OrderModel>> {
     }
 
     final cart = ref.read(cartProvider.notifier);
+    final repository = ref.read(ordersRepositoryProvider);
     try {
-      final orderId = await ref
-          .read(ordersRepositoryProvider)
-          .create(itemIds: itemIds, quote: quote);
+      // Asked again here, because the loaded orders can be out of date.
+      if (await repository.hasPending(userId)) {
+        throw const OrderPendingException();
+      }
+      final orderId = await repository.create(itemIds: itemIds, quote: quote);
       await cart.reload();
       ref.read(cartPageProvider.notifier).reset();
       return orderId;
+    } on OrderPendingException {
+      // Show that order.
+      ref.invalidateSelf();
+      rethrow;
     } on CartChangedException {
       // Show what is really in the cart, and the order if there is one.
       await cart.reload();

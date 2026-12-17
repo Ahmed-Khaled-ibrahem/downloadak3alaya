@@ -1,7 +1,17 @@
 import 'package:downloadak3alaya/features/catalog/domain/item_filter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// The filter of the public search page, kept in sync with its URL.
 final itemFilterProvider = NotifierProvider<ItemFilterNotifier, ItemFilter>(
+  ItemFilterNotifier.new,
+);
+
+/// The filter of the items tab of the admin.
+final adminItemFilterProvider =
+    NotifierProvider<ItemFilterNotifier, ItemFilter>(ItemFilterNotifier.new);
+
+/// The search of the frequent items tab of the admin.
+final frequentFilterProvider = NotifierProvider<ItemFilterNotifier, ItemFilter>(
   ItemFilterNotifier.new,
 );
 

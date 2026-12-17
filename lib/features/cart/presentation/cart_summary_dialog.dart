@@ -9,7 +9,6 @@ import 'package:downloadak3alaya/features/cart/domain/price_quote.dart';
 import 'package:downloadak3alaya/features/cart/presentation/confirm_order_dialog.dart';
 import 'package:downloadak3alaya/features/cart/presentation/providers/cart_provider.dart';
 import 'package:downloadak3alaya/features/cart/presentation/widgets/price_breakdown.dart';
-import 'package:downloadak3alaya/features/cart/presentation/widgets/storage_warning_card.dart';
 import 'package:downloadak3alaya/features/cart/presentation/widgets/summary_tile.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/widgets/category_size_tags.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -215,8 +214,6 @@ class _Body extends ConsumerWidget {
           CategorySizeTags(summary: summary),
           const SizedBox(height: 20),
         ],
-        StorageWarningCard(totalSizeGb: quote.sizeGb),
-        const SizedBox(height: 20),
         OutlinedButton.icon(
           onPressed: () => _openDetails(context),
           icon: const Icon(Icons.list_alt_rounded, size: 16),
@@ -234,8 +231,6 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 20),
-        const _DeliveryNote(),
         const SizedBox(height: 20),
         PriceBreakdown(quote: quote),
         const SizedBox(height: 20),
@@ -269,37 +264,6 @@ class _SectionHeader extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(child: Container(height: 1, color: palette.border)),
       ],
-    );
-  }
-}
-
-class _DeliveryNote extends StatelessWidget {
-  const _DeliveryNote();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Image.asset('assets/images/delivery.png', width: 50, height: 50),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'cart.delivery_note'.tr(),
-              style: AppTextStyles.bodySmall.copyWith(
-                color: context.palette.textSecondary,
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

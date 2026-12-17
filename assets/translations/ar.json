@@ -108,7 +108,6 @@
   "cart.items_selected_plural": "{} عناصر محددة",
   "cart.all": "الكل",
   "cart.by_category": "حسب الفئة",
-  "cart.delivery_note": "متاح خدمه التوصيل للمنزل (بالإسكندرية فقط)، يمكنك طلبها بعد تأكيد الطلب وتواصلنا معك عبر ال واتساب.",
   "cart.view_full_details": "عرض التفاصيل الكاملة",
   "cart.items_subtotal": "المجموع الفرعي",
   "cart.subtotal": "المجموع الفرعي",
@@ -140,6 +139,11 @@
   "order.total": "الإجمالي",
   "order.order_placed": "تم تقديم الطلب بنجاح!",
   "order.failed": "فشل تقديم الطلب",
+  "order.pending_title": "لديك طلب معلق بالفعل",
+  "order.pending_text": "طلبك رقم #{} ما زال معلقًا، لذلك لا يمكنك تقديم طلب جديد الآن. تواصل معنا إذا أردت إلغاءه. ستبقى سلتك كما هي.",
+  "order.contact_whatsapp": "تواصل معنا عبر واتساب",
+  "order.call_us": "اتصل بنا",
+  "order.pending_whatsapp_message": "مرحبًا، أريد إلغاء طلبي رقم #{}",
   "order.phone_saved": "تم حفظ رقم الهاتف",
   "order.phone_save_failed": "فشل حفظ رقم الهاتف",
 
@@ -167,7 +171,18 @@
   "orders.reorder_failed": "فشل إضافة العناصر إلى السلة",
 
   "admin.search_hint": "ابحث في العنوان، الوصف، الفئة...",
-  "admin.search_order": "ابحث في رقم الطلب...",
+  "admin.search_order": "ابحث برقم الطلب...",
+  "admin.order_number_only": "اكتب رقم الطلب فقط، مثل 38",
+  "admin.confirm_complete": "إكمال الطلب رقم #{}؟",
+  "admin.confirm_complete_text": "سيُضاف {} إلى الأرباح.",
+  "admin.confirm_cancel": "إلغاء الطلب رقم #{}؟",
+  "admin.confirm_cancel_text": "يمكنك إعادته إلى معلق لاحقًا.",
+  "admin.confirm_cancel_completed_text": "هذا الطلب مكتمل. سيُخصم {} من الأرباح.",
+  "admin.confirm_reopen": "إعادة الطلب رقم #{} إلى معلق؟",
+  "admin.confirm_reopen_text": "سيظهر مرة أخرى في الطلبات المعلقة.",
+  "admin.confirm_status_change": "نعم، تأكيد",
+  "admin.go_back": "رجوع",
+  "admin.invalid_image_url": "يجب أن يبدأ الرابط بـ http:// أو https://",
   "admin.pending": "معلق",
   "admin.archived": "مؤرشف",
   "admin.retry": "إعادة المحاولة",
@@ -246,9 +261,6 @@
   "admin.price_per_gb": "السعر لكل جيجا (سنت)",
   "admin.price_per_gb_hint": "أدخل السعر بالسنت",
   "admin.price_per_gb_helper": "مثال: 500 = $5.00 لكل جيجا",
-  "admin.delivery_price": "سعر التوصيل (جنيه)",
-  "admin.delivery_price_hint": "أدخل السعر بالجنيه",
-  "admin.delivery_price_helper": "رسوم توصيل ثابتة لكل طلب",
   "admin.discounts": "الخصومات",
   "admin.discount_percentage": "نسبة الخصم",
   "admin.discount_percentage_hint": "أدخل النسبة (0-100)",
@@ -351,24 +363,8 @@
   "errors.not_found": "غير موجود",
   "errors.cart_changed": "تغيّرت سلتك، أو تم إرسال هذا الطلب بالفعل. راجع طلباتك.",
   "errors.price_changed": "تغيّر السعر. راجع الإجمالي الجديد وحاول مرة أخرى.",
-  "errors.unexpected": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
-
-  "storageWarning": {
-    "title": "تنبيه بشأن مساحة التخزين",
-    "message": "إجمالي حجم العناصر المحددة {size} جيجابايت، وهو قريب من سعة قرص {tier} أو يتجاوزها. يُنصح باستخدام قرص {nextTier} — تأكد من توفر هذه المساحة الفارغة لديك.",
-    "messageNoNextTier": "إجمالي حجم العناصر المحددة {size} جيجابايت، وقد يتجاوز حتى سعة قرص {tier}. يُفضّل استخدام مساحة تخزين أكبر.",
-    "infoTooltip": "معلومات عن أحجام الأقراص الصلبة",
-    "dialogTitle": "جدول أحجام الأقراص الصلبة",
-    "tableType": "النوع",
-    "tableCapacity": "السعة المعلنة",
-    "tableUsable": "المساحة القابلة للاستخدام",
-    "close": "إغلاق",
-    "tier": {
-      "250gb": "250 جيجابايت",
-      "500gb": "500 جيجابايت",
-      "1tb": "1 تيرابايت",
-      "2tb": "2 تيرابايت",
-      "4tb": "4 تيرابايت"
-    }
-  }
+  "errors.order_pending": "لديك طلب معلق بالفعل. تواصل معنا لإلغائه قبل تقديم طلب جديد.",
+  "errors.order_changed": "تم تغيير هذا الطلب في هذه الأثناء. راجع حالته وحاول مرة أخرى.",
+  "errors.client_has_pending_order": "لدى هذا العميل طلب معلق آخر بالفعل.",
+  "errors.unexpected": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
 }

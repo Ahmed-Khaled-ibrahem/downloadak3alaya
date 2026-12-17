@@ -8,7 +8,9 @@ import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
 import 'package:downloadak3alaya/core/widgets/run_action.dart';
 import 'package:downloadak3alaya/features/cart/domain/price_quote.dart';
 import 'package:downloadak3alaya/features/cart/presentation/providers/cart_provider.dart';
+import 'package:downloadak3alaya/features/cart/presentation/widgets/pending_order_notice.dart';
 import 'package:downloadak3alaya/features/cart/presentation/widgets/phone_form.dart';
+import 'package:downloadak3alaya/features/orders/domain/order_model.dart';
 import 'package:downloadak3alaya/features/orders/presentation/providers/orders_provider.dart';
 import 'package:downloadak3alaya/features/profile/presentation/providers/profile_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -36,7 +38,8 @@ void showConfirmOrderDialog(BuildContext context) {
   );
 }
 
-/// Asks for a phone number if there is none, then places the order.
+/// Asks for a phone number if there is none, then places the order. Refuses if
+/// the customer already has a pending order.
 class ConfirmOrderDialog extends ConsumerStatefulWidget {
   const ConfirmOrderDialog({super.key});
 
@@ -55,8 +58,11 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     );
     if (placed) AppToast.success('order.order_placed'.tr());
     if (!mounted) return;
-    setState(() => _isOrdering = false);
-    if (placed) context.pop();
+    if (placed) {
+      context.pop();
+    } else {
+      setState(() => _isOrdering = false);
+    }
   }
 
   @override
@@ -64,8 +70,17 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
     final palette = context.palette;
     final profile = ref.watch(myProfileProvider);
     final quote = ref.watch(cartQuoteProvider);
+    final orders = ref.watch(ordersProvider);
+    // Not while ordering, or the new order would show up here as pending.
+    final pendingOrder = _isOrdering
+        ? null
+        : orders.value
+              ?.where((order) => order.status == OrderStatus.pending)
+              .firstOrNull;
+    final isLoadingOrders = orders.isLoading && !orders.hasValue;
     final canOrder =
         !_isOrdering &&
+        !isLoadingOrders &&
         (profile.value?.hasPhone ?? false) &&
         !quote.isLoading &&
         !quote.hasError &&
@@ -93,24 +108,28 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const _Header(),
+            _Header(isRefused: pendingOrder != null),
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: profile.when(
-                  data: (profile) => profile == null || !profile.hasPhone
-                      ? const PhoneForm()
-                      : quote.when(
-                          data: (quote) => _OrderSummary(
-                            quote: quote,
-                            phone: profile.phone!,
-                          ),
-                          loading: () => const LoadingIcon(),
-                          error: (_, _) => const ErrorIcon(),
-                        ),
-                  loading: () => const LoadingIcon(),
-                  error: (_, _) => const ErrorIcon(),
-                ),
+                child: pendingOrder != null
+                    ? PendingOrderNotice(orderId: pendingOrder.id)
+                    : isLoadingOrders
+                    ? const LoadingIcon()
+                    : profile.when(
+                        data: (profile) => profile == null || !profile.hasPhone
+                            ? const PhoneForm()
+                            : quote.when(
+                                data: (quote) => _OrderSummary(
+                                  quote: quote,
+                                  phone: profile.phone!,
+                                ),
+                                loading: () => const LoadingIcon(),
+                                error: (_, _) => const ErrorIcon(),
+                              ),
+                        loading: () => const LoadingIcon(),
+                        error: (_, _) => const ErrorIcon(),
+                      ),
               ),
             ),
             Padding(
@@ -128,27 +147,33 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: Text('order.cancel'.tr()),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: canOrder ? _placeOrder : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        elevation: 0,
+                      // "Cancel" could be read as cancelling that order.
+                      child: Text(
+                        (pendingOrder == null ? 'order.cancel' : 'orders.close')
+                            .tr(),
                       ),
-                      child: _isOrdering
-                          ? const LoadingIcon()
-                          : Text('order.place_order'.tr()),
                     ),
                   ),
+                  if (pendingOrder == null) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: canOrder ? _placeOrder : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: _isOrdering
+                            ? const LoadingIcon()
+                            : Text('order.place_order'.tr()),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -160,17 +185,21 @@ class _ConfirmOrderDialogState extends ConsumerState<ConfirmOrderDialog> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({required this.isRefused});
+
+  /// True when another order is still pending.
+  final bool isRefused;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final color = isRefused ? AppColors.warning : Colors.green;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Colors.green.withValues(alpha: palette.isDark ? 0.3 : 0.1),
+            color.withValues(alpha: palette.isDark ? 0.3 : 0.1),
             Colors.transparent,
           ],
           begin: Alignment.topCenter,
@@ -179,11 +208,15 @@ class _Header extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle, color: Colors.green, size: 28),
+          Icon(
+            isRefused ? Icons.pending_actions_rounded : Icons.check_circle,
+            color: color,
+            size: 28,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'order.confirm_title'.tr(),
+              (isRefused ? 'order.pending_title' : 'order.confirm_title').tr(),
               style: AppTextStyles.headlineMedium.copyWith(
                 color: palette.textPrimary,
                 fontWeight: FontWeight.bold,

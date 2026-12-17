@@ -23,6 +23,8 @@ class ItemsTab extends ConsumerWidget {
   void _refresh(WidgetRef ref) {
     ref.invalidate(searchResultsProvider);
     ref.invalidate(adminSearchResultsProvider);
+    ref.invalidate(adminSearchResultsCountProvider);
+    ref.invalidate(frequentSearchResultsProvider);
     ref.invalidate(itemDescriptionProvider);
     ref.invalidate(searchResultsCountProvider);
     ref.invalidate(recentItemsProvider);

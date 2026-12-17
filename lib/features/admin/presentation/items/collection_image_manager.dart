@@ -171,6 +171,10 @@ class _CollectionImageManagerState extends State<CollectionImageManager> {
     );
 
     if (url != null && url.isNotEmpty) {
+      if (!isImageUrl(url)) {
+        AppToast.error('admin.invalid_image_url'.tr());
+        return;
+      }
       final current = widget.imagesCtrl.text.trim();
       if (current.isEmpty) {
         widget.imagesCtrl.text = url;

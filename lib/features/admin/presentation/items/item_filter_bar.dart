@@ -20,7 +20,9 @@ class ItemFilterBar extends ConsumerStatefulWidget {
 }
 
 class _ItemFilterBarState extends ConsumerState<ItemFilterBar> {
-  final _searchCtrl = TextEditingController();
+  late final _searchCtrl = TextEditingController(
+    text: ref.read(adminItemFilterProvider).search,
+  );
 
   @override
   void dispose() {
@@ -30,9 +32,9 @@ class _ItemFilterBarState extends ConsumerState<ItemFilterBar> {
 
   @override
   Widget build(BuildContext context) {
-    final filter = ref.watch(itemFilterProvider);
-    final notifier = ref.read(itemFilterProvider.notifier);
-    final countAsync = ref.watch(searchResultsCountProvider);
+    final filter = ref.watch(adminItemFilterProvider);
+    final notifier = ref.read(adminItemFilterProvider.notifier);
+    final countAsync = ref.watch(adminSearchResultsCountProvider);
     final isArabic = context.isArabic;
 
     // Sync controller if search cleared elsewhere

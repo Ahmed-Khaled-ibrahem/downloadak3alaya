@@ -27,7 +27,7 @@ class OrderDetailsDialog extends ConsumerStatefulWidget {
 
   /// Saves the new status and returns whether that worked. Only given to
   /// admins, who also see the client.
-  final Future<bool> Function(OrderStatus status)? onStatusChange;
+  final Future<bool> Function(OrderStatus from, OrderStatus to)? onStatusChange;
 
   @override
   ConsumerState<OrderDetailsDialog> createState() => _OrderDetailsDialogState();
@@ -41,7 +41,7 @@ class _OrderDetailsDialogState extends ConsumerState<OrderDetailsDialog> {
 
   Future<void> _changeStatus(OrderStatus status) async {
     setState(() => _isBusy = true);
-    final saved = await widget.onStatusChange!(status);
+    final saved = await widget.onStatusChange!(_status, status);
     if (!mounted) return;
     setState(() {
       if (saved) _status = status;
@@ -260,35 +260,34 @@ class _AdminActions extends StatelessWidget {
         Row(
           spacing: 8,
           children: [
-            for (final option in OrderStatus.values)
-              if (option != status)
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => onSelected(option),
-                    icon: Icon(option.icon, size: 16),
-                    label: Text(
-                      switch (option) {
-                        OrderStatus.pending => 'orders.mark_pending',
-                        OrderStatus.completed => 'orders.complete',
-                        OrderStatus.cancelled => 'orders.cancel',
-                      }.tr(),
-                      style: const TextStyle(fontSize: 12),
+            for (final option in status.next)
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => onSelected(option),
+                  icon: Icon(option.icon, size: 16),
+                  label: Text(
+                    switch (option) {
+                      OrderStatus.pending => 'orders.mark_pending',
+                      OrderStatus.completed => 'orders.complete',
+                      OrderStatus.cancelled => 'orders.cancel',
+                    }.tr(),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: option.color,
+                    side: BorderSide(
+                      color: option.color.withValues(alpha: 0.6),
                     ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: option.color,
-                      side: BorderSide(
-                        color: option.color.withValues(alpha: 0.6),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 10,
-                        horizontal: 8,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                 ),
+              ),
           ],
         ),
         const SizedBox(height: 8),

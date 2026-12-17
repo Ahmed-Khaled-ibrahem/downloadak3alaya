@@ -1,5 +1,7 @@
+import 'package:downloadak3alaya/core/config/contact.dart';
 import 'package:downloadak3alaya/core/formatters/formatters.dart';
 import 'package:downloadak3alaya/core/formatters/locale_extension.dart';
+import 'package:downloadak3alaya/core/formatters/phone.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_category.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_sub_category.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/open_search.dart';
@@ -17,9 +19,9 @@ class WebsiteFooter extends ConsumerWidget {
   // Data definitions - extracted to avoid duplication
   List<_FooterLink> _getContactLinks() => [
     _FooterLink(
-      label: 'footer.phone'.tr(args: [isolateDirection('+201200969010')]),
+      label: 'footer.phone'.tr(args: [isolateDirection(shopPhone)]),
       icon: Icons.phone_outlined,
-      onTap: () => launchUrl(Uri(scheme: 'tel', path: '+201200969010')),
+      onTap: () => launchUrl(Uri(scheme: 'tel', path: shopPhone)),
     ),
     _FooterLink(
       label: 'footer.email'.tr(args: ['info@downloadak3alaya.com']),
@@ -69,7 +71,7 @@ class WebsiteFooter extends ConsumerWidget {
         IconButton(
           tooltip: 'WhatsApp',
           onPressed: () {
-            launchUrl(Uri.parse('https://wa.me/201200969010'));
+            launchUrl(Uri.https('wa.me', '/${whatsAppNumber(shopPhone)}'));
           },
           icon: SvgPicture.asset('assets/svg/whatsapp.svg', width: 30),
         ),

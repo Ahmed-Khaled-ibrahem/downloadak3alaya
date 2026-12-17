@@ -50,7 +50,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
     final e = widget.existingItem;
     _titleCtrl = TextEditingController(text: e?.title ?? '');
     _descCtrl = TextEditingController(text: e?.description ?? '');
-    _imagesCtrl = TextEditingController(text: e?.images.join(',') ?? '');
+    _imagesCtrl = TextEditingController(text: e?.images.join(', ') ?? '');
     _sizeCtrl = TextEditingController(text: e?.size.toString() ?? '');
     _rateCtrl = TextEditingController(
       text: e?.rate.toStringAsFixed(1) ?? '0.0',
@@ -210,11 +210,10 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                         label: 'admin.image_urls'.tr(),
                         onChanged: (v) => setState(() {}),
                       ),
-                      if (_imagesCtrl.text.trim().isNotEmpty) ...[
+                      if (parseImageUrls(_imagesCtrl.text).firstOrNull
+                          case final url?) ...[
                         const SizedBox(height: 12),
-                        ImageLinkPreview(
-                          url: _imagesCtrl.text.split(',').first.trim(),
-                        ),
+                        ImageLinkPreview(url: url),
                       ],
                     ],
                     const SizedBox(height: 12),

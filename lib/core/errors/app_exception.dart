@@ -61,6 +61,31 @@ class PriceChangedException extends AppException {
   String get messageKey => 'errors.price_changed';
 }
 
+/// The customer has an order that is neither completed nor cancelled.
+class OrderPendingException extends AppException {
+  const OrderPendingException();
+
+  @override
+  String get messageKey => 'errors.order_pending';
+}
+
+/// Somebody else changed the status of the order in the meantime.
+class OrderChangedException extends AppException {
+  const OrderChangedException();
+
+  @override
+  String get messageKey => 'errors.order_changed';
+}
+
+/// The order cannot be pending again, because the client has a newer one that
+/// is.
+class ClientHasPendingOrderException extends AppException {
+  const ClientHasPendingOrderException();
+
+  @override
+  String get messageKey => 'errors.client_has_pending_order';
+}
+
 /// Sign-in, sign-up or code verification was rejected.
 class AuthFailure extends AppException {
   const AuthFailure(this.message);

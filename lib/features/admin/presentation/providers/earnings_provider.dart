@@ -4,15 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final earningsProvider = FutureProvider<EarningsSummary>((ref) async {
   final repository = ref.watch(withdrawalsRepositoryProvider);
-  final withdrawals = await repository.fetchRecent();
-  final [allTime, sinceLast] = await Future.wait([
+  final (recent, allTime, withdrawn) = await (
+    repository.fetchRecent(),
     repository.fetchCompletedTotals(),
-    repository.fetchCompletedTotals(since: withdrawals.firstOrNull?.createdAt),
-  ]);
+    repository.fetchWithdrawnTotals(),
+  ).wait;
 
   return EarningsSummary(
     allTime: allTime,
-    sinceLastWithdrawal: sinceLast,
-    recentWithdrawals: withdrawals,
+    withdrawn: withdrawn,
+    recentWithdrawals: recent,
   );
 });

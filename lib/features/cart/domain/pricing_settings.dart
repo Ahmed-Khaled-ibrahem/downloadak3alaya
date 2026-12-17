@@ -5,15 +5,11 @@ class PricingSettings {
   /// 100 piastres are one Egyptian pound.
   final int piastresPerGb;
 
-  /// In Egyptian pounds. Not part of any price yet.
-  final int deliveryPrice;
-
   /// A fraction: 0.2 is 20% off.
   final double discountRate;
 
   const PricingSettings({
     required this.piastresPerGb,
-    required this.deliveryPrice,
     required this.discountRate,
   });
 
@@ -36,14 +32,12 @@ class PricingSettings {
   factory PricingSettings.fromJson(Map<String, dynamic> json) {
     return PricingSettings(
       piastresPerGb: (json['pricePerGiGa'] as num).toInt(),
-      deliveryPrice: (json['priceForDelivery'] as num?)?.toInt() ?? 0,
       discountRate: (json['discountPercentage'] as num?)?.toDouble() ?? 0,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'pricePerGiGa': piastresPerGb,
-    'priceForDelivery': deliveryPrice,
     'discountPercentage': discountRate,
   };
 }

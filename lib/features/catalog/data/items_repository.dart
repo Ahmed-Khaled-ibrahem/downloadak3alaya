@@ -3,6 +3,7 @@ import 'package:downloadak3alaya/data/supabase_provider.dart';
 import 'package:downloadak3alaya/features/catalog/domain/arabic_normalizer.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_filter.dart';
 import 'package:downloadak3alaya/features/catalog/domain/item_model.dart';
+import 'package:downloadak3alaya/features/catalog/domain/search_pattern.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -121,16 +122,18 @@ class ItemsRepository {
     ItemFilter filter,
   ) {
     if (filter.search.isNotEmpty) {
+      final title = containsPattern(normalizeArabic(filter.search));
+      final description = containsPattern(filter.search);
       query = query.or(
-        'normalized_title.ilike.%${normalizeArabic(filter.search)}%,'
-        'description.ilike.%${filter.search}%',
+        'normalized_title.ilike.${quoteForOr(title)},'
+        'description.ilike.${quoteForOr(description)}',
       );
     }
     if (filter.category case final category?) {
       query = query.eq('category', category);
     }
     if (filter.subCategory case final subCategory?) {
-      query = query.ilike('sub_category', '%$subCategory%');
+      query = query.ilike('sub_category', containsPattern(subCategory));
     }
     if (filter.quality case final quality?) {
       query = query.eq('quality', quality);

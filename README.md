@@ -25,7 +25,7 @@ Customers browse a library of titles, fill a cart measured in gigabytes, and ord
 
 ## The idea
 
-Many people would rather receive a large library on a hard drive than download it over a slow or limited connection. That makes this an unusual shop: the price depends on **size in GB**, and the cart has to **fit on a disk**.
+Many people would rather receive a large library on a hard drive than download it over a slow or limited connection. That makes this an unusual shop: the price depends on **size in GB**.
 
 ## Features
 
@@ -35,7 +35,6 @@ Many people would rather receive a large library on a hard drive than download i
 - Search that ignores Arabic spelling variants (`أ / إ / آ / ا`, `ة / ه`, `ى / ي`, diacritics)
 - Filter by category, genre and quality, sort five ways, and share the result as a link
 - Cart with live total size, price and a breakdown by category
-- Warning when the cart is close to the real usable space of a 250 GB to 4 TB drive
 - Favourites grouped by category, order history and one-tap reorder
 - Email sign-up with a one-time code, and Google sign-in
 - Arabic and English with full right-to-left layout, light and dark themes, responsive design
@@ -96,7 +95,6 @@ lib/
 
 - [`item_filter_provider.dart`](lib/features/catalog/presentation/providers/item_filter_provider.dart) and [`item_filter.dart`](lib/features/catalog/domain/item_filter.dart): filters kept in sync with the URL
 - [`arabic_normalizer.dart`](lib/features/catalog/domain/arabic_normalizer.dart): Arabic text normalization for search
-- [`hard_disk_tier.dart`](lib/features/cart/domain/hard_disk_tier.dart): advertised versus usable disk capacity
 - [`cart_provider.dart`](lib/features/cart/presentation/providers/cart_provider.dart): cart synced across devices with Supabase Realtime
 
 ## Run it locally

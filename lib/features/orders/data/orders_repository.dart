@@ -27,16 +27,36 @@ class OrdersRepository {
   ///
   /// Throws a [CartChangedException] if an item is no longer in the cart, for
   /// example because it was ordered already, and a [PriceChangedException] if
-  /// the total of [quote] is out of date.
+  /// the total of [quote] is out of date. Throws an [OrderPendingException] if
+  /// the customer already has a pending order.
   Future<int> create({
     required Set<String> itemIds,
     required PriceQuote quote,
   }) => guard(() async {
-    final id = await _client.rpc(
-      'place_order',
-      params: {'p_item_ids': itemIds.toList(), 'p_expected_total': quote.total},
-    );
-    return id as int;
+    try {
+      final id = await _client.rpc(
+        'place_order',
+        params: {
+          'p_item_ids': itemIds.toList(),
+          'p_expected_total': quote.total,
+        },
+      );
+      return id as int;
+    } on PostgrestException catch (error) {
+      // Two orders at the same moment.
+      if (_isSecondPending(error)) throw const OrderPendingException();
+      rethrow;
+    }
+  });
+
+  Future<bool> hasPending(String clientId) => guard(() async {
+    final rows = await _client
+        .from('orders')
+        .select('id')
+        .eq('client_id', clientId)
+        .eq('status', OrderStatus.pending.name)
+        .limit(1);
+    return rows.isNotEmpty;
   });
 
   Future<List<OrderModel>> fetchForClient(String clientId) => guard(() async {
@@ -67,7 +87,7 @@ class OrdersRepository {
   /// The orders of every client. Admins only.
   Future<List<OrderModel>> fetchAll({
     required List<OrderStatus> statuses,
-    String? orderId,
+    int? orderId,
     DateTime? date,
     int? limit,
   }) => guard(() async {
@@ -76,15 +96,16 @@ class OrdersRepository {
         .select(_orderColumns)
         .inFilter('status', statuses.map((status) => status.name).toList());
 
-    final id = int.tryParse(orderId ?? '');
-    if (id != null) query = query.eq('id', id);
+    if (orderId != null) query = query.eq('id', orderId);
 
     if (date != null) {
+      // The admin's day, sent as UTC: without a time zone the database would
+      // read these as UTC times.
       final start = DateTime(date.year, date.month, date.day);
-      final end = DateTime(date.year, date.month, date.day, 23, 59, 59);
+      final nextDay = DateTime(date.year, date.month, date.day + 1);
       query = query
-          .gte('created_at', start.toIso8601String())
-          .lte('created_at', end.toIso8601String());
+          .gte('created_at', start.toUtc().toIso8601String())
+          .lt('created_at', nextDay.toUtc().toIso8601String());
     }
 
     final sorted = query.order('created_at', ascending: false);
@@ -92,15 +113,31 @@ class OrdersRepository {
     return rows.map(OrderModel.fromJson).toList();
   });
 
-  Future<void> updateStatus(int orderId, OrderStatus status) => guard(
-    () => _client
-        .from('orders')
-        .update({
-          'status': status.name,
-          'updated_at': DateTime.now().toIso8601String(),
-        })
-        .eq('id', orderId),
-  );
+  /// Throws an [OrderChangedException] if the status is no longer [from], and
+  /// a [ClientHasPendingOrderException] if a second order would be pending.
+  Future<void> updateStatus(
+    int orderId, {
+    required OrderStatus from,
+    required OrderStatus to,
+  }) => guard(() async {
+    try {
+      final changed = await _client
+          .from('orders')
+          // The database reads 'now' as its own current time.
+          .update({'status': to.name, 'updated_at': 'now'})
+          .eq('id', orderId)
+          .eq('status', from.name)
+          .select('id');
+      if (changed.isEmpty) throw const OrderChangedException();
+    } on PostgrestException catch (error) {
+      if (_isSecondPending(error)) throw const ClientHasPendingOrderException();
+      rethrow;
+    }
+  });
+
+  /// Whether the index that allows one pending order per client refused.
+  static bool _isSecondPending(PostgrestException error) =>
+      error.message.contains('orders_one_pending_per_client');
 
   Future<List<CategorySummary>> fetchCategorySummary(int orderId) =>
       guard(() async {

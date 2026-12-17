@@ -4,6 +4,8 @@ import 'package:downloadak3alaya/core/theme/app_colors.dart';
 import 'package:downloadak3alaya/core/widgets/app_toast.dart';
 import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
 import 'package:downloadak3alaya/core/widgets/run_action.dart';
+import 'package:downloadak3alaya/features/admin/domain/order_number.dart';
+import 'package:downloadak3alaya/features/admin/presentation/orders/status_change_dialog.dart';
 import 'package:downloadak3alaya/features/admin/presentation/providers/admin_orders_provider.dart';
 import 'package:downloadak3alaya/features/admin/presentation/providers/earnings_provider.dart';
 import 'package:downloadak3alaya/features/orders/data/orders_repository.dart';
@@ -22,7 +24,12 @@ class OrdersTab extends ConsumerStatefulWidget {
 }
 
 class _OrdersTabState extends ConsumerState<OrdersTab> {
-  final _searchCtrl = TextEditingController();
+  late final _searchCtrl = TextEditingController(
+    text: ref.read(adminOrderFilterProvider).orderId?.toString(),
+  );
+
+  /// Shown below the search field.
+  String? _searchError;
 
   @override
   void dispose() {
@@ -48,8 +55,11 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
                     itemBuilder: (context, index) => _OrderCard(
                       order: orders[index],
                       onTap: () => _showOrderDetails(orders[index]),
-                      onStatusChange: (status) =>
-                          _updateStatus(orders[index].id, status),
+                      onStatusChange: (status) => _updateStatus(
+                        orders[index],
+                        orders[index].status,
+                        status,
+                      ),
                     ),
                   ),
             loading: () => const LoadingIcon(),
@@ -63,6 +73,16 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
         ),
       ],
     );
+  }
+
+  void _search(String text) {
+    final orderId = parseOrderNumber(text);
+    final isInvalid = orderId == null && text.trim().isNotEmpty;
+    setState(
+      () => _searchError = isInvalid ? 'admin.order_number_only'.tr() : null,
+    );
+    if (isInvalid) return;
+    ref.read(adminOrderFilterProvider.notifier).setOrderId(orderId);
   }
 
   Widget _buildFilters(AdminOrderFilter filter) {
@@ -84,6 +104,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
                   style: const TextStyle(color: AppColors.darkTextPrimary),
                   decoration: InputDecoration(
                     hintText: 'admin.search_order'.tr(),
+                    errorText: _searchError,
                     hintStyle: const TextStyle(
                       color: AppColors.darkTextDisabled,
                     ),
@@ -99,9 +120,7 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
                     ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
-                  onSubmitted: (val) {
-                    ref.read(adminOrderFilterProvider.notifier).setOrderId(val);
-                  },
+                  onSubmitted: _search,
                 ),
               ),
               const SizedBox(width: 12),
@@ -269,21 +288,36 @@ class _OrdersTabState extends ConsumerState<OrdersTab> {
       context: context,
       builder: (context) => OrderDetailsDialog(
         order: order,
-        onStatusChange: (status) => _updateStatus(order.id, status),
+        onStatusChange: (from, to) => _updateStatus(order, from, to),
       ),
     );
   }
 
-  Future<bool> _updateStatus(int orderId, OrderStatus status) async {
+  /// Asks first. Returns whether the status was changed.
+  Future<bool> _updateStatus(
+    OrderModel order,
+    OrderStatus from,
+    OrderStatus to,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => StatusChangeDialog(order: order, from: from, to: to),
+    );
+    if (confirmed != true || !mounted) return false;
+
     final saved = await runAction(
-      () => ref.read(ordersRepositoryProvider).updateStatus(orderId, status),
+      () => ref
+          .read(ordersRepositoryProvider)
+          .updateStatus(order.id, from: from, to: to),
       errorTitle: 'admin.failed_update_status'.tr(),
     );
+    if (!mounted) return saved;
+    // After a failure too: the list may be out of date.
+    ref.invalidate(adminOrdersProvider);
     if (saved) {
-      ref.invalidate(adminOrdersProvider);
       ref.invalidate(earningsProvider);
       AppToast.info(
-        'admin.order_status_updated'.tr(args: ['$orderId', status.label]),
+        'admin.order_status_updated'.tr(args: ['${order.id}', to.label]),
       );
     }
     return saved;

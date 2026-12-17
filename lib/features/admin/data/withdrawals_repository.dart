@@ -24,27 +24,30 @@ class WithdrawalsRepository {
     return rows.map(WithdrawalModel.fromJson).toList();
   });
 
-  /// Totals of the completed orders created after [since], or of all of them.
-  Future<OrderTotals> fetchCompletedTotals({DateTime? since}) =>
-      guard(() async {
-        final rows = await fetchAllRows(() {
-          final query = _client
-              .from('orders')
-              .select('total')
-              .eq('status', 'completed');
-          return (since == null
-                  ? query
-                  : query.gt('created_at', since.toIso8601String()))
-              .order('id');
-        });
-        return (
-          count: rows.length,
-          money: rows.fold<double>(
-            0,
-            (sum, row) => sum + ((row['total'] as num?)?.toDouble() ?? 0),
-          ),
-        );
-      });
+  /// Totals of all completed orders.
+  Future<OrderTotals> fetchCompletedTotals() => guard(() async {
+    final rows = await fetchAllRows(
+      () => _client
+          .from('orders')
+          .select('total')
+          .eq('status', 'completed')
+          .order('id'),
+    );
+    return (count: rows.length, money: _sum(rows, 'total'));
+  });
+
+  /// Totals of everything withdrawn so far.
+  Future<OrderTotals> fetchWithdrawnTotals() => guard(() async {
+    final rows = await fetchAllRows(
+      () => _client.from('withdrawals').select('orders, money').order('id'),
+    );
+    return (count: _sum(rows, 'orders').toInt(), money: _sum(rows, 'money'));
+  });
+
+  double _sum(PostgrestList rows, String column) => rows.fold(
+    0,
+    (sum, row) => sum + ((row[column] as num?)?.toDouble() ?? 0),
+  );
 
   Future<void> create({required int orders, required int money}) => guard(
     () =>

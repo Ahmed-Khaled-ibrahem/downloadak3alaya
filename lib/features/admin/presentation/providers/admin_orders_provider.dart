@@ -3,14 +3,14 @@ import 'package:downloadak3alaya/features/orders/domain/order_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AdminOrderFilter {
-  final String? orderId;
+  final int? orderId;
   final DateTime? date;
   final bool showArchived;
 
   const AdminOrderFilter({this.orderId, this.date, this.showArchived = false});
 
   AdminOrderFilter copyWith({
-    String? orderId,
+    int? orderId,
     DateTime? date,
     bool? showArchived,
     bool clearDate = false,
@@ -28,8 +28,8 @@ class AdminOrderFilterNotifier extends Notifier<AdminOrderFilter> {
   @override
   AdminOrderFilter build() => const AdminOrderFilter();
 
-  void setOrderId(String? orderId) {
-    if (orderId == null || orderId.isEmpty) {
+  void setOrderId(int? orderId) {
+    if (orderId == null) {
       state = state.copyWith(clearOrderId: true);
     } else {
       state = state.copyWith(orderId: orderId);

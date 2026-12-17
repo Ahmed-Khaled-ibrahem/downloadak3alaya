@@ -108,7 +108,6 @@
   "cart.items_selected_plural": "{} items selected",
   "cart.all": "All",
   "cart.by_category": "By Category",
-  "cart.delivery_note": "Home delivery is available (in Alexandria only). You can order after confirming your order and us contacting you via WhatsApp..",
   "cart.view_full_details": "View Full Details",
   "cart.items_subtotal": "Items Subtotal",
   "cart.subtotal": "Subtotal",
@@ -140,6 +139,11 @@
   "order.total": "Total",
   "order.order_placed": "Order placed successfully!",
   "order.failed": "Failed to place order",
+  "order.pending_title": "You already have a pending order",
+  "order.pending_text": "Your order #{} is still pending, so you can't place a new one yet. Contact us if you want to cancel it. Your cart stays as it is.",
+  "order.contact_whatsapp": "Contact us on WhatsApp",
+  "order.call_us": "Call us",
+  "order.pending_whatsapp_message": "Hello, I want to cancel my order #{}",
   "order.phone_saved": "Phone number saved",
   "order.phone_save_failed": "Failed to save phone number",
 
@@ -193,7 +197,18 @@
   "footer.faq": "FAQ",
 
   "admin.search_hint": "Search title, description, category…",
-  "admin.search_order": "Search Order ID...",
+  "admin.search_order": "Search by order number...",
+  "admin.order_number_only": "Type the order number only, for example 38",
+  "admin.confirm_complete": "Complete order #{}?",
+  "admin.confirm_complete_text": "{} will be added to the earnings.",
+  "admin.confirm_cancel": "Cancel order #{}?",
+  "admin.confirm_cancel_text": "You can set it back to pending later.",
+  "admin.confirm_cancel_completed_text": "This order is completed. {} will be taken out of the earnings.",
+  "admin.confirm_reopen": "Set order #{} back to pending?",
+  "admin.confirm_reopen_text": "It will appear in the pending orders again.",
+  "admin.confirm_status_change": "Yes, confirm",
+  "admin.go_back": "Go back",
+  "admin.invalid_image_url": "The link must start with http:// or https://",
   "admin.pending": "PENDING",
   "admin.archived": "ARCHIVED",
   "admin.retry": "Retry",
@@ -272,9 +287,6 @@
   "admin.price_per_gb": "Price Per GB (cents)",
   "admin.price_per_gb_hint": "Enter price in cents",
   "admin.price_per_gb_helper": "e.g., 500 = $5.00 per GB",
-  "admin.delivery_price": "Delivery Price (pounds)",
-  "admin.delivery_price_hint": "Enter price in pounds",
-  "admin.delivery_price_helper": "Fixed delivery fee per order",
   "admin.discounts": "Discounts",
   "admin.discount_percentage": "Discount Percentage",
   "admin.discount_percentage_hint": "Enter percentage (0-100)",
@@ -351,24 +363,8 @@
   "errors.not_found": "Not found",
   "errors.cart_changed": "Your cart has changed, or this order was already placed. Check your orders.",
   "errors.price_changed": "The price has changed. Check the new total and try again.",
-  "errors.unexpected": "Something went wrong. Please try again.",
-
-  "storageWarning": {
-    "title": "Storage Space Warning",
-    "message": "Selected items total {size} GB, which is close to or exceeds a {tier} hard disk. We recommend using a {nextTier} hard disk — make sure you have that much free space available.",
-    "messageNoNextTier": "Selected items total {size} GB, which may exceed even a {tier} hard disk. Consider a larger storage option.",
-    "infoTooltip": "Hard disk sizes info",
-    "dialogTitle": "Hard Disk Sizes Reference",
-    "tableType": "Type",
-    "tableCapacity": "Labeled Capacity",
-    "tableUsable": "Usable Space",
-    "close": "Close",
-    "tier": {
-      "250gb": "250 GB",
-      "500gb": "500 GB",
-      "1tb": "1 TB",
-      "2tb": "2 TB",
-      "4tb": "4 TB"
-    }
-  }
+  "errors.order_pending": "You already have a pending order. Contact us to cancel it before placing a new one.",
+  "errors.order_changed": "This order was changed in the meantime. Check its status and try again.",
+  "errors.client_has_pending_order": "This client already has another pending order.",
+  "errors.unexpected": "Something went wrong. Please try again."
 }
