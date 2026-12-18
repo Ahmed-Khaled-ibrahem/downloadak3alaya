@@ -8,6 +8,7 @@ import 'package:downloadak3alaya/core/widgets/loading_icon.dart';
 import 'package:downloadak3alaya/features/cart/domain/price_quote.dart';
 import 'package:downloadak3alaya/features/cart/presentation/confirm_order_dialog.dart';
 import 'package:downloadak3alaya/features/cart/presentation/providers/cart_provider.dart';
+import 'package:downloadak3alaya/features/cart/presentation/widgets/disk_fit_card.dart';
 import 'package:downloadak3alaya/features/cart/presentation/widgets/price_breakdown.dart';
 import 'package:downloadak3alaya/features/cart/presentation/widgets/summary_tile.dart';
 import 'package:downloadak3alaya/features/catalog/presentation/widgets/category_size_tags.dart';
@@ -212,6 +213,10 @@ class _Body extends ConsumerWidget {
           _SectionHeader(title: 'cart.by_category'.tr()),
           const SizedBox(height: 10),
           CategorySizeTags(summary: summary),
+          const SizedBox(height: 20),
+        ],
+        if (quote.sizeGb > 0) ...[
+          DiskFitCard(sizeGb: quote.sizeGb),
           const SizedBox(height: 20),
         ],
         OutlinedButton.icon(

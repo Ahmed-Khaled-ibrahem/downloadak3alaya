@@ -102,6 +102,14 @@ final cartCategorySummaryProvider = FutureProvider<List<CategorySummary>>((
   return ref.watch(cartRepositoryProvider).fetchCategorySummary(userId);
 });
 
+/// The items whose size is missing, so that the cart is larger than it says.
+final cartUnsizedCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final userId = ref.watch(currentUserIdProvider);
+  ref.watch(cartProvider);
+  if (userId == null) return 0;
+  return ref.watch(cartRepositoryProvider).countUnsized(userId);
+});
+
 /// The price of the whole cart. Stays in loading or error, instead of falling
 /// back to 0, until both the sizes and the prices are known.
 final cartQuoteProvider = FutureProvider<PriceQuote>((ref) async {

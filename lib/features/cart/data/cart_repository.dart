@@ -40,6 +40,17 @@ class CartRepository {
             .toList();
       });
 
+  /// The number of items in the cart whose size is not known yet.
+  Future<int> countUnsized(String userId) => guard(() async {
+    final answer = await _client
+        .from('cart_items')
+        .select('items!inner(size)')
+        .eq('user_id', userId)
+        .eq('items.size', 0)
+        .count();
+    return answer.count;
+  });
+
   Future<List<ItemModel>> fetchItems(
     String userId, {
     required int page,
