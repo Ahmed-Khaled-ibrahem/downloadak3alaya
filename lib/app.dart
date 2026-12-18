@@ -1,6 +1,7 @@
 import 'package:downloadak3alaya/core/router/app_router.dart';
 import 'package:downloadak3alaya/core/theme/app_theme.dart';
 import 'package:downloadak3alaya/core/theme/theme_mode_provider.dart';
+import 'package:downloadak3alaya/core/widgets/start_announcer.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,7 +37,7 @@ class App extends ConsumerWidget {
         // flutter/material (toastification). Remove once they migrate.
         // ignore: deprecated_member_use
         builder: (context, child) => MaterialUiCompatibilityBridge(
-          child: child ?? const SizedBox.shrink(),
+          child: StartAnnouncer(child: child ?? const SizedBox.shrink()),
         ),
       ),
     );

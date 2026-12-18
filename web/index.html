@@ -134,12 +134,14 @@
             position: fixed; inset: 0; z-index: -1; overflow: auto; padding: 32px 24px;
             background: #280606; color: #fff; font: 400 16px/1.8 sans-serif;
         }
+        /* Covers the text, so that it never shows before or behind the app. */
+        #about::after { content: ''; position: fixed; inset: 0; background: #280606; }
         #about > * { max-width: 720px; margin-inline: auto; }
         #about a { color: #ffb3b3; }
         @keyframes pulse { to { transform: scale(1.05); } }
         @media (prefers-reduced-motion: reduce) { #loading .logo { animation: none; } }
     </style>
-    <noscript><style>#loading { display: none; }</style></noscript>
+    <noscript><style>#loading, #about::after { display: none; }</style></noscript>
 </head>
 <body>
 <div id="loading" role="status" lang="ar" dir="rtl">
@@ -235,8 +237,16 @@
       window.addEventListener('flutter-first-frame', function () {
         started = true;
         clearTimeout(slow);
-        if (!failed) loading.className = 'done';
+        // In case the next event never comes.
+        setTimeout(finish, 6000);
       });
+      // Sent by start_announcer.dart when the texts and the fonts are there.
+      window.addEventListener('app-ready', finish);
+
+      function finish() {
+        if (!failed) loading.className = 'done';
+      }
+
       // Sent by main.dart.
       window.addEventListener('app-start-failed', function () {
         failed = true;
