@@ -4,6 +4,7 @@ import 'dart:js_interop';
 import 'package:downloadak3alaya/app.dart';
 import 'package:downloadak3alaya/core/config/env.dart';
 import 'package:downloadak3alaya/core/errors/retry_policy.dart';
+import 'package:downloadak3alaya/core/theme/app_fonts.dart';
 import 'package:downloadak3alaya/data/supabase_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
@@ -35,6 +36,7 @@ void main() {
     () async {
       unregisterServiceWorkers();
       WidgetsFlutterBinding.ensureInitialized();
+      final fonts = loadAppFonts();
       try {
         await initializeSupabase();
         await EasyLocalization.ensureInitialized();
@@ -43,6 +45,7 @@ void main() {
         showStartFailure();
         return;
       }
+      await fonts;
       // setting orientation
       await SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,

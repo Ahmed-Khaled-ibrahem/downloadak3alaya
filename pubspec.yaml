@@ -1,7 +1,7 @@
 name: downloadak3alaya
 description: "downloadak 3alaya"
 publish_to: 'none'
-version: 18.3.0+24
+version: 18.5.0+26
 
 environment:
   sdk: ^3.13.0
@@ -42,3 +42,14 @@ flutter:
     - assets/images/
     - assets/svg/
     - assets/video/
+    # google_fonts uses these instead of downloading them. Every weight that the
+    # app asks for should be here, named like "Alexandria-Bold.woff2".
+    # Those of the first page are also listed in lib/core/theme/app_fonts.dart.
+    - assets/fonts/
+
+  # Flutter downloads Roboto from Google before the first frame, unless the app
+  # has its own.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.woff2

@@ -22,7 +22,8 @@ class _StartAnnouncerState extends State<StartAnnouncer> {
   @override
   void initState() {
     super.initState();
-    // The fonts are requested while the first page is built.
+    // Most fonts are there already: see app_fonts.dart. This waits for any other
+    // that the first page asks for.
     WidgetsBinding.instance.addPostFrameCallback((_) => _announce());
   }
 

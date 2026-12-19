@@ -281,7 +281,46 @@
       var script = document.createElement('script');
       script.src = 'flutter_bootstrap.js?t=' + Date.now();
       script.async = true;
+      script.onload = preloadAssets;
       document.body.appendChild(script);
+
+      // The app asks for its texts and fonts only after its big files are
+      // there. This loads them at the same time instead. Their names change
+      // with every build, so they are read from the two lists of the build.
+      // Without this the app still starts, only later.
+      function preloadAssets() {
+        // Written with brackets, because the build of Flutter refuses a page
+        // that has this name with a dot.
+        var build = window._flutter && window._flutter['buildConfig'];
+        if (!build || !build.assetManifest || !build.fontManifest) return;
+
+        readList(build.fontManifest, function (families) {
+          families.forEach(function (family) {
+            family.fonts.forEach(function (font) { preload(font.asset); });
+          });
+        });
+        // Only the fonts that google_fonts looks for, and the first language.
+        readList(build.assetManifest, function (data) {
+          var files = atob(data).match(
+            /assets\/(fonts\/(?!Roboto)[\w-]+\.[0-9a-f]{8}\.woff2|translations\/ar\.[0-9a-f]{8}\.json)/g);
+          new Set(files).forEach(preload);
+        });
+      }
+
+      function readList(name, use) {
+        fetch('assets/' + name).then(function (response) {
+          return response.json();
+        }).then(use).catch(function () {});
+      }
+
+      function preload(file) {
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'fetch';
+        link.crossOrigin = 'anonymous';
+        link.href = 'assets/' + file;
+        document.head.appendChild(link);
+      }
 
       // Older versions installed a service worker, which kept serving the old
       // app from its own cache.
